@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { subscribeHostStateReceived } from './features/embed/hostState.ts'
 import {
   Suspense,
   lazy,
@@ -144,7 +143,11 @@ import {
   wasScreenSeen,
   type JourneyScreen,
 } from './features/assessment/journeyScreens.ts'
-import { CLOSING_STATUS_KEY, useClosingStatus } from './features/assessment/useClosingStatus.ts'
+import {
+  CLOSING_STATUS_KEY,
+  useClosingChecks,
+  useClosingStatus,
+} from './features/assessment/useClosingStatus.ts'
 import { useWelcome } from './features/welcome/useWelcome.ts'
 import { welcomeTitle } from './features/welcome/welcome.ts'
 import { cameraBridge } from './features/view3d/cameraBridge.ts'
@@ -921,6 +924,7 @@ export function AppShell() {
   const studentJourney =
     embed !== null && immersive && exitPreview === null && closingSteps.length > 0
   const realStatus = useClosingStatus(studentJourney).data ?? null
+  useClosingChecks(studentJourney)
   const closingProgress = useClosingProgress({
     mapId: renderable?.id ?? null,
     steps: closingSteps,
@@ -969,15 +973,6 @@ export function AppShell() {
     setSimRun(null)
   }
   const queryClient = useQueryClient()
-  // Finishing an activity changes the backend's answer, and the host announces it with a fresh
-  // state: ask again then (the status is cheap and the server owns what it means).
-  useEffect(
-    () =>
-      subscribeHostStateReceived(
-        () => void queryClient.invalidateQueries({ queryKey: CLOSING_STATUS_KEY })
-      ),
-    [queryClient]
-  )
   const journeySteps = closingStepsFor(closingSteps, closingStatus)
   const welcomeBusy = sim
     ? sim.phase === 'welcome'
