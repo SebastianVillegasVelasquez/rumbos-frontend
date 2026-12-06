@@ -426,3 +426,92 @@ describe('what is known once the flow closes', () => {
     assert.equal(closingFlowStateOf(optional, entriesAfterFinish(optional, [], [])), 'finished')
   })
 })
+
+// The backend's derived eligibility (contract C6) decides the card, whatever the journey says.
+describe('closing place from the derived eligibility', () => {
+  const withEligibility = (state: string, final = 'required', remaining = 0): ClosingStatus =>
+    parseClosingStatus(
+      validated('GET', '/trainer/closing', 200, {
+        enforced: false,
+        preview: false,
+        available: true,
+        reason: null,
+        progress: null,
+        final: null,
+        outcome: {
+          checkin: {
+            status: final === 'not_required_passed_checkin' ? 'passed' : 'not_taken',
+            percent: null,
+            pass_percent: 70,
+            pass_operator: 'gt',
+            attempts: { used: 0, max: 2 },
+          },
+          final: {
+            status: final,
+            reason: null,
+            attempts: { used: final === 'exhausted' ? 3 : 0, max: 3 },
+            percent: null,
+            pass_percent: 75,
+            pass_operator: 'gte',
+          },
+          // Observe: the server does not check the content, which used to keep the card away.
+          scorm_gate: { satisfied: null, reason: 'not_checked' },
+        },
+        eligibility: { state, remaining_count: remaining, evaluated_at: '2026-12-06T10:00:00Z' },
+      })
+    )
+  const place = (status: ClosingStatus, flow: 'not_started' | 'in_progress' | 'loading') =>
+    closingPlaceOf({ status, flow, seen: () => false, contentDone: null })
+
+  it('shows the card for eligible, with no activity touched and the check-in not taken', () => {
+    assert.deepEqual(place(withEligibility('eligible'), 'not_started'), { kind: 'card' })
+  })
+  it('shows the card, never the flow, for a closing left in the middle', () => {
+    assert.deepEqual(place(withEligibility('in_progress'), 'in_progress'), { kind: 'card' })
+  })
+  it('shows no card while content is left, or when there is nothing to close or it is done', () => {
+    for (const state of ['content_incomplete', 'not_configured', 'finished'])
+      assert.deepEqual(place(withEligibility(state, 'required', 2), 'not_started'), {
+        kind: 'none',
+      })
+  })
+  it('keeps the review-again screen for exhausted', () => {
+    assert.deepEqual(place(withEligibility('exhausted', 'exhausted'), 'not_started'), {
+      kind: 'screen',
+      screen: 'exhausted',
+    })
+  })
+  it('waits for the flow progress instead of guessing', () => {
+    assert.deepEqual(place(withEligibility('eligible'), 'loading'), { kind: 'none' })
+  })
+  it('congratulates a passed check-in first, then offers the card', () => {
+    const status = withEligibility('eligible', 'not_required_passed_checkin')
+    assert.deepEqual(place(status, 'not_started'), { kind: 'screen', screen: 'congrats_checkin' })
+    assert.deepEqual(
+      closingPlaceOf({
+        status,
+        flow: 'not_started',
+        seen: (screen) => screen === 'congrats_checkin',
+        contentDone: null,
+      }),
+      { kind: 'card' }
+    )
+  })
+  it('an unknown state is not guessed: the journey decides as before', () => {
+    // A newer backend's state fails the spec check, so it goes to the parser as it would arrive.
+    const status = parseClosingStatus({
+      enforced: false,
+      preview: false,
+      available: true,
+      eligibility: { state: 'something_new', remaining_count: 0, evaluated_at: 'x' },
+    })
+    assert.equal(status.eligibility, null)
+  })
+  it('counts only: no activity list is parsed', () => {
+    assert.deepEqual(Object.keys(withEligibility('eligible').eligibility ?? {}).sort(), [
+      'evaluatedAt',
+      'remainingCount',
+      'state',
+    ])
+  })
+})

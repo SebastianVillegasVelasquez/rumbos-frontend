@@ -16,6 +16,9 @@ export const closingStatus = (
     checkin = undefined as 'not_taken' | 'passed' | 'not_passed' | undefined,
     // The final exam's list item, which the real backend sends here while the gate is on.
     item = null as object | null,
+    // The derived eligibility (contract C6, proposed): omitted, the body is an older backend's.
+    eligibility = undefined as
+      { state: string; remaining?: number; evaluatedAt?: string } | undefined,
   } = {}
 ): object => {
   const passedCheckin = final === 'not_required_passed_checkin'
@@ -57,6 +60,13 @@ export const closingStatus = (
         ? { satisfied: null, reason: 'not_checked' }
         : { satisfied: final !== 'locked', reason: passedCheckin ? 'passed_checkin' : null },
     },
+    ...(eligibility && {
+      eligibility: {
+        state: eligibility.state,
+        remaining_count: eligibility.remaining ?? 0,
+        evaluated_at: eligibility.evaluatedAt ?? '2026-12-06T10:00:00Z',
+      },
+    }),
   }) as object
 }
 

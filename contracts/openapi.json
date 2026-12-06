@@ -2543,6 +2543,13 @@
         "operationId": "closing_status_api_v1_trainer_closing_get",
         "parameters": [
           {
+            "name": "fresh",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED (C6). 1 skips the backend's short cache and re-reads Moodle completion. Used only after an activity closes.",
+            "schema": { "type": "boolean", "default": false, "title": "Fresh" }
+          },
+          {
             "name": "authorization",
             "in": "header",
             "required": false,
@@ -6127,6 +6134,36 @@
         "title": "ClosingProgress",
         "description": "How much of the map's required SCORM content the student has finished.\nCounts only: which activities is not told."
       },
+      "ClosingEligibility": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_configured",
+              "content_incomplete",
+              "eligible",
+              "in_progress",
+              "finished",
+              "exhausted"
+            ],
+            "title": "State"
+          },
+          "remaining_count": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Remaining Count"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          }
+        },
+        "type": "object",
+        "required": ["state", "remaining_count", "evaluated_at"],
+        "title": "ClosingEligibility",
+        "description": "PROPOSED (contract C6). `eligible` = every required, visible, non-closing activity is complete AND the course has a closing step AND the student has not finished the closing flow. Counts only: the per-activity list is for server logs and operators."
+      },
       "ClosingStatus": {
         "properties": {
           "enforced": {
@@ -6192,6 +6229,17 @@
                 "type": "null"
               }
             ]
+          },
+          "eligibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClosingEligibility"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PROPOSED (contract C6), not yet confirmed by the backend. Derived state, recomputed on demand from Moodle completion: never a stored event."
           }
         },
         "type": "object",
