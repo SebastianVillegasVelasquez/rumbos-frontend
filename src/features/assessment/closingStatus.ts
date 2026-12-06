@@ -67,6 +67,24 @@ export interface ClosingOutcome {
   scormGate: { satisfied: boolean | null; reason: 'passed_checkin' | 'not_checked' | null }
 }
 
+export const ELIGIBILITY_STATES = [
+  'not_configured',
+  'content_incomplete',
+  'eligible',
+  'in_progress',
+  'finished',
+  'exhausted',
+] as const
+export type EligibilityState = (typeof ELIGIBILITY_STATES)[number]
+
+// Derived by the backend from Moodle completion on every read (contract C6), never a stored
+// event. Counts only: which activity is left is for the server's logs, not for a student.
+export interface ClosingEligibility {
+  state: EligibilityState
+  remainingCount: number
+  evaluatedAt: string
+}
+
 export interface ClosingStatus {
   enforced: boolean
   preview: boolean
@@ -79,6 +97,9 @@ export interface ClosingStatus {
   final: { attempts: Attempts | null; item: AssessmentListItem | null } | null
   // Null while the gate is off, or from an older backend.
   outcome: ClosingOutcome | null
+  // Null from a backend that does not derive it yet, or a state this app does not know: then
+  // the journey falls back to what it did before (closingResume.ts), never to a guess.
+  eligibility: ClosingEligibility | null
 }
 
 const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
@@ -149,6 +170,19 @@ const parseOutcome = (value: unknown, issues: Issues): ClosingOutcome | null => 
   }
 }
 
+const parseEligibility = (value: unknown): ClosingEligibility | null =>
+  isRecord(value) &&
+  isOneOf(ELIGIBILITY_STATES, value.state) &&
+  Number.isInteger(value.remaining_count) &&
+  (value.remaining_count as number) >= 0 &&
+  typeof value.evaluated_at === 'string'
+    ? {
+        state: value.state,
+        remainingCount: value.remaining_count as number,
+        evaluatedAt: value.evaluated_at,
+      }
+    : null
+
 export const parseClosingStatus = (value: unknown, endpoint = ENDPOINT): ClosingStatus => {
   if (!isRecord(value))
     throw new ContractError(endpoint, [`body: expected an object, got ${kindOf(value)}`])
@@ -177,5 +211,6 @@ export const parseClosingStatus = (value: unknown, endpoint = ENDPOINT): Closing
       ? { attempts: attemptsOf(value.final.attempts), item: itemOf(value.final) }
       : null,
     outcome,
+    eligibility: parseEligibility(value.eligibility),
   }
 }

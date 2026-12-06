@@ -59,6 +59,42 @@ export const requiredContentDone = (
   known: boolean
 ): boolean | null => (known ? counts.completed >= counts.total : null)
 
+// Where the backend's derived eligibility (contract C6) puts the student, or null when it does
+// not say (an older backend, an unknown state) and the journey below decides as before. It is
+// recomputed from Moodle on every read, so it also covers a student who finished the content
+// before the closing existed. `eligible` and `in_progress` are both the card: it is idempotent,
+// shown on every load until the closing is finished, and the flow is never opened over the map.
+const derivedPlace = (
+  status: ClosingStatus | null | undefined,
+  flow: ClosingFlowState,
+  screen: (name: JourneyScreen) => ClosingPlace,
+  seen: (screen: JourneyScreen) => boolean
+): ClosingPlace | null => {
+  const eligibility = status?.eligibility
+  if (!eligibility) return null
+  const stage = stageOf(status)
+  switch (eligibility.state) {
+    case 'exhausted':
+      return screen('exhausted')
+    case 'finished':
+      return stage === 'final_passed' ? screen('congrats_final') : NOTHING
+    case 'not_configured':
+      return NOTHING
+    case 'content_incomplete':
+      // The route after a failed check-in is the one thing the map still shows.
+      return status?.outcome?.checkin?.status === 'not_passed' ? { kind: 'route' } : NOTHING
+    case 'eligible':
+    case 'in_progress':
+      // Nothing left for this student to do in the flow (a passed check-in on a closing that
+      // held only the final): the congratulations are the end, as before.
+      if (flow === 'empty') return stage === 'passed_checkin' ? screen('congrats_checkin') : NOTHING
+      if (flow === 'loading') return NOTHING
+      // A passed check-in is congratulated first; the card follows once that was read.
+      if (stage === 'passed_checkin' && !seen('congrats_checkin')) return screen('congrats_checkin')
+      return { kind: 'card' }
+  }
+}
+
 export const closingPlaceOf = ({
   status,
   flow,
@@ -77,6 +113,8 @@ export const closingPlaceOf = ({
 }): ClosingPlace => {
   const screen = (name: JourneyScreen): ClosingPlace =>
     seen(name) ? NOTHING : { kind: 'screen', screen: name }
+  const derived = derivedPlace(status, flow, screen, seen)
+  if (derived) return derived
   switch (stageOf(status)) {
     case 'exhausted':
       return screen('exhausted')
