@@ -620,3 +620,33 @@ Linux container with the fixes: 8 tests, 5 runs each, 40 passed.
   `congratulations_*` messages.
 - Not changed: the exam's intro takes its time limit from the list's policy, which with the final hidden can be
   the check-in's. The countdown itself follows the server's deadline.
+
+## The closing card from derived eligibility
+
+Students who finished the content never got "Continuar al cierre": in observe mode the card waited for
+the app's own count of the content, which needs the check-in taken, a host state that agrees, and a
+session that saw it happen. The backend now derives eligibility (contract C6); the app reads it.
+
+- **Contract is proposed, not confirmed.** `contracts/openapi.json` gains `ClosingStatus.eligibility`
+  (`state`, `remaining_count`, `evaluated_at`) and `GET /trainer/closing?fresh=1`, written from the C6
+  text. The backend's own spec was not available: when it lands, diff names and enums against these.
+- **Additive.** No `eligibility` (older backend) or an unknown `state` parses to `null` and the
+  journey decides exactly as before (`closingResume.ts`). Gate mode and switches are untouched.
+- **Derived state wins for the card.** `eligible` and `in_progress` are both the card, on every load,
+  never opened over the map. This replaces auto-reopening a closing left in the middle, but only when
+  `eligibility` is present. The flow itself still resumes at Moodle's recorded step once pressed.
+- **The check-in does not hold the card back** when eligibility says `eligible` (C6 has no check-in
+  term). A passed check-in is still congratulated first. `content_incomplete` keeps the route card after
+  a failed check-in; `exhausted` keeps the review screen; `finished` shows only the final's congratulations.
+- **No `activity.closed` message exists in this protocol.** The host's `rumbos:host-overlay { open: false }`
+  is the signal today. The check hangs on it; C2's messages need a protocol change on both sides.
+  `host.suspend` / `host.resume` (C5) are not built here.
+- **Retry numbers:** fresh read now, then +2 s, +6 s, +14 s (four reads, 14 s). Most lags are a second
+  or two; the last attempt covers a slow server without polling a student who really has more to do.
+  It stops on any state but `content_incomplete`, or when `remaining_count` fell.
+- **Visibility:** a read only after the tab was hidden 30 s or more, debounced 400 ms, never fresh.
+- **Sequencing:** every read, including the one after a host state, goes through one counter, so a late
+  cached answer cannot replace a fresher one. Window-focus refetch is off: visibility replaces it.
+- **No client error channel exists for feature reads**: a failed read shows nothing and goes to
+  `console.warn`; the next trigger asks again.
+- Per-activity blocking detail is never read or shown by the app: counts only.
