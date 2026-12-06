@@ -123,6 +123,8 @@ export const simStatus = (
     reason,
     progress: { completed: state.contentDone ? activities : 0, total: activities },
     final: attempts ? { attempts, item: null } : null,
+    // The simulation has its own rules: nothing derived from a real Moodle.
+    eligibility: null,
     outcome: {
       checkin: {
         status: checkinPassed ? 'passed' : 'not_passed',
