@@ -60,6 +60,7 @@ export const MapCard = ({
   cta,
   onPress,
   inline = false,
+  announce = false,
 }: {
   testId: string
   title: string
@@ -67,6 +68,9 @@ export const MapCard = ({
   cta: string
   onPress: () => void
   inline?: boolean
+  // A card that appears by itself (the closing, once the last activity completes) is spoken by
+  // a screen reader; one the student asked for is not.
+  announce?: boolean
 }) => (
   <div
     className={
@@ -77,7 +81,7 @@ export const MapCard = ({
   >
     <Card
       data-testid={testId}
-      role="region"
+      role={announce ? 'status' : 'region'}
       aria-label={title}
       className="pointer-events-auto flex max-w-md flex-col items-start gap-2 p-4 text-ink"
     >
@@ -112,6 +116,7 @@ export const ClosingCard = ({
       }
       cta={text.closingCardCta}
       onPress={onOpen}
+      announce
     />
   )
 }
