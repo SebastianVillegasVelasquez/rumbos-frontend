@@ -1,4 +1,5 @@
 import type { WelcomeStep } from '../course-map/data/types.ts'
+import { isCertificateStep } from '../welcome/flow/certificate.ts'
 import type { ClosingStatus } from './closingStatus.ts'
 
 // Where a student stands in the two journeys, decided only from what the backend said
@@ -43,15 +44,25 @@ export const stageOf = (status: ClosingStatus | null | undefined): JourneyStage 
 export const isFinalStep = (step: WelcomeStep): boolean =>
   step.type === 'assessment' && step.purpose === 'final'
 
+// The final exam is required and not passed: what comes after it as a certificate waits.
+const FINAL_NOT_PASSED: readonly JourneyStage[] = ['final_ready', 'final_locked', 'exhausted']
+
 // The steps of the closing flow this student sees. A passed check-in exempts them from the final
-// exam, so its step is left out (`final: not_required_passed_checkin`); everyone else sees every
-// step. A flow holding only the final is left with no step: it is skipped, never shown.
+// exam, so its step is left out (`final: not_required_passed_checkin`). While the final is not
+// passed, a certificate step placed after it is left out too: "Continuar" opens after any
+// submitted attempt, so without this a failed student would walk on to it. Everything else is
+// seen by everyone. A flow holding only the final is left with no step: it is skipped, never
+// shown. Moodle's own restriction is what protects the certificate; this is only the order.
 export const closingStepsFor = (
   steps: readonly WelcomeStep[],
-  status: ClosingStatus | null | undefined
+  status: ClosingStatus | null | undefined,
+  certificates: ReadonlySet<number> = new Set()
 ): WelcomeStep[] => {
-  if (stageOf(status) !== 'passed_checkin') return [...steps]
-  return steps.filter((step) => !isFinalStep(step))
+  const stage = stageOf(status)
+  if (stage === 'passed_checkin') return steps.filter((step) => !isFinalStep(step))
+  const finalAt = steps.findIndex(isFinalStep)
+  if (finalAt === -1 || !FINAL_NOT_PASSED.includes(stage)) return [...steps]
+  return steps.filter((step, index) => index < finalAt || !isCertificateStep(step, certificates))
 }
 
 // What the student has left to finish before the closing opens, for the map's line of progress.

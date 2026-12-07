@@ -28,7 +28,7 @@ import {
   type ProgressEntry,
 } from './flowReducer.ts'
 import type { FlowPersistence } from './flowPersistence.ts'
-import { useQueryClient } from '@tanstack/react-query'
+import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { CLOSING_STATUS_KEY } from '../../assessment/useClosingStatus.ts'
 import { StepActivity } from './StepActivity.tsx'
 import { StepHtml, StepPdf, StepQuiz, StepVideo, StepWelcome } from './FlowSteps.tsx'
@@ -71,6 +71,9 @@ export interface WelcomeFlowProps {
   simulation?: FlowSimulation | null
   // The map's own words for a failed final (the closing flow's exam step).
   journeyTexts?: JourneySettings | null
+  // A certificate step is being held back until the final is passed (closingStepsFor): the
+  // flow must not be left before the backend has said how the attempt went.
+  certificateWithheld?: boolean
 }
 
 const FOCUSABLE =
@@ -96,6 +99,7 @@ const WelcomeFlow = ({
   onFinish,
   simulation = null,
   journeyTexts = null,
+  certificateWithheld = false,
 }: WelcomeFlowProps) => {
   const dataSaver = useDataSaver().active
   const queryClient = useQueryClient()
@@ -157,8 +161,21 @@ const WelcomeFlow = ({
   }, [music])
   const hold = music.hold
 
-  const step = steps[state.index]
+  // The steps can change under an open flow: the state follows them, during render so that
+  // nothing is drawn from two different lists.
+  const keys = steps.map((item) => item.key).join()
+  if (!state.finished && state.steps.map((item) => item.key).join() !== keys)
+    dispatch({ type: 'steps', steps: steps.map(toStepInfo) })
+
+  const step = steps[Math.min(state.index, steps.length - 1)]
   const gate = gateOf(state)
+  const statusFetching = useIsFetching({ queryKey: CLOSING_STATUS_KEY }) > 0
+  const verdictPending =
+    certificateWithheld &&
+    statusFetching &&
+    step.type === 'assessment' &&
+    step.purpose === 'final' &&
+    state.assessment[step.key] === 'done'
   const total = steps.length
   const title = step.title.split(PLACEHOLDER).join(courseName)
 
@@ -214,7 +231,7 @@ const WelcomeFlow = ({
 
   const isLast = state.index === total - 1
   const note = waitingText(state)
-  const blocked = !gate.canContinue
+  const blocked = !gate.canContinue || verdictPending
   const goNext = () => {
     if (blocked) return
     beginMusic()
@@ -371,7 +388,8 @@ const WelcomeFlow = ({
           }}
           onExit={() => {
             // Leaving after a result goes on; leaving before one returns to the step.
-            if (state.assessment[step.key]) dispatch({ type: 'next' })
+            // While the verdict is on its way, stay on the step: a pass adds one after it.
+            if (state.assessment[step.key] && !verdictPending) dispatch({ type: 'next' })
             setLaunch(null)
           }}
           onFallback={() => {

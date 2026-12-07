@@ -112,6 +112,7 @@ import { useHostCourseName } from './features/embed/hostCourse.ts'
 import { LazyWelcomeCurtain } from './features/welcome/LazyWelcomeCurtain.tsx'
 import { LazyWelcomeFlow } from './features/welcome/flow/LazyWelcomeFlow.tsx'
 import { closingStepsFor } from './features/assessment/closingJourney.ts'
+import { useCertificateCmids } from './features/welcome/flow/useCertificates.ts'
 import {
   closingFlowStateOf,
   closingPlaceOf,
@@ -920,6 +921,7 @@ export function AppShell() {
   const closingSteps = renderable?.settings.closing?.enabled
     ? (renderable.settings.closing.steps ?? NO_STEPS)
     : NO_STEPS
+  const certificates = useCertificateCmids(activities)
   // Students only: an editor's preview never asks, and the simulation has its own.
   const studentJourney =
     embed !== null && immersive && exitPreview === null && closingSteps.length > 0
@@ -973,7 +975,9 @@ export function AppShell() {
     setSimRun(null)
   }
   const queryClient = useQueryClient()
-  const journeySteps = closingStepsFor(closingSteps, closingStatus)
+  const journeySteps = closingStepsFor(closingSteps, closingStatus, certificates)
+  const certificateWithheld =
+    journeySteps.length < closingStepsFor(closingSteps, closingStatus).length
   const welcomeBusy = sim
     ? sim.phase === 'welcome'
     : flowGate !== null && flowGate.state.status !== 'closed' && flowGate.state.status !== 'off'
@@ -1564,6 +1568,7 @@ export function AppShell() {
                       }
                       persistence={exitPreview !== null ? null : closingProgress.persistence}
                       journeyTexts={renderable.settings}
+                      certificateWithheld={certificateWithheld}
                       documents={renderable.welcomeDocuments ?? []}
                       courseName={hostCourseName?.trim() || renderable.title}
                       imageUrl={renderable.imageUrl}
