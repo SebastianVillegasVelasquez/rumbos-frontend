@@ -328,14 +328,6 @@ const StepsEditor = ({
             />
           ))}
         </ol>
-        {flowKey === 'closing' && certificateBeforeFinal(steps, certificates) && (
-          <p
-            role="note"
-            className="border-soft rounded-md bg-sun-tint p-3 text-xs font-bold text-sun-dark"
-          >
-            {text.activity.certificateBeforeFinal}
-          </p>
-        )}
 
         <div className="space-y-1">
           <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">
@@ -357,6 +349,17 @@ const StepsEditor = ({
           )}
         </div>
       </fieldset>
+
+      {/* Outside the list's fieldset: inserted next to it during a reorder, Chromium drew the
+          moved card empty. */}
+      {flowKey === 'closing' && certificateBeforeFinal(steps, certificates) && (
+        <p
+          role="note"
+          className="border-soft rounded-md bg-sun-tint p-3 text-xs font-bold text-sun-dark"
+        >
+          {text.activity.certificateBeforeFinal}
+        </p>
+      )}
 
       {general.length > 0 && (
         <ul role="alert" className="space-y-1 text-xs font-bold text-danger">
