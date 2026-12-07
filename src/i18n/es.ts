@@ -919,11 +919,10 @@ export const es = {
       // Only the final exam is worded differently: the other steps use the welcome flow's words.
       types: { assessment: 'Evaluación final' },
       newTitles: { assessment: 'Evaluación final' },
-      // The welcome flow's help minus the line about saved progress: the closing flow does not
-      // record any yet (the backend does not declare it).
       help: [
         'Los estudiantes ven los pasos en orden, a pantalla completa.',
-        'Los pasos obligatorios hacen que el botón Continuar espere; quien salga a mitad del cierre lo retoma donde iba.',
+        'Los pasos obligatorios hacen que el botón Continuar espere.',
+        'Quien salga a mitad del cierre verá «Continuar al cierre» en el mapa y volverá al primer paso obligatorio que le falte.',
       ],
       previewEmpty: 'Agrega al menos un paso para ver cómo lo recorrerá tu estudiante.',
       // On the final-assessment step: why students cannot reach it yet. Pending approval.
