@@ -128,7 +128,7 @@ test.describe('eligibility on entry', () => {
     await expect(closingCard(page)).toBeVisible({ timeout: 20_000 })
   })
 
-  test('content left, nothing to close or finished: no card', async ({ page, context }) => {
+  test('content left or nothing to close: no card', async ({ page, context }) => {
     let state = 'content_incomplete'
     const backend: Backend = {
       reads: [],
@@ -139,11 +139,22 @@ test.describe('eligibility on entry', () => {
     await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
     await page.waitForTimeout(2500)
     await expect(closingCard(page)).toHaveCount(0)
-    for (state of ['not_configured', 'finished']) {
-      await activityClosed(page)
-      await page.waitForTimeout(1500)
-      await expect(closingCard(page)).toHaveCount(0)
+    state = 'not_configured'
+    await activityClosed(page)
+    await page.waitForTimeout(1500)
+    await expect(closingCard(page)).toHaveCount(0)
+  })
+
+  test('finished with a closing step still to do: the card stays', async ({ page, context }) => {
+    const backend: Backend = {
+      reads: [],
+      answer: () => ({ status: 200, body: body('finished') }),
     }
+    await serve(context, backend)
+    // Moodle has no closing step recorded.
+    await visit(page)
+    await expect(closingCard(page)).toBeVisible({ timeout: 20_000 })
+    await expect(dialog(page)).toHaveCount(0)
   })
 })
 

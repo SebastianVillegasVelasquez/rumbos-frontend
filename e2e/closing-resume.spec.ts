@@ -193,7 +193,7 @@ test.describe('content done, closing not started', () => {
 })
 
 test.describe('closing in progress', () => {
-  test('a reload resumes on the step Moodle has pending, without a press', async ({
+  test('a reload offers the card, which opens on the step Moodle has pending', async ({
     page,
     context,
   }) => {
@@ -205,13 +205,15 @@ test.describe('closing in progress', () => {
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
 
     await reload(page)
-    await expect(dialog(page)).toBeVisible({ timeout: 20_000 })
-    await expect(step(page, 'Paso 2 de 3')).toBeVisible()
+    await expectCardOnly(page)
+    await enterFromCard(page)
+    // Where the student left, not the first step.
+    await expect(step(page, 'Paso 2 de 3')).toBeVisible({ timeout: 20_000 })
     await expect(app(page).getByRole('dialog')).toHaveCount(1)
     await expect(closingCard(page)).toHaveCount(0)
   })
 
-  test('on a first visit to this browser, nothing opens on top of the resumed flow', async ({
+  test('on a first visit to this browser: the card, and the same step', async ({
     page,
     context,
   }) => {
@@ -227,6 +229,10 @@ test.describe('closing in progress', () => {
       .evaluate(() => localStorage.clear())
 
     await reload(page)
+    // The first-visit note is back in this browser; the flow does not open by itself.
+    await closeIntro(page)
+    await expectCardOnly(page)
+    await enterFromCard(page)
     await expect(step(page, 'Paso 2 de 3')).toBeVisible({ timeout: 20_000 })
     await expect(app(page).getByRole('dialog')).toHaveCount(1)
   })
@@ -258,24 +264,23 @@ test.describe('check-in passed', () => {
     await expect(hudButton(page)).toHaveCount(0)
   })
 
-  test('resumes mid-closing, and once finished shows no prompt again', async ({
-    page,
-    context,
-  }) => {
+  test('the card mid-closing, and once finished no prompt again', async ({ page, context }) => {
     await start(page, context, passed())
     await congratulations(page).getByRole('button', { name: 'Continuar' }).click()
     await next(page).click()
     await expect(step(page, 'Paso 2 de 2')).toBeVisible()
 
     await reload(page)
+    // The first-visit note waited behind the flow: it is back, over the map.
+    await closeIntro(page)
+    await expectCardOnly(page)
+    await enterFromCard(page)
     await expect(step(page, 'Paso 2 de 2')).toBeVisible({ timeout: 20_000 })
     await expect(congratulations(page)).toHaveCount(0)
     await next(page).click()
     await expect(dialog(page)).toHaveCount(0)
     await expect(closingCard(page)).toHaveCount(0)
 
-    // The first-visit note waited behind the flow; left open it would be back after the reload.
-    await closeIntro(page)
     await reload(page)
     await expectPlainMap(page)
   })
@@ -304,10 +309,11 @@ test.describe('check-in passed, a closing that holds only the final', () => {
 })
 
 test.describe('the final exam', () => {
-  test('passed: its congratulations once, then the map with no closing prompt', async ({
+  test('passed: its congratulations once, then the card until the closing is done', async ({
     page,
     context,
   }) => {
+    await new TrainerMock({ state: 'passed' }).install(context)
     await start(page, context, closingStatus('passed'))
     await expect(
       congratulations(page).getByRole('heading', { name: '¡Terminaste el curso!' })
@@ -318,6 +324,15 @@ test.describe('the final exam', () => {
     // closed, so one left open would be back after the reload, over the map.
     await closeIntro(page)
     await reload(page)
+    await expectCardOnly(page)
+
+    await enterFromCard(page)
+    await next(page).click()
+    await expect(step(page, 'Paso 2 de 3')).toBeVisible()
+    await next(page).click()
+    await expect(step(page, 'Paso 3 de 3')).toBeVisible()
+    await dialog(page).getByRole('button', { name: 'Terminar' }).click()
+    await expect(dialog(page)).toHaveCount(0)
     await expectPlainMap(page)
   })
 
