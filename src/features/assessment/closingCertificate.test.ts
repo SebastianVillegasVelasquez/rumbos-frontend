@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { WelcomeStep } from '../course-map/data/types.ts'
-import { certificateCmidsOf } from '../welcome/flow/certificate.ts'
+import { certificateBeforeFinal, certificateCmidsOf } from '../welcome/flow/certificate.ts'
+import { validateFlow } from '../welcome/flow/flowSteps.ts'
 import { createFlowState, flowReducer, toStepInfo } from '../welcome/flow/flowReducer.ts'
 import { closingStepsFor } from './closingJourney.ts'
 import { closingFlowStateOf, entriesToOpenWith } from './closingResume.ts'
@@ -131,5 +132,29 @@ describe('the certificate step in the closing', () => {
 
     const passed = simAttempt(simAllDone(simCheckin(initialSim(), 'fail'), rules), 'pass', rules)
     assert.deepEqual(seen(passed), ['content001', 'final00001', 'cert000001'])
+  })
+})
+
+describe('the editor and the certificate', () => {
+  it('warns only when a certificate precedes the final', () => {
+    assert.equal(certificateBeforeFinal([content, certificate, final], certificates), true)
+    assert.equal(certificateBeforeFinal([certificate, final], certificates), true)
+    assert.equal(certificateBeforeFinal(steps, certificates), false)
+    // No final, nothing to precede; another activity before it is fine.
+    assert.equal(certificateBeforeFinal([certificate, content], certificates), false)
+    assert.equal(certificateBeforeFinal([reading, final], certificates), false)
+  })
+
+  it('warns and does not refuse: the flow stays valid', () => {
+    const flow = {
+      enabled: true,
+      title: null,
+      message: null,
+      video: null,
+      playOnEnter: null,
+      show: 'always' as const,
+      steps: [certificate, final],
+    }
+    assert.deepEqual(validateFlow(flow, { flowKey: 'closing' }), [])
   })
 })

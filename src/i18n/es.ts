@@ -1219,7 +1219,12 @@ export const es = {
         refresh: 'Actualizar la lista',
         loading: 'Cargando las actividades del curso…',
         empty:
-          'Este curso no tiene actividades que se puedan mostrar aquí (recursos, páginas o enlaces).',
+          'Este curso no tiene actividades que se puedan mostrar aquí (recursos, páginas, enlaces o certificados).',
+        certificateOption: (name: string) => `${name} · Certificado`,
+        certificateHint:
+          'El certificado se restringe en Moodle: solo se habilita para quienes ya lo ganaron.',
+        certificateBeforeFinal:
+          'Hay un certificado antes de la evaluación final. Ponlo como último paso, después de ella.',
         chooseHint: 'Elige una actividad para este paso.',
         hiddenOption: (name: string) => `${name} (oculta para los estudiantes)`,
         missingOption: (cmid: number) => `Actividad ${cmid} (no está en la lista)`,
