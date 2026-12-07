@@ -1224,6 +1224,8 @@ export const es = {
         certificateOption: (name: string) => `${name} · Certificado`,
         certificateHint:
           'El certificado se restringe en Moodle: solo se habilita para quienes ya lo ganaron.',
+        certificateOptional:
+          'Deja el certificado como obligatorio: si es opcional, «Terminar» no espera a que el estudiante lo abra.',
         certificateBeforeFinal:
           'Hay un certificado antes de la evaluación final. Ponlo como último paso, después de ella.',
         chooseHint: 'Elige una actividad para este paso.',

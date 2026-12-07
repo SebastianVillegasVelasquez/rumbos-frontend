@@ -39,7 +39,9 @@ export const useClosingProgress = ({
   steps,
   enabled,
   embed,
+  certificates,
 }: {
+  certificates: ReadonlySet<number>
   mapId: string | null
   steps: WelcomeStep[]
   // A student's view of a level with a closing flow. An editor's preview asks and writes nothing.
@@ -52,7 +54,7 @@ export const useClosingProgress = ({
   const signature = steps.map((step) => `${step.key}:${step.revision}`).join(',')
   const key = `${mapId}|${signature}`
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const infos = useMemo(() => steps.map(toStepInfo), [signature])
+  const infos = useMemo(() => steps.map((step) => toStepInfo(step)), [signature])
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [finished, setFinished] = useState<{ key: string; entries: ProgressEntry[] } | null>(null)
   const requestProgress = embed?.requestFlowProgress
@@ -94,10 +96,11 @@ export const useClosingProgress = ({
         entries: entriesAfterFinish(
           steps,
           previous?.key === key ? previous.entries : loaded?.key === key ? loaded.entries : [],
-          done
+          done,
+          certificates
         ),
       })),
-    [key, steps, loaded]
+    [key, steps, loaded, certificates]
   )
 
   return { entries, persistence: current?.persistence ?? null, finish }

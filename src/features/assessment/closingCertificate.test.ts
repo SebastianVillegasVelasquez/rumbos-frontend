@@ -122,11 +122,15 @@ describe('the certificate step in the closing', () => {
 
   it('a pass while the flow is open adds the step and keeps the viewer on the final', () => {
     const before = closingStepsFor(steps, status('required'), certificates)
-    let state = createFlowState(before.map(toStepInfo), [], 'normal')
+    let state = createFlowState(
+      before.map((s) => toStepInfo(s)),
+      [],
+      'normal'
+    )
     state = flowReducer(state, { type: 'next' })
     state = flowReducer(state, { type: 'assessment-done' })
     const after = closingStepsFor(steps, status('passed'), certificates)
-    state = flowReducer(state, { type: 'steps', steps: after.map(toStepInfo) })
+    state = flowReducer(state, { type: 'steps', steps: after.map((s) => toStepInfo(s)) })
     assert.equal(state.steps[state.index].key, 'final00001')
     state = flowReducer(state, { type: 'next' })
     assert.equal(state.steps[state.index].key, 'cert000001')
