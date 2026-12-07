@@ -295,7 +295,7 @@ export type FlowEvent =
   | { type: 'quiz'; gate: QuizGate }
   // "Continuar de todos modos": leave the quiz step with a recorded fallback.
   | { type: 'quiz-escape' }
-  // The native check-in was submitted or expired (whatever the result), or the
+  // The exam (check-in or final) was submitted or expired, whatever the result, or the
   // viewer left it with the recorded fallback.
   | { type: 'assessment-done' }
   | { type: 'assessment-escape' }

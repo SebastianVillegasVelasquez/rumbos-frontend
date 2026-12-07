@@ -383,7 +383,9 @@ export function AppShell() {
   // The closing flow, and what the visit has dismissed on the way to it. Declared here with
   // the simulation, which clears them.
   const [closingOpen, setClosingOpen] = useState(false)
-  const [journeyDismissed, setJourneyDismissed] = useState<(JourneyScreen | 'route')[]>([])
+  const [journeyDismissed, setJourneyDismissed] = useState<(JourneyScreen | 'route' | 'closing')[]>(
+    []
+  )
   const clearJourney = () => {
     setClosingOpen(false)
     setJourneyDismissed([])
@@ -975,7 +977,12 @@ export function AppShell() {
     setSimRun(null)
   }
   const queryClient = useQueryClient()
-  const journeySteps = closingStepsFor(closingSteps, closingStatus, certificates)
+  // The certificate waits for a pass only for a student, or a simulation of one.
+  const journeySteps = closingStepsFor(
+    closingSteps,
+    closingStatus,
+    studentJourney || sim ? certificates : undefined
+  )
   const certificateWithheld =
     journeySteps.length < closingStepsFor(closingSteps, closingStatus).length
   const welcomeBusy = sim
@@ -1000,12 +1007,12 @@ export function AppShell() {
     />
   ) : null
   // The simulation keeps no progress: its closing counts as done once it was entered from the
-  // congratulations.
+  // congratulations, or once it was closed.
   const closingFlowState: ClosingFlowState = !simulating
     ? closingFlowStateOf(journeySteps, closingProgress.entries)
     : journeySteps.length === 0
       ? 'empty'
-      : journeyDismissed.includes('congrats_checkin')
+      : journeyDismissed.includes('congrats_checkin') || journeyDismissed.includes('closing')
         ? 'finished'
         : 'not_started'
   // Asked of the map's closing, not of what is left of it: a student with no step left still
@@ -1028,9 +1035,6 @@ export function AppShell() {
   const journeyBlocked = welcomeBusy || trainerOpen
   // An open flow with no step left (the check-in just passed) has nothing to show.
   if (closingOpen && closingSteps.length > 0 && journeySteps.length === 0) setClosingOpen(false)
-  // A flow left in the middle opens again. Kept as state, so a status that changes while the
-  // student is inside (the final just passed) does not take the flow away from them.
-  if (closingPlace?.kind === 'resume' && !closingOpen && !journeyBlocked) setClosingOpen(true)
   const journeyScreen: JourneyScreen | null =
     closingPlace?.kind === 'screen' && !closingOpen && !journeyBlocked ? closingPlace.screen : null
   const showClosingCard = closingPlace?.kind === 'card' && !closingOpen && !journeyBlocked
@@ -1570,15 +1574,13 @@ export function AppShell() {
                       journeyTexts={renderable.settings}
                       certificateWithheld={certificateWithheld}
                       certificates={certificates}
-                      // With derived eligibility the closing comes back as the card; without
-                      // it a flow left in the middle reopens at once (closingResume.ts).
-                      canLeave={closingStatus?.eligibility != null}
                       documents={renderable.welcomeDocuments ?? []}
                       courseName={hostCourseName?.trim() || renderable.title}
                       imageUrl={renderable.imageUrl}
                       hasMusic={false}
                       onFinish={(done) => {
                         setClosingOpen(false)
+                        if (simulating) setJourneyDismissed((list) => [...list, 'closing'])
                         if (exitPreview === null) closingProgress.finish(done)
                         void queryClient.invalidateQueries({ queryKey: CLOSING_STATUS_KEY })
                       }}
