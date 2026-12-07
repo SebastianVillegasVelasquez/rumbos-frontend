@@ -18,3 +18,12 @@ export const certificateCmidsOf = (
 
 export const isCertificateStep = (step: WelcomeStep, certificates: ReadonlySet<number>): boolean =>
   step.type === 'moodle_activity' && certificates.has(step.cmid)
+
+// A certificate placed before the final exam: the editor warns, nothing is refused.
+export const certificateBeforeFinal = (
+  steps: readonly WelcomeStep[],
+  certificates: ReadonlySet<number>
+): boolean => {
+  const finalAt = steps.findIndex((step) => step.type === 'assessment' && step.purpose === 'final')
+  return steps.slice(0, Math.max(0, finalAt)).some((step) => isCertificateStep(step, certificates))
+}
