@@ -4,6 +4,7 @@ import type { FlowMethod, FlowProgressItem, QuizResult } from '../../embed/proto
 // What the flow needs of a progress record: the host also sends when it was
 // completed, a local flag does not.
 export type ProgressEntry = Omit<FlowProgressItem, 'completedAt'>
+import { isCertificateStep } from './certificate.ts'
 import { outcomeOfResult } from './quizOutcome.ts'
 import {
   initialVideoState,
@@ -36,9 +37,17 @@ export interface FlowStepInfo {
   needsAck: boolean
   // video steps: whether the way out exists.
   allowFallback: boolean
+  // A certificate activity: it counts towards the flow even when it is not mandatory.
+  certificate?: boolean
 }
 
-export const toStepInfo = (step: WelcomeStep): FlowStepInfo => ({
+// What has to be recorded for the flow to read as done.
+const counts = (step: FlowStepInfo): boolean => step.mandatory || step.certificate === true
+
+export const toStepInfo = (
+  step: WelcomeStep,
+  certificates?: ReadonlySet<number>
+): FlowStepInfo => ({
   key: step.key,
   type: step.type,
   mandatory: step.mandatory,
@@ -46,6 +55,7 @@ export const toStepInfo = (step: WelcomeStep): FlowStepInfo => ({
   minSeconds: step.type === 'html' || step.type === 'pdf' ? step.minSeconds : 0,
   needsAck: (step.type === 'html' || step.type === 'pdf') && step.ack !== null,
   allowFallback: step.type === 'video' ? step.allowFallback : false,
+  ...(certificates && isCertificateStep(step, certificates) && { certificate: true }),
 })
 
 // Why a quiz step does not block. `unlinked`: the editor has not chosen a quiz;
@@ -107,10 +117,10 @@ export const isDone = (state: FlowState, step: FlowStepInfo): boolean => {
   return entry !== undefined && entry.revision >= step.revision
 }
 
-// Mandatory steps that are not done at their current revision.
+// Steps that count and are not done at their current revision.
 const firstPending = (steps: FlowStepInfo[], done: FlowState['done']): number => {
   const index = steps.findIndex(
-    (step) => step.mandatory && !((done[step.key]?.revision ?? -1) >= step.revision)
+    (step) => counts(step) && !((done[step.key]?.revision ?? -1) >= step.revision)
   )
   return index
 }
@@ -125,10 +135,10 @@ export const doneFromProgress = (items: readonly ProgressEntry[]): FlowState['do
   return done
 }
 
-// Every mandatory step is done at its current revision. A flow without a
-// mandatory step has no such record; see needsPresenceMark.
+// Every step that counts is done at its current revision. A flow with none has no such
+// record; see the presence mark in newCompletions.
 export const isFlowComplete = (steps: FlowStepInfo[], done: FlowState['done']): boolean =>
-  steps.some((step) => step.mandatory) && firstPending(steps, done) === -1
+  steps.some(counts) && firstPending(steps, done) === -1
 
 export const createFlowState = (
   steps: FlowStepInfo[],
@@ -138,7 +148,7 @@ export const createFlowState = (
   holdsExam = false
 ): FlowState => {
   const done = mode === 'normal' ? doneFromProgress(items) : {}
-  // Resume at the first mandatory step not done at its current revision; when
+  // Resume at the first step that counts and is not done at its current revision; when
   // everything is done (a review) start at the beginning.
   const pending = mode === 'review' ? -1 : firstPending(steps, done)
   const index = pending === -1 ? 0 : pending
@@ -470,13 +480,13 @@ export const newCompletions = (previous: FlowState, next: FlowState): NewComplet
     const after = next.done[step.key]
     if (!after || (before && before.revision >= after.revision && before.method === after.method))
       continue
-    // Optional steps are not reported: only what the viewer had to do counts.
-    if (step.mandatory)
+    // Optional steps are not reported, except a certificate.
+    if (counts(step))
       out.push({ stepKey: step.key, revision: after.revision, method: after.method })
   }
   // A flow with no mandatory step would show on every visit: when it is
   // finished, its last step is reported once as a presence mark.
-  if (!previous.finished && next.finished && !next.steps.some((step) => step.mandatory)) {
+  if (!previous.finished && next.finished && !next.steps.some(counts)) {
     const last = next.steps[next.steps.length - 1]
     if (last) out.push({ stepKey: last.key, revision: last.revision, method: 'completed' })
   }
@@ -487,7 +497,7 @@ export const newCompletions = (previous: FlowState, next: FlowState): NewComplet
 // mandatory step is done, or (no mandatory step) the last step has its mark.
 export const isComplete = (steps: FlowStepInfo[], items: readonly ProgressEntry[]): boolean => {
   const done = doneFromProgress(items)
-  if (steps.some((step) => step.mandatory)) return isFlowComplete(steps, done)
+  if (steps.some(counts)) return isFlowComplete(steps, done)
   const last = steps[steps.length - 1]
   return last !== undefined && (done[last.key]?.revision ?? -1) >= last.revision
 }

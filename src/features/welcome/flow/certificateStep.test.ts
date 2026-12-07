@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'node:test'
 import { es } from '../../../i18n/es.ts'
+import { closingFlowStateOf, entriesAfterFinish } from '../../assessment/closingResume.ts'
+import type { WelcomeStep } from '../../course-map/data/types.ts'
 import {
   clearHostActivities,
   getActivityView,
@@ -15,6 +17,7 @@ import {
   flowReducer,
   gateOf,
   newCompletions,
+  toStepInfo,
   type FlowStepInfo,
 } from './flowReducer.ts'
 import { waitingText } from './waitingText.ts'
@@ -148,5 +151,61 @@ describe('the certificate step', () => {
     })
     assert.equal(other.message, 'forbidden')
     assert.equal(other.escape, true)
+  })
+})
+
+describe('an optional certificate', () => {
+  const certificates = new Set([CMID])
+  const configured = (key: string, extra: object) =>
+    ({ key, title: key, mandatory: true, revision: 1, ...extra }) as WelcomeStep
+  const content = configured('content001', {
+    type: 'html',
+    html: '',
+    css: null,
+    ack: null,
+    minSeconds: 0,
+  })
+  const optional = configured('cert000001', {
+    type: 'moodle_activity',
+    cmid: CMID,
+    mandatory: false,
+  })
+  const list = [content, optional]
+  const infos = list.map((item) => toStepInfo(item, certificates))
+  const seenContent = [{ stepKey: 'content001', revision: 1, method: 'completed' as const }]
+
+  it('leaves the closing incomplete until it is opened, so the card stays', () => {
+    assert.equal(closingFlowStateOf(list, seenContent, certificates), 'in_progress')
+    // "Terminar" without opening it records nothing.
+    const before = createFlowState(infos, seenContent, 'normal')
+    const after = flowReducer(before, { type: 'next' })
+    assert.equal(after.finished, true)
+    assert.deepEqual(newCompletions(before, after), [])
+  })
+
+  it('is where the card brings the student back, and is recorded once seen', () => {
+    const before = createFlowState(infos, seenContent, 'normal')
+    assert.equal(before.index, 1)
+    let after = flowReducer(before, { type: 'activity-seen' })
+    after = flowReducer(after, { type: 'next' })
+    assert.deepEqual(newCompletions(before, after), [
+      { stepKey: 'cert000001', revision: 1, method: 'completed' },
+    ])
+  })
+
+  it('alone in a closing, closing the flow does not mark it', () => {
+    assert.deepEqual(entriesAfterFinish([optional], [], [], certificates), [])
+  })
+})
+
+describe('where the card brings a student back', () => {
+  it('the first mandatory step left, not the first step', () => {
+    const three = ['one0000001', 'two0000001', 'three00001'].map((key) => step(key, 'html'))
+    const done = ['one0000001', 'two0000001'].map((stepKey) => ({
+      stepKey,
+      revision: 1,
+      method: 'completed' as const,
+    }))
+    assert.equal(createFlowState(three, done, 'normal').index, 2)
   })
 })

@@ -1,4 +1,5 @@
 import type { WelcomeStep } from '../course-map/data/types.ts'
+import { isCertificateStep } from '../welcome/flow/certificate.ts'
 import { isComplete, toStepInfo, type ProgressEntry } from '../welcome/flow/flowReducer.ts'
 import { isFinalStep, stageOf } from './closingJourney.ts'
 import type { ClosingStatus } from './closingStatus.ts'
@@ -22,7 +23,8 @@ export type ClosingFlowState =
 
 export const closingFlowStateOf = (
   steps: readonly WelcomeStep[],
-  entries: readonly ProgressEntry[] | null
+  entries: readonly ProgressEntry[] | null,
+  certificates: ReadonlySet<number> = new Set()
 ): ClosingFlowState => {
   // Known without Moodle: there is nothing it could have recorded.
   if (steps.length === 0) return 'empty'
@@ -30,7 +32,8 @@ export const closingFlowStateOf = (
   // The host's list also carries the welcome flow's steps: only the closing's count.
   const mine = entries.filter((entry) => steps.some((step) => step.key === entry.stepKey))
   if (mine.length === 0) return 'not_started'
-  return isComplete(steps.map(toStepInfo), mine) ? 'finished' : 'in_progress'
+  const infos = steps.map((step) => toStepInfo(step, certificates))
+  return isComplete(infos, mine) ? 'finished' : 'in_progress'
 }
 
 export type ClosingPlace =
@@ -177,9 +180,13 @@ export const closingPlaceOf = ({
 export const entriesToOpenWith = (
   status: ClosingStatus | null | undefined,
   steps: readonly WelcomeStep[],
-  entries: readonly ProgressEntry[]
+  entries: readonly ProgressEntry[],
+  certificates: ReadonlySet<number> = new Set()
 ): ProgressEntry[] => {
-  if (stageOf(status) !== 'final_ready' || closingFlowStateOf(steps, entries) !== 'finished')
+  if (
+    stageOf(status) !== 'final_ready' ||
+    closingFlowStateOf(steps, entries, certificates) !== 'finished'
+  )
     return [...entries]
   return entries.filter(
     (entry) => !steps.some((step) => step.key === entry.stepKey && isFinalStep(step))
@@ -192,12 +199,13 @@ export const entriesToOpenWith = (
 export const entriesAfterFinish = (
   steps: readonly WelcomeStep[],
   known: readonly ProgressEntry[],
-  done: readonly ProgressEntry[]
+  done: readonly ProgressEntry[],
+  certificates: ReadonlySet<number> = new Set()
 ): ProgressEntry[] => {
   const byKey = new Map<string, ProgressEntry>()
   const last = steps[steps.length - 1]
   const mark: ProgressEntry[] =
-    last && !steps.some((step) => step.mandatory)
+    last && !steps.some((step) => step.mandatory || isCertificateStep(step, certificates))
       ? [{ stepKey: last.key, revision: last.revision, method: 'completed' }]
       : []
   for (const entry of [...known, ...mark, ...done]) {

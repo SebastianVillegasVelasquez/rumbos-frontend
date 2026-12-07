@@ -545,9 +545,20 @@ export const ActivityEditor = ({
   const listable = useHostActivitiesListable() && embed !== null
   const list = useActivityList()
   const ids = { pick: useId(), manual: useId() }
-  const certificate = isCertificateStep(step, useCertificateCmids())
+  const certificates = useCertificateCmids()
+  const certificate = isCertificateStep(step, certificates)
   const certificateHint = certificate && (
-    <p className={hintClass}>{text.activity.certificateHint}</p>
+    <>
+      <p className={hintClass}>{text.activity.certificateHint}</p>
+      {!step.mandatory && (
+        <p
+          role="note"
+          className="rounded-md bg-sun-tint px-3 py-2 text-sm font-semibold text-sun-dark"
+        >
+          {text.activity.certificateOptional}
+        </p>
+      )}
+    </>
   )
   const requestActivities = embed?.requestActivities
 
@@ -570,6 +581,8 @@ export const ActivityEditor = ({
       step.title === chosen?.name.slice(0, FLOW_LIMITS.stepTitleMax)
     onChange({
       cmid,
+      // A certificate starts as mandatory; the author may untick it and is warned.
+      ...(certificates.has(cmid) && { mandatory: true }),
       ...(next && replaceable ? { title: next.name.slice(0, FLOW_LIMITS.stepTitleMax) } : {}),
     })
   }
@@ -594,7 +607,10 @@ export const ActivityEditor = ({
             aria-invalid={problems.has('cmid')}
             onChange={(event) => {
               const value = Number(event.target.value)
-              onChange({ cmid: Number.isSafeInteger(value) && value > 0 ? value : 0 })
+              onChange({
+                cmid: Number.isSafeInteger(value) && value > 0 ? value : 0,
+                ...(certificates.has(value) && { mandatory: true }),
+              })
             }}
           />
         </Field>

@@ -25,6 +25,7 @@ import {
   toStepInfo,
   videoOf,
   type FlowMode,
+  type FlowStepInfo,
   type ProgressEntry,
 } from './flowReducer.ts'
 import type { FlowPersistence } from './flowPersistence.ts'
@@ -113,8 +114,11 @@ const WelcomeFlow = ({
   const embed = useEmbed()
   // A preview blocks nobody either: it exists to look at every step, and it launches nothing.
   const editorRole = embed?.role === 'editor' || mode === 'preview'
+  const courseCertificates = useCertificateCmids()
+  const certificates = knownCertificates ?? courseCertificates
+  const infos = () => steps.map((item) => toStepInfo(item, certificates))
   const [state, dispatch] = useReducer(flowReducer, undefined, () =>
-    createFlowState(steps.map(toStepInfo), entries, mode, editorRole, simulation !== null)
+    createFlowState(infos(), entries, mode, editorRole, simulation !== null)
   )
   // Read through a ref: a new context object must not leave and re-enter the stage.
   const requestFullscreenRef = useRef(embed?.requestFullscreen)
@@ -168,9 +172,11 @@ const WelcomeFlow = ({
 
   // The steps can change under an open flow: the state follows them, during render so that
   // nothing is drawn from two different lists.
-  const keys = steps.map((item) => item.key).join()
-  if (!state.finished && state.steps.map((item) => item.key).join() !== keys)
-    dispatch({ type: 'steps', steps: steps.map(toStepInfo) })
+  // A certificate recognised late changes what counts, so it is part of what is compared.
+  const signature = (list: FlowStepInfo[]) =>
+    list.map((item) => `${item.key}:${item.certificate === true}`).join()
+  if (!state.finished && signature(state.steps) !== signature(infos()))
+    dispatch({ type: 'steps', steps: infos() })
 
   const step = steps[Math.min(state.index, steps.length - 1)]
   const gate = gateOf(state)
@@ -235,8 +241,7 @@ const WelcomeFlow = ({
   }
 
   const isLast = state.index === total - 1
-  const courseCertificates = useCertificateCmids()
-  const certificate = isCertificateStep(step, knownCertificates ?? courseCertificates)
+  const certificate = isCertificateStep(step, certificates)
   const note = waitingText(state, certificate)
   const blocked = !gate.canContinue || verdictPending
   const goNext = () => {

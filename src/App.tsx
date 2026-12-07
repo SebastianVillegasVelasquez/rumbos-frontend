@@ -934,6 +934,7 @@ export function AppShell() {
     steps: closingSteps,
     enabled: studentJourney,
     embed,
+    certificates,
   })
   const simRules = simRulesOf(renderable?.settings ?? NO_SETTINGS)
   const simWelcome = simWelcomeSteps(
@@ -1009,7 +1010,7 @@ export function AppShell() {
   // The simulation keeps no progress: its closing counts as done once it was entered from the
   // congratulations, or once it was closed.
   const closingFlowState: ClosingFlowState = !simulating
-    ? closingFlowStateOf(journeySteps, closingProgress.entries)
+    ? closingFlowStateOf(journeySteps, closingProgress.entries, certificates)
     : journeySteps.length === 0
       ? 'empty'
       : journeyDismissed.includes('congrats_checkin') || journeyDismissed.includes('closing')
@@ -1567,7 +1568,8 @@ export function AppShell() {
                           : entriesToOpenWith(
                               closingStatus,
                               journeySteps,
-                              closingProgress.entries ?? []
+                              closingProgress.entries ?? [],
+                              certificates
                             )
                       }
                       persistence={exitPreview !== null ? null : closingProgress.persistence}
