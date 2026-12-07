@@ -28,6 +28,10 @@ export interface ActivityStepInput {
   silent: boolean
   // The activity is a certificate (certificate.ts).
   certificate?: boolean
+  // The step must be done: no "Continuar de todos modos".
+  mandatory?: boolean
+  // The course state lists the activity as one this student cannot see (`unavailableCmids`).
+  hidden?: boolean
 }
 
 export interface ActivityStepModel {
@@ -51,6 +55,8 @@ export const activityStepModel = ({
   view,
   silent,
   certificate = false,
+  mandatory = false,
+  hidden = false,
 }: ActivityStepInput): ActivityStepModel => {
   const open: ActivityOpenLabel = certificate ? 'certificate' : 'open'
   // A certificate that did not open is never completed, whatever the reason: no `unavailable`
@@ -91,7 +97,7 @@ export const activityStepModel = ({
           openDisabled: false,
           busy: false,
           unavailable: false,
-          escape: true,
+          escape: !mandatory,
           seen: false,
         }
       return {
@@ -124,8 +130,9 @@ export const activityStepModel = ({
         seen: true,
       }
     case 'failed': {
-      // The activity is gone or can never be opened here: nothing to retry.
-      if (view.reason === 'not_found' || view.reason === 'unsupported')
+      // The activity is gone or can never be opened here: nothing to retry. Not so for a
+      // mandatory one the course says this student cannot see: it exists, and may open later.
+      if (!(mandatory && hidden) && (view.reason === 'not_found' || view.reason === 'unsupported'))
         return {
           message: view.reason,
           openLabel: null,
@@ -135,14 +142,15 @@ export const activityStepModel = ({
           escape: false,
           seen: false,
         }
-      // Forbidden may pass (a restriction opens, a hidden activity is shown): retry, and a way out.
+      // Forbidden may pass (a restriction opens, a hidden activity is shown): retry, and for an
+      // optional step a way out.
       return {
         message: 'forbidden',
         openLabel: 'retry',
         openDisabled: false,
         busy: false,
         unavailable: false,
-        escape: true,
+        escape: !mandatory,
         seen: false,
       }
     }

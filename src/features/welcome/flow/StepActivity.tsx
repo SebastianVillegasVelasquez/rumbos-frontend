@@ -9,6 +9,7 @@ import {
   useHostActivitiesListable,
   useHostActivityAvailable,
 } from '../../embed/hostCapabilities.ts'
+import { useHostState } from '../../embed/hostState.ts'
 import {
   ACTIVITY_OPEN_WAIT_MS,
   activityStepModel,
@@ -20,8 +21,13 @@ import { PreviewActivity } from './PreviewActivity.tsx'
 
 const text = es.flow.activity
 
-// What a certificate step says when it did not open.
-const FAILED: readonly ActivityMessage[] = ['certificate_locked', 'certificate_failed', 'silent']
+// What a step says when the activity did not open.
+const FAILED: readonly ActivityMessage[] = [
+  'forbidden',
+  'certificate_locked',
+  'certificate_failed',
+  'silent',
+]
 
 // A step that opens an activity of the Moodle course in the host's overlay (contract v5.11).
 // The app sends the cmid and nothing else; the host checks it, builds the address and tells
@@ -34,7 +40,7 @@ interface StepActivityProps {
   dispatch: Dispatch<FlowEvent>
   // The activity is a certificate: its own button and a neutral "not yet" state.
   certificate?: boolean
-  // Closes the flow and records nothing, offered when a certificate did not open.
+  // Closes the flow and records nothing, offered when a mandatory step cannot be passed.
   onLeave?: () => void
 }
 
@@ -85,6 +91,7 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
   const hostCanOpen = useHostActivityAvailable()
   const view = useActivityView(step.cmid)
   const activityName = useActivityName(step.cmid)
+  const hidden = useHostState()?.unavailableCmids.includes(step.cmid) ?? false
   const [silentFor, setSilentFor] = useState<number | null>(null)
 
   // The host got the request and never answered: say so and give the button back.
@@ -103,6 +110,8 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
     view,
     silent: silentFor === step.cmid,
     certificate,
+    mandatory: step.mandatory,
+    hidden,
   })
 
   // The activity cannot be shown at all: the step does not block and records `unavailable`.
@@ -164,7 +173,7 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
           {text.messages[model.message]}
         </FlowStatus>
       </div>
-      {certificate && FAILED.includes(model.message) && onLeave && (
+      {FAILED.includes(model.message) && !model.escape && onLeave && (
         <Button variant="surface" size="sm" onClick={onLeave}>
           {text.backToMap}
         </Button>
