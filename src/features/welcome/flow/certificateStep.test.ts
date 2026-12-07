@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import { beforeEach, describe, it } from 'node:test'
+import { es } from '../../../i18n/es.ts'
+import {
+  clearHostActivities,
+  getActivityView,
+  markActivityOpening,
+  setHostActivityClosed,
+  setHostActivityOpened,
+  setHostActivityOpenFailed,
+} from '../../embed/hostActivities.ts'
+import { activityStepModel } from './activityStepView.ts'
+import {
+  createFlowState,
+  flowReducer,
+  gateOf,
+  newCompletions,
+  type FlowStepInfo,
+} from './flowReducer.ts'
+import { waitingText } from './waitingText.ts'
+
+// The certificate step as the student meets it: its button, the "not yet" state and when it
+// counts as done.
+
+const text = es.flow.activity
+const CMID = 44
+const step = (key: string, type: FlowStepInfo['type']): FlowStepInfo => ({
+  key,
+  type,
+  mandatory: true,
+  revision: 1,
+  minSeconds: 0,
+  needsAck: false,
+  allowFallback: false,
+})
+const start = () =>
+  createFlowState(
+    [step('content001', 'html'), step('cert000001', 'moodle_activity')],
+    [{ stepKey: 'content001', revision: 1, method: 'completed' }],
+    'normal'
+  )
+const model = () =>
+  activityStepModel({
+    capability: true,
+    view: getActivityView(CMID),
+    silent: false,
+    certificate: true,
+  })
+
+describe('the certificate step', () => {
+  beforeEach(clearHostActivities)
+
+  it('offers "Abrir certificado"', () => {
+    assert.equal(text[model().openLabel!], 'Abrir certificado')
+    assert.equal(waitingText(start(), true), es.flow.waiting.certificate)
+  })
+
+  it('forbidden is a neutral "not yet": no way out that would complete it', () => {
+    markActivityOpening(CMID)
+    setHostActivityOpenFailed(CMID, 'forbidden')
+    const locked = model()
+    assert.equal(locked.message, 'certificate_locked')
+    assert.equal(
+      text.messages[locked.message],
+      'Tu certificado aún no está disponible. Se habilita cuando completas el curso.'
+    )
+    assert.equal(locked.escape, false)
+    assert.equal(locked.unavailable, false)
+    assert.equal(locked.seen, false)
+    // It can be asked again, with the same button.
+    assert.equal(locked.openLabel, 'certificate')
+    assert.equal(locked.openDisabled, false)
+  })
+
+  it('forbidden does not enable Continue, and "Atrás" still works', () => {
+    const state = start()
+    assert.equal(gateOf(state).canContinue, false)
+    assert.deepEqual(flowReducer(state, { type: 'next' }), state)
+    assert.equal(flowReducer(state, { type: 'back' }).index, 0)
+  })
+
+  it('is done only after opened and then closed', () => {
+    let state = start()
+    // Closed without having been on screen: nothing.
+    setHostActivityClosed(CMID)
+    markActivityOpening(CMID)
+    setHostActivityClosed(CMID)
+    assert.equal(model().seen, false)
+    setHostActivityOpened(CMID)
+    assert.equal(model().seen, false)
+    setHostActivityClosed(CMID)
+    assert.equal(model().seen, true)
+    assert.equal(text.messages[model().message], 'Ya viste esta actividad.')
+
+    const before = state
+    state = flowReducer(state, { type: 'activity-seen' })
+    state = flowReducer(state, { type: 'next' })
+    assert.equal(state.finished, true)
+    assert.deepEqual(newCompletions(before, state), [
+      { stepKey: 'cert000001', revision: 1, method: 'completed' },
+    ])
+  })
+
+  it('claims no issue and no download anywhere', () => {
+    const copy = [
+      text.certificate,
+      text.messages.certificate_locked,
+      es.flow.waiting.certificate,
+    ].join(' ')
+    assert.doesNotMatch(copy, /emitid|descarg|expedid|generad/i)
+  })
+
+  it('any other activity keeps the way out on forbidden', () => {
+    markActivityOpening(CMID)
+    setHostActivityOpenFailed(CMID, 'forbidden')
+    const other = activityStepModel({
+      capability: true,
+      view: getActivityView(CMID),
+      silent: false,
+    })
+    assert.equal(other.message, 'forbidden')
+    assert.equal(other.escape, true)
+  })
+})

@@ -46,6 +46,8 @@ import { showTroubleAction } from './videoStepState.ts'
 import { offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
 import { wantsFullStage } from './stagePolicy.ts'
 import { waitingText } from './waitingText.ts'
+import { isCertificateStep } from './certificate.ts'
+import { useCertificateCmids } from './useCertificates.ts'
 
 const text = es.flow
 
@@ -74,6 +76,8 @@ export interface WelcomeFlowProps {
   // A certificate step is being held back until the final is passed (closingStepsFor): the
   // flow must not be left before the backend has said how the attempt went.
   certificateWithheld?: boolean
+  // The certificate activities the caller knows of; the course's own when absent.
+  certificates?: ReadonlySet<number>
 }
 
 const FOCUSABLE =
@@ -100,6 +104,7 @@ const WelcomeFlow = ({
   simulation = null,
   journeyTexts = null,
   certificateWithheld = false,
+  certificates: knownCertificates,
 }: WelcomeFlowProps) => {
   const dataSaver = useDataSaver().active
   const queryClient = useQueryClient()
@@ -230,7 +235,9 @@ const WelcomeFlow = ({
   }
 
   const isLast = state.index === total - 1
-  const note = waitingText(state)
+  const courseCertificates = useCertificateCmids()
+  const certificate = isCertificateStep(step, knownCertificates ?? courseCertificates)
+  const note = waitingText(state, certificate)
   const blocked = !gate.canContinue || verdictPending
   const goNext = () => {
     if (blocked) return
@@ -313,7 +320,15 @@ const WelcomeFlow = ({
       case 'quiz':
         return <StepQuiz key={step.key} step={step} state={state} dispatch={dispatch} />
       case 'moodle_activity':
-        return <StepActivity key={step.key} step={step} state={state} dispatch={dispatch} />
+        return (
+          <StepActivity
+            key={step.key}
+            step={step}
+            state={state}
+            dispatch={dispatch}
+            certificate={certificate}
+          />
+        )
     }
   })()
 
@@ -337,7 +352,7 @@ const WelcomeFlow = ({
     return isLast ? text.finish : text.next
   })()
 
-  const kindName = text.stepKinds[step.type]
+  const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
   const video = step.type === 'video' ? videoOf(state, step.key) : null
   const trouble =
     step.type === 'video' && video !== null && showTroubleAction(video, step.allowFallback)

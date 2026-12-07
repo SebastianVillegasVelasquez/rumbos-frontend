@@ -27,11 +27,12 @@ const MESSAGES: ActivityMessage[] = [
   'seen',
   'not_found',
   'forbidden',
+  'certificate_locked',
   'unsupported',
   'no_host',
   'silent',
 ]
-const LABELS: ActivityOpenLabel[] = ['open', 'opening', 'reopen', 'retry']
+const LABELS: ActivityOpenLabel[] = ['open', 'certificate', 'opening', 'reopen', 'retry']
 
 const VIEWS: ActivityView[] = [
   { status: 'idle' },

@@ -460,10 +460,12 @@ export const es = {
       quiz: 'Termina la evaluación para continuar.',
       assessment: 'Termina la evaluación para continuar.',
       activity: 'Abre la actividad y ciérrala para continuar.',
+      certificate: 'Abre el certificado y ciérralo para continuar.',
     },
     // The step that opens an activity of the Moodle course (contract v5.11).
     activity: {
       open: 'Abrir',
+      certificate: 'Abrir certificado',
       opening: 'Abriendo…',
       reopen: 'Abrir de nuevo',
       retry: 'Reintentar',
@@ -473,6 +475,8 @@ export const es = {
         seen: 'Ya viste esta actividad.',
         not_found: 'Actividad no disponible. Ya no está en el curso; puedes continuar.',
         forbidden: 'No tienes acceso a esta actividad en este momento. Inténtalo de nuevo.',
+        certificate_locked:
+          'Tu certificado aún no está disponible. Se habilita cuando completas el curso.',
         unsupported: 'Este tipo de actividad no se puede abrir desde aquí. Puedes continuar.',
         no_host: 'Esta pantalla no puede abrir las actividades del curso. Puedes continuar.',
         silent: 'Moodle no respondió. Inténtalo de nuevo.',
