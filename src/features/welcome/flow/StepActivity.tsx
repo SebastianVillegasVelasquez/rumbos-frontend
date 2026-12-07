@@ -27,6 +27,8 @@ interface StepActivityProps {
   dispatch: Dispatch<FlowEvent>
   // The activity is a certificate: its own button and a neutral "not yet" state.
   certificate?: boolean
+  // Closes the flow and records nothing; absent where leaving would only reopen it.
+  onLeave?: () => void
 }
 
 export const StepActivity = (props: StepActivityProps) =>
@@ -71,7 +73,7 @@ const PreviewStepActivity = ({ step }: { step: WelcomeMoodleActivityStep }) => {
   )
 }
 
-const LiveStepActivity = ({ step, dispatch, certificate }: StepActivityProps) => {
+const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivityProps) => {
   const embed = useEmbed()
   const hostCanOpen = useHostActivityAvailable()
   const view = useActivityView(step.cmid)
@@ -155,6 +157,11 @@ const LiveStepActivity = ({ step, dispatch, certificate }: StepActivityProps) =>
           {text.messages[model.message]}
         </FlowStatus>
       </div>
+      {model.message === 'certificate_locked' && onLeave && (
+        <Button variant="surface" size="sm" onClick={onLeave}>
+          {text.backToMap}
+        </Button>
+      )}
       {model.escape && (
         <div className="border-soft flex flex-col items-start gap-2 rounded-md bg-surface-muted p-3">
           <p className="text-sm text-ink-soft">{text.escapeHint}</p>
