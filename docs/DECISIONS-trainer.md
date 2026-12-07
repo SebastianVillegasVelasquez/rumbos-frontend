@@ -650,3 +650,34 @@ session that saw it happen. The backend now derives eligibility (contract C6); t
 - **No client error channel exists for feature reads**: a failed read shows nothing and goes to
   `console.warn`; the next trigger asks again.
 - Per-activity blocking detail is never read or shown by the app: counts only.
+
+## The certificate as the closing's last step
+
+A certificate is a `moodle_activity` step whose activity is a `customcert` (no new step type). The module
+type comes from the host's course state (students) or activity list (editor).
+
+- **Existing gap, closed for certificates:** "Continuar" on the final opens after any submitted attempt, so a
+  failed student walked on to whatever followed. The certificate step now exists only after a passed final or a
+  passed check-in, wherever it was placed, and also not when the backend sends no `outcome`. Other steps after
+  the final behave as before.
+- **A certificate that did not open is never completed**, whatever the reason: "Reintentar", no "Continuar de
+  todos modos", no `unavailable` record. `forbidden` reads as not available yet, not as an error.
+- **"Volver al mapa"** on a failed certificate records nothing; without it a mandatory last step held the
+  student in a full-screen flow.
+- **The card stays while the closing is incomplete**, also on `eligibility.state: finished` and after a passed
+  final. It replaces the automatic reopening of a closing left in the middle (`resume` is gone). `exhausted`
+  keeps its review screen and gets no card.
+- A certificate marked optional does not count towards "incomplete".
+- A pass while the flow is open adds the step; the flow cannot be left while that answer is on its way.
+- The editor warns, and refuses nothing, when a certificate precedes the final. The warning sits outside the
+  list's fieldset: inside it, Chromium drew the moved card empty.
+- **Plugin requirement, unverified:** a restricted certificate must stay in the student's course state with its
+  `modname`. If it is only in `unavailableCmids`, the app treats the step as any other activity.
+- **Course completion:** the app writes none. The contract says a pass in either exam completes the course
+  through the passback while `exemption.enabled`; whether that is active in an environment is not visible here.
+- New copy, pending approval: «Abrir certificado», «Abre el certificado y ciérralo para continuar.», «Tu
+  certificado aún no está disponible. Se habilita cuando completas el curso.», «No pudimos abrir tu certificado.
+  Inténtalo de nuevo más tarde.», «Volver al mapa», the editor's label, hint, warning and the final's added line.
+- **Not updated:** older browser specs that expect the automatic reopening or no card after a pass
+  (`closing-resume`, `closing-eligibility`); they were not rerun after this change.
+- Seen on `main` too: in WebKit on Windows the full exam run does not reach "Tu resultado".
