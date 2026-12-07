@@ -5,9 +5,20 @@ import type { ActivityView } from '../../embed/hostActivities.ts'
 // component so every state is a test, and a state with no text fails one (see stepStates.test).
 
 export type ActivityMessage =
-  'hint' | 'open' | 'seen' | 'not_found' | 'forbidden' | 'unsupported' | 'no_host' | 'silent'
+  | 'hint'
+  | 'open'
+  | 'seen'
+  | 'not_found'
+  | 'forbidden'
+  // A certificate Moodle does not open yet: expected until it is earned, not a failure.
+  | 'certificate_locked'
+  // Any other reason a certificate did not open.
+  | 'certificate_failed'
+  | 'unsupported'
+  | 'no_host'
+  | 'silent'
 
-export type ActivityOpenLabel = 'open' | 'opening' | 'reopen' | 'retry'
+export type ActivityOpenLabel = 'open' | 'certificate' | 'opening' | 'reopen' | 'retry'
 
 export interface ActivityStepInput {
   // The host announced capabilities.activity (and there is a host at all).
@@ -15,6 +26,12 @@ export interface ActivityStepInput {
   view: ActivityView
   // The host did not answer an open within the wait.
   silent: boolean
+  // The activity is a certificate (certificate.ts).
+  certificate?: boolean
+  // The step must be done: no "Continuar de todos modos".
+  mandatory?: boolean
+  // The course state lists the activity as one this student cannot see (`unavailableCmids`).
+  hidden?: boolean
 }
 
 export interface ActivityStepModel {
@@ -37,7 +54,28 @@ export const activityStepModel = ({
   capability,
   view,
   silent,
+  certificate = false,
+  mandatory = false,
+  hidden = false,
 }: ActivityStepInput): ActivityStepModel => {
+  const open: ActivityOpenLabel = certificate ? 'certificate' : 'open'
+  // A certificate that did not open is never completed, whatever the reason: no `unavailable`
+  // record and no recorded way out. It can be asked again.
+  const failed = (message: ActivityMessage, canRetry = true): ActivityStepModel => ({
+    message,
+    openLabel: canRetry ? 'retry' : null,
+    openDisabled: !canRetry,
+    busy: false,
+    unavailable: false,
+    escape: false,
+    seen: false,
+  })
+  if (certificate) {
+    if (!capability) return failed('certificate_failed', false)
+    if (view.status === 'failed')
+      return failed(view.reason === 'forbidden' ? 'certificate_locked' : 'certificate_failed')
+    if (view.status === 'opening' && silent) return failed('silent')
+  }
   // A host that cannot open activities: say so, and do not trap anyone. This reuses the
   // existing "content cannot be served" record; it is not a new way out.
   if (!capability)
@@ -59,7 +97,7 @@ export const activityStepModel = ({
           openDisabled: false,
           busy: false,
           unavailable: false,
-          escape: true,
+          escape: !mandatory,
           seen: false,
         }
       return {
@@ -74,7 +112,7 @@ export const activityStepModel = ({
     case 'open':
       return {
         message: 'open',
-        openLabel: 'open',
+        openLabel: open,
         openDisabled: true,
         busy: false,
         unavailable: false,
@@ -92,8 +130,9 @@ export const activityStepModel = ({
         seen: true,
       }
     case 'failed': {
-      // The activity is gone or can never be opened here: nothing to retry.
-      if (view.reason === 'not_found' || view.reason === 'unsupported')
+      // The activity is gone or can never be opened here: nothing to retry. Not so for a
+      // mandatory one the course says this student cannot see: it exists, and may open later.
+      if (!(mandatory && hidden) && (view.reason === 'not_found' || view.reason === 'unsupported'))
         return {
           message: view.reason,
           openLabel: null,
@@ -103,21 +142,22 @@ export const activityStepModel = ({
           escape: false,
           seen: false,
         }
-      // Forbidden may pass (a restriction opens, a hidden activity is shown): retry, and a way out.
+      // Forbidden may pass (a restriction opens, a hidden activity is shown): retry, and for an
+      // optional step a way out.
       return {
         message: 'forbidden',
         openLabel: 'retry',
         openDisabled: false,
         busy: false,
         unavailable: false,
-        escape: true,
+        escape: !mandatory,
         seen: false,
       }
     }
     case 'idle':
       return {
         message: 'hint',
-        openLabel: 'open',
+        openLabel: open,
         openDisabled: false,
         busy: false,
         unavailable: false,

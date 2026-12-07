@@ -4,7 +4,7 @@ import { gateOf, type FlowState } from './flowReducer.ts'
 const text = es.flow
 
 // What "Continuar" waits for, as visible text.
-export const waitingText = (state: FlowState): string | null => {
+export const waitingText = (state: FlowState, certificate = false): string | null => {
   const gate = gateOf(state)
   // A step that can be left (done, optional or in review) explains nothing.
   if (gate.canContinue) return null
@@ -22,7 +22,7 @@ export const waitingText = (state: FlowState): string | null => {
     case 'assessment':
       return text.waiting.assessment
     case 'activity':
-      return text.waiting.activity
+      return certificate ? text.waiting.certificate : text.waiting.activity
     default:
       return null
   }

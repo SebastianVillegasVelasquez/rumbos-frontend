@@ -1,4 +1,5 @@
 import type { WelcomeStep } from '../course-map/data/types.ts'
+import { isCertificateStep } from '../welcome/flow/certificate.ts'
 import { isComplete, toStepInfo, type ProgressEntry } from '../welcome/flow/flowReducer.ts'
 import { isFinalStep, stageOf } from './closingJourney.ts'
 import type { ClosingStatus } from './closingStatus.ts'
@@ -22,7 +23,8 @@ export type ClosingFlowState =
 
 export const closingFlowStateOf = (
   steps: readonly WelcomeStep[],
-  entries: readonly ProgressEntry[] | null
+  entries: readonly ProgressEntry[] | null,
+  certificates: ReadonlySet<number> = new Set()
 ): ClosingFlowState => {
   // Known without Moodle: there is nothing it could have recorded.
   if (steps.length === 0) return 'empty'
@@ -30,7 +32,8 @@ export const closingFlowStateOf = (
   // The host's list also carries the welcome flow's steps: only the closing's count.
   const mine = entries.filter((entry) => steps.some((step) => step.key === entry.stepKey))
   if (mine.length === 0) return 'not_started'
-  return isComplete(steps.map(toStepInfo), mine) ? 'finished' : 'in_progress'
+  const infos = steps.map((step) => toStepInfo(step, certificates))
+  return isComplete(infos, mine) ? 'finished' : 'in_progress'
 }
 
 export type ClosingPlace =
@@ -39,12 +42,14 @@ export type ClosingPlace =
   | { kind: 'screen'; screen: JourneyScreen }
   // The check-in was not passed and content is left: the map, with what to do next.
   | { kind: 'route' }
-  // "Continuar al cierre": the student presses it; the flow never opens over the map for this.
+  // "Continuar al cierre": the student presses it, and the flow never opens over the map by
+  // itself. It stays for as long as the closing is incomplete.
   | { kind: 'card' }
-  // The student was in the middle of the flow: it opens again where Moodle says.
-  | { kind: 'resume' }
 
 const NOTHING: ClosingPlace = { kind: 'none' }
+
+// Moodle has a step of this student's closing still to do.
+const isPending = (flow: ClosingFlowState) => flow === 'not_started' || flow === 'in_progress'
 
 // In observe mode the server does not check the content: it can report the final as required
 // and available before the student has done anything. Then this app waits for it.
@@ -62,8 +67,9 @@ export const requiredContentDone = (
 // Where the backend's derived eligibility (contract C6) puts the student, or null when it does
 // not say (an older backend, an unknown state) and the journey below decides as before. It is
 // recomputed from Moodle on every read, so it also covers a student who finished the content
-// before the closing existed. `eligible` and `in_progress` are both the card: it is idempotent,
-// shown on every load until the closing is finished, and the flow is never opened over the map.
+// before the closing existed. The card is idempotent: shown on every load while the closing is
+// incomplete, also when the backend says `finished` and Moodle still has a step to do (or the
+// final is still asked of the student).
 const derivedPlace = (
   status: ClosingStatus | null | undefined,
   flow: ClosingFlowState,
@@ -77,10 +83,16 @@ const derivedPlace = (
     case 'exhausted':
       return screen('exhausted')
     case 'finished':
-      return stage === 'final_passed' ? screen('congrats_final') : NOTHING
+      if (stage === 'final_passed' && !seen('congrats_final')) return screen('congrats_final')
+      if (!isPending(flow) && !(stage === 'final_ready' && flow === 'finished')) return NOTHING
+      if (stage === 'passed_checkin' && !seen('congrats_checkin')) return screen('congrats_checkin')
+      return { kind: 'card' }
     case 'not_configured':
       return NOTHING
     case 'content_incomplete':
+      // A final already passed with the closing left to finish keeps its card.
+      if (stage === 'final_passed' && isPending(flow))
+        return seen('congrats_final') ? { kind: 'card' } : screen('congrats_final')
       // The route after a failed check-in is the one thing the map still shows.
       return status?.outcome?.checkin?.status === 'not_passed' ? { kind: 'route' } : NOTHING
     case 'eligible':
@@ -119,18 +131,20 @@ export const closingPlaceOf = ({
     case 'exhausted':
       return screen('exhausted')
     case 'final_passed':
-      return screen('congrats_final')
+      // The congratulations once, then the card while a step is left (the certificate).
+      if (!seen('congrats_final')) return screen('congrats_final')
+      return isPending(flow) ? { kind: 'card' } : NOTHING
     case 'passed_checkin':
       // `available` is about starting the final exam, which this student does not take.
       // A closing that held only the final ends with the congratulations: no card, no flow.
       if (flow === 'empty') return screen('congrats_checkin')
       if (flow === 'loading' || flow === 'finished') return NOTHING
-      if (flow === 'in_progress') return { kind: 'resume' }
-      // In observe mode a passed check-in gets no card. Until the closing has started, its
-      // congratulations are the way in, so they come back on the next visit.
+      if (flow === 'in_progress') return { kind: 'card' }
+      // In observe mode, until the closing has started its congratulations come back on every
+      // visit; once read in this one, the card stands for them.
       if (contentUnchecked(status))
         return dismissed('congrats_checkin')
-          ? NOTHING
+          ? { kind: 'card' }
           : { kind: 'screen', screen: 'congrats_checkin' }
       // Moodle has nothing yet: the congratulations first, the card once they were read.
       return seen('congrats_checkin') ? { kind: 'card' } : screen('congrats_checkin')
@@ -144,9 +158,9 @@ export const closingPlaceOf = ({
         // check-in is this app's to show.
         if (!contentDone) return checkin?.status === 'not_passed' ? { kind: 'route' } : NOTHING
       }
-      if (flow === 'in_progress') return { kind: 'resume' }
-      // `finished` here: "Terminar" opens after any submitted attempt, passed or not, and the
-      // backend still asks for the final. Without the card there would be no way to try again.
+      // Also with `finished`: "Terminar" on the final opens after any submitted attempt, so
+      // Moodle can have every step as done while the backend still asks for the final. A failed
+      // attempt closes the flow at most; it never reaches the certificate (closingStepsFor).
       return { kind: 'card' }
     case 'final_locked': {
       // Only when content is what stands in the way: any other lock is nothing the map solves.
@@ -166,9 +180,13 @@ export const closingPlaceOf = ({
 export const entriesToOpenWith = (
   status: ClosingStatus | null | undefined,
   steps: readonly WelcomeStep[],
-  entries: readonly ProgressEntry[]
+  entries: readonly ProgressEntry[],
+  certificates: ReadonlySet<number> = new Set()
 ): ProgressEntry[] => {
-  if (stageOf(status) !== 'final_ready' || closingFlowStateOf(steps, entries) !== 'finished')
+  if (
+    stageOf(status) !== 'final_ready' ||
+    closingFlowStateOf(steps, entries, certificates) !== 'finished'
+  )
     return [...entries]
   return entries.filter(
     (entry) => !steps.some((step) => step.key === entry.stepKey && isFinalStep(step))
@@ -181,12 +199,13 @@ export const entriesToOpenWith = (
 export const entriesAfterFinish = (
   steps: readonly WelcomeStep[],
   known: readonly ProgressEntry[],
-  done: readonly ProgressEntry[]
+  done: readonly ProgressEntry[],
+  certificates: ReadonlySet<number> = new Set()
 ): ProgressEntry[] => {
   const byKey = new Map<string, ProgressEntry>()
   const last = steps[steps.length - 1]
   const mark: ProgressEntry[] =
-    last && !steps.some((step) => step.mandatory)
+    last && !steps.some((step) => step.mandatory || isCertificateStep(step, certificates))
       ? [{ stepKey: last.key, revision: last.revision, method: 'completed' }]
       : []
   for (const entry of [...known, ...mark, ...done]) {

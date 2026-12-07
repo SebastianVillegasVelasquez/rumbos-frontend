@@ -460,10 +460,13 @@ export const es = {
       quiz: 'Termina la evaluación para continuar.',
       assessment: 'Termina la evaluación para continuar.',
       activity: 'Abre la actividad y ciérrala para continuar.',
+      certificate: 'Abre el certificado y ciérralo para continuar.',
     },
     // The step that opens an activity of the Moodle course (contract v5.11).
     activity: {
       open: 'Abrir',
+      certificate: 'Abrir certificado',
+      backToMap: 'Volver al mapa',
       opening: 'Abriendo…',
       reopen: 'Abrir de nuevo',
       retry: 'Reintentar',
@@ -473,6 +476,9 @@ export const es = {
         seen: 'Ya viste esta actividad.',
         not_found: 'Actividad no disponible. Ya no está en el curso; puedes continuar.',
         forbidden: 'No tienes acceso a esta actividad en este momento. Inténtalo de nuevo.',
+        certificate_locked:
+          'Tu certificado aún no está disponible. Se habilita cuando completas el curso.',
+        certificate_failed: 'No pudimos abrir tu certificado. Inténtalo de nuevo más tarde.',
         unsupported: 'Este tipo de actividad no se puede abrir desde aquí. Puedes continuar.',
         no_host: 'Esta pantalla no puede abrir las actividades del curso. Puedes continuar.',
         silent: 'Moodle no respondió. Inténtalo de nuevo.',
@@ -913,16 +919,15 @@ export const es = {
       // Only the final exam is worded differently: the other steps use the welcome flow's words.
       types: { assessment: 'Evaluación final' },
       newTitles: { assessment: 'Evaluación final' },
-      // The welcome flow's help minus the line about saved progress: the closing flow does not
-      // record any yet (the backend does not declare it).
       help: [
         'Los estudiantes ven los pasos en orden, a pantalla completa.',
-        'Los pasos obligatorios hacen que el botón Continuar espere; quien salga a mitad del cierre lo retoma donde iba.',
+        'Los pasos obligatorios hacen que el botón Continuar espere.',
+        'Quien salga a mitad del cierre verá «Continuar al cierre» en el mapa y volverá al primer paso obligatorio que le falte.',
       ],
       previewEmpty: 'Agrega al menos un paso para ver cómo lo recorrerá tu estudiante.',
       // On the final-assessment step: why students cannot reach it yet. Pending approval.
       assessmentBody:
-        'Evaluación final del curso, dentro de Rumbos. Cuenta como hecha cuando el estudiante la entrega o se acaba el tiempo, sea cual sea el resultado.',
+        'Evaluación final del curso, dentro de Rumbos. Cuenta como hecha cuando el estudiante la entrega o se acaba el tiempo, sea cual sea el resultado. El certificado solo se habilita si la aprueba o si aprobó el diagnóstico.',
       gateNote: 'Este paso se desbloquea cuando el estudiante completa todos los contenidos SCORM.',
     },
     training: {
@@ -1214,7 +1219,14 @@ export const es = {
         refresh: 'Actualizar la lista',
         loading: 'Cargando las actividades del curso…',
         empty:
-          'Este curso no tiene actividades que se puedan mostrar aquí (recursos, páginas o enlaces).',
+          'Este curso no tiene actividades que se puedan mostrar aquí (recursos, páginas, enlaces o certificados).',
+        certificateOption: (name: string) => `${name} · Certificado`,
+        certificateHint:
+          'El certificado se restringe en Moodle: solo se habilita para quienes ya lo ganaron.',
+        certificateOptional:
+          'Deja el certificado como obligatorio: si es opcional, «Terminar» no espera a que el estudiante lo abra.',
+        certificateBeforeFinal:
+          'Hay un certificado antes de la evaluación final. Ponlo como último paso, después de ella.',
         chooseHint: 'Elige una actividad para este paso.',
         hiddenOption: (name: string) => `${name} (oculta para los estudiantes)`,
         missingOption: (cmid: number) => `Actividad ${cmid} (no está en la lista)`,

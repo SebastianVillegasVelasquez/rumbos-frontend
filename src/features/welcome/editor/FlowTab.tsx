@@ -31,6 +31,8 @@ import { useHostCourseName } from '../../embed/hostCourse.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { getHostFlowProgress, subscribeHostFlow } from '../../embed/hostFlow.ts'
 import { LazyWelcomeFlow } from '../flow/LazyWelcomeFlow.tsx'
+import { certificateBeforeFinal } from '../flow/certificate.ts'
+import { useCertificateCmids } from '../flow/useCertificates.ts'
 import {
   STEP_TYPES_BY_FLOW,
   convertLegacyToSteps,
@@ -194,6 +196,7 @@ const StepsEditor = ({
   // The step for which the assessments were switched on automatically, to say so.
   const [autoEnabledFor, setAutoEnabledFor] = useState<string | null>(null)
   const assessments = assessmentsOf(settings)
+  const certificates = useCertificateCmids(activities)
 
   const setSteps = (next: WelcomeStep[]) =>
     onChange({ ...settings, [flowKey]: { ...welcome, steps: next } })
@@ -347,6 +350,17 @@ const StepsEditor = ({
         </div>
       </fieldset>
 
+      {/* Outside the list's fieldset: inserted next to it during a reorder, Chromium drew the
+          moved card empty. */}
+      {flowKey === 'closing' && certificateBeforeFinal(steps, certificates) && (
+        <p
+          role="note"
+          className="border-soft rounded-md bg-sun-tint p-3 text-xs font-bold text-sun-dark"
+        >
+          {text.activity.certificateBeforeFinal}
+        </p>
+      )}
+
       {general.length > 0 && (
         <ul role="alert" className="space-y-1 text-xs font-bold text-danger">
           {general.map((problem) => (
@@ -422,6 +436,7 @@ const StepsEditor = ({
             entries={[]}
             persistence={null}
             documents={previewDocuments}
+            certificates={certificates}
             courseName={courseName || mapTitle}
             imageUrl={imageUrl}
             hasMusic={hasMusic}

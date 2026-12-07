@@ -27,11 +27,13 @@ const MESSAGES: ActivityMessage[] = [
   'seen',
   'not_found',
   'forbidden',
+  'certificate_locked',
+  'certificate_failed',
   'unsupported',
   'no_host',
   'silent',
 ]
-const LABELS: ActivityOpenLabel[] = ['open', 'opening', 'reopen', 'retry']
+const LABELS: ActivityOpenLabel[] = ['open', 'certificate', 'opening', 'reopen', 'retry']
 
 const VIEWS: ActivityView[] = [
   { status: 'idle' },
@@ -114,6 +116,33 @@ describe('what the card does in each state', () => {
       ['forbidden', 'retry', false, true]
     )
   })
+  it('a mandatory step is never offered "Continuar de todos modos"', () => {
+    const states = [
+      { silent: true, view: { status: 'opening' } as ActivityView },
+      { silent: false, view: { status: 'failed', reason: 'forbidden' } as ActivityView },
+    ]
+    for (const state of states)
+      for (const hidden of [false, true])
+        assert.equal(
+          activityStepModel({ capability: true, mandatory: true, hidden, ...state }).escape,
+          false
+        )
+  })
+  it('a mandatory activity listed as unavailable to the student is never recorded', () => {
+    for (const reason of ['not_found', 'unsupported', 'forbidden'] as const) {
+      const m = activityStepModel({
+        capability: true,
+        silent: false,
+        mandatory: true,
+        hidden: true,
+        view: { status: 'failed', reason },
+      })
+      assert.deepEqual(
+        [m.message, m.openLabel, m.unavailable, m.escape],
+        ['forbidden', 'retry', false, false]
+      )
+    }
+  })
   it('a host without the capability says so, offers nothing and does not block', () => {
     for (const view of VIEWS) {
       const m = model(view, { capability: false })
@@ -157,8 +186,18 @@ describe('how the flow gates on an activity step', () => {
     ])
   })
 
-  it('the escape records a fallback and moves on, never a completion', () => {
-    const moved = play(start(), { type: 'activity-escape' })
+  it('a mandatory step has no escape; an optional one records a fallback', () => {
+    const mandatory = start()
+    assert.deepEqual(flowReducer(mandatory, { type: 'activity-escape' }), mandatory)
+    const optional = createFlowState(
+      [
+        { ...activity, mandatory: false },
+        { ...after, mandatory: false },
+      ],
+      [],
+      'normal'
+    )
+    const moved = play(optional, { type: 'activity-escape' })
     assert.equal(moved.index, 1)
     assert.deepEqual(moved.done[activity.key], { revision: 1, method: 'fallback' })
   })
