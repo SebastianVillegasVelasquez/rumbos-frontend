@@ -315,6 +315,9 @@ export type FlowEvent =
   // Progress that arrives after the flow started (a late host answer): it can
   // only add completions, never undo one.
   | { type: 'progress'; items: readonly ProgressEntry[] }
+  // The steps this viewer may see changed while the flow was open (the final just passed, so
+  // the certificate after it is now part of it). The viewer stays on the step they were on.
+  | { type: 'steps'; steps: FlowStepInfo[] }
   // A review, a preview or a finished flow closed: the player can unmount.
   | { type: 'close' }
 
@@ -431,6 +434,18 @@ export const flowReducer = (state: FlowState, event: FlowEvent): FlowState => {
       for (const [key, value] of Object.entries(incoming))
         if (!done[key] || value.revision > done[key].revision) done[key] = value
       return { ...state, done }
+    }
+    case 'steps': {
+      if (event.steps.length === 0) return state
+      const last = event.steps.length - 1
+      const found = event.steps.findIndex((item) => item.key === step.key)
+      const index = found === -1 ? Math.min(state.index, last) : found
+      return {
+        ...state,
+        steps: event.steps,
+        index,
+        furthest: Math.max(index, Math.min(state.furthest, last)),
+      }
     }
     case 'close':
       return { ...state, finished: true }
