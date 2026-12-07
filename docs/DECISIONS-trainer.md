@@ -667,17 +667,33 @@ type comes from the host's course state (students) or activity list (editor).
 - **The card stays while the closing is incomplete**, also on `eligibility.state: finished` and after a passed
   final. It replaces the automatic reopening of a closing left in the middle (`resume` is gone). `exhausted`
   keeps its review screen and gets no card.
-- A certificate marked optional does not count towards "incomplete".
 - A pass while the flow is open adds the step; the flow cannot be left while that answer is on its way.
 - The editor warns, and refuses nothing, when a certificate precedes the final. The warning sits outside the
   list's fieldset: inside it, Chromium drew the moved card empty.
 - **Plugin requirement, unverified:** a restricted certificate must stay in the student's course state with its
   `modname`. If it is only in `unavailableCmids`, the app treats the step as any other activity.
-- **Course completion:** the app writes none. The contract says a pass in either exam completes the course
-  through the passback while `exemption.enabled`; whether that is active in an environment is not visible here.
+- **Course completion** (product answer): the app writes none. A passed check-in or final completes the course
+  through the passback only while the exemption is on. Which courses an environment switches on is deployment
+  configuration, not recorded here. No switch was changed.
 - New copy, pending approval: «Abrir certificado», «Abre el certificado y ciérralo para continuar.», «Tu
   certificado aún no está disponible. Se habilita cuando completas el curso.», «No pudimos abrir tu certificado.
   Inténtalo de nuevo más tarde.», «Volver al mapa», the editor's label, hint, warning and the final's added line.
-- **Not updated:** older browser specs that expect the automatic reopening or no card after a pass
-  (`closing-resume`, `closing-eligibility`); they were not rerun after this change.
-- Seen on `main` too: in WebKit on Windows the full exam run does not reach "Tu resultado".
+
+### After review
+
+- **A certificate counts whether or not it is mandatory**, and is recorded when seen: an optional one left the
+  closing "complete" unopened and the card went away. Picking one sets it mandatory; unticking it warns.
+- **A mandatory activity step has no "Continuar de todos modos"** (`forbidden` or a silent host). When the
+  course lists it in `unavailableCmids`, `not_found` and `unsupported` do not record it either.
+- **Still passable without opening, on purpose:** an activity that is gone (`not_found`), a type that cannot be
+  opened here (`unsupported`) and a host without the capability, unless it is a certificate. Blocking them
+  would stop every student. Other step types keep their own ways out: video (author's choice), quiz,
+  assessment that cannot be offered, a document that is gone, and any optional step.
+- **Where the card brings a student back:** the first step that counts and is not recorded. Optional steps are
+  never recorded, so one left halfway is passed over; a host that keeps no progress starts at step 1 after a reload.
+- Asked of the plugin: `modname` in the unavailable list, so a hidden certificate is still recognised.
+- **Pre-existing WebKit failures on Windows, seen on `main` (6f13ee8):** the full exam run does not reach
+  "Tu resultado" (`closing-final`, and the same walk in `closing-certificate`); `closing-eligibility`
+  "everything already complete" fails intermittently (4 of 12 runs on `main`).
+- Browser specs rerun after these changes: `closing-resume`, `closing-eligibility`, `journeys`,
+  `journey-simulation`. `activity-step` was not: its silent-host test still expects the removed button.
