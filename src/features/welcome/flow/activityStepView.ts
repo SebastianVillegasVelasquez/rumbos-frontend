@@ -12,6 +12,8 @@ export type ActivityMessage =
   | 'forbidden'
   // A certificate Moodle does not open yet: expected until it is earned, not a failure.
   | 'certificate_locked'
+  // Any other reason a certificate did not open.
+  | 'certificate_failed'
   | 'unsupported'
   | 'no_host'
   | 'silent'
@@ -51,6 +53,23 @@ export const activityStepModel = ({
   certificate = false,
 }: ActivityStepInput): ActivityStepModel => {
   const open: ActivityOpenLabel = certificate ? 'certificate' : 'open'
+  // A certificate that did not open is never completed, whatever the reason: no `unavailable`
+  // record and no recorded way out. It can be asked again.
+  const failed = (message: ActivityMessage, canRetry = true): ActivityStepModel => ({
+    message,
+    openLabel: canRetry ? 'retry' : null,
+    openDisabled: !canRetry,
+    busy: false,
+    unavailable: false,
+    escape: false,
+    seen: false,
+  })
+  if (certificate) {
+    if (!capability) return failed('certificate_failed', false)
+    if (view.status === 'failed')
+      return failed(view.reason === 'forbidden' ? 'certificate_locked' : 'certificate_failed')
+    if (view.status === 'opening' && silent) return failed('silent')
+  }
   // A host that cannot open activities: say so, and do not trap anyone. This reuses the
   // existing "content cannot be served" record; it is not a new way out.
   if (!capability)
@@ -113,17 +132,6 @@ export const activityStepModel = ({
           openDisabled: true,
           busy: false,
           unavailable: true,
-          escape: false,
-          seen: false,
-        }
-      // A certificate not earned yet: no way out that would record the step as done.
-      if (certificate)
-        return {
-          message: 'certificate_locked',
-          openLabel: 'certificate',
-          openDisabled: false,
-          busy: false,
-          unavailable: false,
           escape: false,
           seen: false,
         }

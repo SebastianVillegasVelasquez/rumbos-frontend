@@ -478,6 +478,7 @@ export const es = {
         forbidden: 'No tienes acceso a esta actividad en este momento. Inténtalo de nuevo.',
         certificate_locked:
           'Tu certificado aún no está disponible. Se habilita cuando completas el curso.',
+        certificate_failed: 'No pudimos abrir tu certificado. Inténtalo de nuevo más tarde.',
         unsupported: 'Este tipo de actividad no se puede abrir desde aquí. Puedes continuar.',
         no_host: 'Esta pantalla no puede abrir las actividades del curso. Puedes continuar.',
         silent: 'Moodle no respondió. Inténtalo de nuevo.',
@@ -927,7 +928,7 @@ export const es = {
       previewEmpty: 'Agrega al menos un paso para ver cómo lo recorrerá tu estudiante.',
       // On the final-assessment step: why students cannot reach it yet. Pending approval.
       assessmentBody:
-        'Evaluación final del curso, dentro de Rumbos. Cuenta como hecha cuando el estudiante la entrega o se acaba el tiempo, sea cual sea el resultado.',
+        'Evaluación final del curso, dentro de Rumbos. Cuenta como hecha cuando el estudiante la entrega o se acaba el tiempo, sea cual sea el resultado. El certificado solo se habilita si la aprueba o si aprobó el diagnóstico.',
       gateNote: 'Este paso se desbloquea cuando el estudiante completa todos los contenidos SCORM.',
     },
     training: {

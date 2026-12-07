@@ -28,6 +28,7 @@ const MESSAGES: ActivityMessage[] = [
   'not_found',
   'forbidden',
   'certificate_locked',
+  'certificate_failed',
   'unsupported',
   'no_host',
   'silent',
