@@ -371,7 +371,8 @@ export const flowReducer = (state: FlowState, event: FlowEvent): FlowState => {
         ? { ...state, activitySeen: replaceRecord(state.activitySeen, step.key, true) }
         : state
     case 'activity-escape': {
-      if (step.type !== 'moodle_activity' || state.mode === 'review') return state
+      // A mandatory activity step has no way past it.
+      if (step.type !== 'moodle_activity' || step.mandatory || state.mode === 'review') return state
       const escaped = {
         ...state,
         activityEscaped: replaceRecord(state.activityEscaped, step.key, true),
