@@ -5,9 +5,18 @@ import type { ActivityView } from '../../embed/hostActivities.ts'
 // component so every state is a test, and a state with no text fails one (see stepStates.test).
 
 export type ActivityMessage =
-  'hint' | 'open' | 'seen' | 'not_found' | 'forbidden' | 'unsupported' | 'no_host' | 'silent'
+  | 'hint'
+  | 'open'
+  | 'seen'
+  | 'not_found'
+  | 'forbidden'
+  // A certificate Moodle does not open yet: expected until it is earned, not a failure.
+  | 'certificate_locked'
+  | 'unsupported'
+  | 'no_host'
+  | 'silent'
 
-export type ActivityOpenLabel = 'open' | 'opening' | 'reopen' | 'retry'
+export type ActivityOpenLabel = 'open' | 'certificate' | 'opening' | 'reopen' | 'retry'
 
 export interface ActivityStepInput {
   // The host announced capabilities.activity (and there is a host at all).
@@ -15,6 +24,8 @@ export interface ActivityStepInput {
   view: ActivityView
   // The host did not answer an open within the wait.
   silent: boolean
+  // The activity is a certificate (certificate.ts).
+  certificate?: boolean
 }
 
 export interface ActivityStepModel {
@@ -37,7 +48,9 @@ export const activityStepModel = ({
   capability,
   view,
   silent,
+  certificate = false,
 }: ActivityStepInput): ActivityStepModel => {
+  const open: ActivityOpenLabel = certificate ? 'certificate' : 'open'
   // A host that cannot open activities: say so, and do not trap anyone. This reuses the
   // existing "content cannot be served" record; it is not a new way out.
   if (!capability)
@@ -74,7 +87,7 @@ export const activityStepModel = ({
     case 'open':
       return {
         message: 'open',
-        openLabel: 'open',
+        openLabel: open,
         openDisabled: true,
         busy: false,
         unavailable: false,
@@ -103,6 +116,17 @@ export const activityStepModel = ({
           escape: false,
           seen: false,
         }
+      // A certificate not earned yet: no way out that would record the step as done.
+      if (certificate)
+        return {
+          message: 'certificate_locked',
+          openLabel: 'certificate',
+          openDisabled: false,
+          busy: false,
+          unavailable: false,
+          escape: false,
+          seen: false,
+        }
       // Forbidden may pass (a restriction opens, a hidden activity is shown): retry, and a way out.
       return {
         message: 'forbidden',
@@ -117,7 +141,7 @@ export const activityStepModel = ({
     case 'idle':
       return {
         message: 'hint',
-        openLabel: 'open',
+        openLabel: open,
         openDisabled: false,
         busy: false,
         unavailable: false,

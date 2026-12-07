@@ -25,6 +25,8 @@ interface StepActivityProps {
   step: WelcomeMoodleActivityStep
   state: FlowState
   dispatch: Dispatch<FlowEvent>
+  // The activity is a certificate: its own button and a neutral "not yet" state.
+  certificate?: boolean
 }
 
 export const StepActivity = (props: StepActivityProps) =>
@@ -69,7 +71,7 @@ const PreviewStepActivity = ({ step }: { step: WelcomeMoodleActivityStep }) => {
   )
 }
 
-const LiveStepActivity = ({ step, dispatch }: StepActivityProps) => {
+const LiveStepActivity = ({ step, dispatch, certificate }: StepActivityProps) => {
   const embed = useEmbed()
   const hostCanOpen = useHostActivityAvailable()
   const view = useActivityView(step.cmid)
@@ -91,6 +93,7 @@ const LiveStepActivity = ({ step, dispatch }: StepActivityProps) => {
     capability: embed !== null && hostCanOpen,
     view,
     silent: silentFor === step.cmid,
+    certificate,
   })
 
   // The activity cannot be shown at all: the step does not block and records `unavailable`.

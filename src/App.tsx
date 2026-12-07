@@ -1569,6 +1569,7 @@ export function AppShell() {
                       persistence={exitPreview !== null ? null : closingProgress.persistence}
                       journeyTexts={renderable.settings}
                       certificateWithheld={certificateWithheld}
+                      certificates={certificates}
                       documents={renderable.welcomeDocuments ?? []}
                       courseName={hostCourseName?.trim() || renderable.title}
                       imageUrl={renderable.imageUrl}
