@@ -67,9 +67,28 @@ describe('the certificate step', () => {
     assert.equal(locked.escape, false)
     assert.equal(locked.unavailable, false)
     assert.equal(locked.seen, false)
-    // It can be asked again, with the same button.
-    assert.equal(locked.openLabel, 'certificate')
+    assert.equal(text[locked.openLabel!], 'Reintentar')
     assert.equal(locked.openDisabled, false)
+  })
+
+  it('no failed open completes it, whatever the reason', () => {
+    const views = [
+      ...(['forbidden', 'not_found', 'unsupported'] as const).map((reason) => ({
+        capability: true,
+        silent: false,
+        view: { status: 'failed' as const, reason },
+      })),
+      { capability: true, silent: true, view: { status: 'opening' as const } },
+      { capability: false, silent: false, view: { status: 'idle' as const } },
+    ]
+    for (const input of views) {
+      const result = activityStepModel({ ...input, certificate: true })
+      assert.equal(result.seen, false)
+      assert.equal(result.unavailable, false)
+      assert.equal(result.escape, false)
+      assert.ok(text.messages[result.message])
+      assert.doesNotMatch(text.messages[result.message], /puedes continuar/i)
+    }
   })
 
   it('forbidden does not enable Continue, and "Atrás" still works', () => {
@@ -113,6 +132,7 @@ describe('the certificate step', () => {
     const copy = [
       text.certificate,
       text.messages.certificate_locked,
+      text.messages.certificate_failed,
       es.flow.waiting.certificate,
     ].join(' ')
     assert.doesNotMatch(copy, /emitid|descarg|expedid|generad/i)

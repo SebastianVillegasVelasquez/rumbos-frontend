@@ -9,12 +9,19 @@ import {
   useHostActivitiesListable,
   useHostActivityAvailable,
 } from '../../embed/hostCapabilities.ts'
-import { ACTIVITY_OPEN_WAIT_MS, activityStepModel } from './activityStepView.ts'
+import {
+  ACTIVITY_OPEN_WAIT_MS,
+  activityStepModel,
+  type ActivityMessage,
+} from './activityStepView.ts'
 import type { FlowEvent, FlowState } from './flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
 import { PreviewActivity } from './PreviewActivity.tsx'
 
 const text = es.flow.activity
+
+// What a certificate step says when it did not open.
+const FAILED: readonly ActivityMessage[] = ['certificate_locked', 'certificate_failed', 'silent']
 
 // A step that opens an activity of the Moodle course in the host's overlay (contract v5.11).
 // The app sends the cmid and nothing else; the host checks it, builds the address and tells
@@ -27,7 +34,7 @@ interface StepActivityProps {
   dispatch: Dispatch<FlowEvent>
   // The activity is a certificate: its own button and a neutral "not yet" state.
   certificate?: boolean
-  // Closes the flow and records nothing; absent where leaving would only reopen it.
+  // Closes the flow and records nothing, offered when a certificate did not open.
   onLeave?: () => void
 }
 
@@ -157,7 +164,7 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
           {text.messages[model.message]}
         </FlowStatus>
       </div>
-      {model.message === 'certificate_locked' && onLeave && (
+      {certificate && FAILED.includes(model.message) && onLeave && (
         <Button variant="surface" size="sm" onClick={onLeave}>
           {text.backToMap}
         </Button>
