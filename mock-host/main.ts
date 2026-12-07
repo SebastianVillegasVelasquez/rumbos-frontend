@@ -35,6 +35,8 @@ const rows: Row[] = [
   [113, 'Cuestionario de inicio', 'url', 1, 'available', 'none'],
   [114, 'Taller 1 – configuración del entorno (v2)', 'assign', 2, 'available', 'none'],
   [115, 'Foro de preguntas', 'forum', 2, 'available', 'none'],
+  // The closing's certificate (mod_customcert): a flow step opens it, no level places it.
+  [116, 'Certificado de cierre', 'customcert', 4, 'available', 'none'],
 ].map(([cmid, name, modname, sectionId, availability, completion]) => ({
   cmid: cmid as number,
   name: name as string,
@@ -371,6 +373,7 @@ const ACTIVITY_ROWS = [
   { cmid: 41, name: 'Guía de inicio', modname: 'resource', visible: true },
   { cmid: 42, name: 'Lectura: la célula', modname: 'page', visible: true },
   { cmid: 43, name: 'Enlace del museo', modname: 'url', visible: false },
+  { cmid: 116, name: 'Certificado de cierre', modname: 'customcert', visible: true },
 ]
 
 const ACTIVITY_SCENARIOS = [

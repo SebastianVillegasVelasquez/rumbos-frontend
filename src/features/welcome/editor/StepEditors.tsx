@@ -20,6 +20,8 @@ import {
   type WelcomeVideoStep,
 } from '../../course-map/data/types.ts'
 import { API_BASE_URL } from '../../course-map/data/client.ts'
+import { CERTIFICATE_MODNAME, isCertificateStep } from '../flow/certificate.ts'
+import { useCertificateCmids } from '../flow/useCertificates.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { useActivityList } from '../../embed/hostActivities.ts'
 import { useHostActivitiesListable } from '../../embed/hostCapabilities.ts'
@@ -543,6 +545,21 @@ export const ActivityEditor = ({
   const listable = useHostActivitiesListable() && embed !== null
   const list = useActivityList()
   const ids = { pick: useId(), manual: useId() }
+  const certificates = useCertificateCmids()
+  const certificate = isCertificateStep(step, certificates)
+  const certificateHint = certificate && (
+    <>
+      <p className={hintClass}>{text.activity.certificateHint}</p>
+      {!step.mandatory && (
+        <p
+          role="note"
+          className="rounded-md bg-sun-tint px-3 py-2 text-sm font-semibold text-sun-dark"
+        >
+          {text.activity.certificateOptional}
+        </p>
+      )}
+    </>
+  )
   const requestActivities = embed?.requestActivities
 
   // Ask once the editor opens the step; "Actualizar la lista" asks again.
@@ -564,6 +581,8 @@ export const ActivityEditor = ({
       step.title === chosen?.name.slice(0, FLOW_LIMITS.stepTitleMax)
     onChange({
       cmid,
+      // A certificate starts as mandatory; the author may untick it and is warned.
+      ...(certificates.has(cmid) && { mandatory: true }),
       ...(next && replaceable ? { title: next.name.slice(0, FLOW_LIMITS.stepTitleMax) } : {}),
     })
   }
@@ -588,7 +607,10 @@ export const ActivityEditor = ({
             aria-invalid={problems.has('cmid')}
             onChange={(event) => {
               const value = Number(event.target.value)
-              onChange({ cmid: Number.isSafeInteger(value) && value > 0 ? value : 0 })
+              onChange({
+                cmid: Number.isSafeInteger(value) && value > 0 ? value : 0,
+                ...(certificates.has(value) && { mandatory: true }),
+              })
             }}
           />
         </Field>
@@ -605,6 +627,7 @@ export const ActivityEditor = ({
             {text.activity.manualWarning}
           </p>
         )}
+        {certificateHint}
         {problems.has('cmid') && (
           <p role="alert" className="text-xs font-bold text-danger">
             {text.activity.noCmid}
@@ -635,15 +658,22 @@ export const ActivityEditor = ({
           {!noCmid && !chosen && !loading && (
             <option value={step.cmid}>{text.activity.missingOption(step.cmid)}</option>
           )}
-          {items.map((item) => (
-            <option key={item.cmid} value={item.cmid}>
-              {item.visible ? item.name : text.activity.hiddenOption(item.name)}
-            </option>
-          ))}
+          {items.map((item) => {
+            const name =
+              item.modname === CERTIFICATE_MODNAME
+                ? text.activity.certificateOption(item.name)
+                : item.name
+            return (
+              <option key={item.cmid} value={item.cmid}>
+                {item.visible ? name : text.activity.hiddenOption(name)}
+              </option>
+            )
+          })}
         </Select>
       </Field>
       {!loading && items.length === 0 && <p className={hintClass}>{text.activity.empty}</p>}
       {chosen && <p className={hintClass}>{text.activity.chosen(chosen.name)}</p>}
+      {certificateHint}
       {chosen && !chosen.visible && (
         <p role="note" className="border-soft rounded-md bg-surface p-2 text-xs font-bold text-ink">
           {text.activity.hidden}

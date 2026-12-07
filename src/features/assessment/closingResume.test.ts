@@ -102,7 +102,6 @@ const load = (
 
 const NONE: ClosingPlace = { kind: 'none' }
 const CARD: ClosingPlace = { kind: 'card' }
-const RESUME: ClosingPlace = { kind: 'resume' }
 const screen = (name: JourneyScreen): ClosingPlace => ({ kind: 'screen', screen: name })
 
 describe('where the student is on every load', () => {
@@ -113,10 +112,10 @@ describe('where the student is on every load', () => {
     // Nothing was kept in the browser and Moodle has only the welcome flow's steps.
     assert.deepEqual(load(ready, [done('welcome01')]), CARD)
   })
-  it('closing in progress: resumed', () => {
-    assert.deepEqual(load(ready, [done('first0001')]), RESUME)
+  it('closing in progress: the card, never the flow by itself', () => {
+    assert.deepEqual(load(ready, [done('first0001')]), CARD)
     const longer = [step('first0001'), step('second001'), finalStep]
-    assert.deepEqual(load(passedCheckin, [done('first0001')], [], longer), RESUME)
+    assert.deepEqual(load(passedCheckin, [done('first0001')], [], longer), CARD)
   })
   it('check-in passed, congratulations not seen: shown', () => {
     assert.deepEqual(load(passedCheckin, []), screen('congrats_checkin'))
@@ -124,10 +123,10 @@ describe('where the student is on every load', () => {
   it('check-in passed, congratulations seen, closing not started: the card, no dead end', () => {
     assert.deepEqual(load(passedCheckin, [], ['congrats_checkin']), CARD)
   })
-  it('final passed: its congratulations once, then the map with no closing prompt', () => {
+  it('final passed: its congratulations once, then the card while a step is left', () => {
     const passed = status('passed', { reason: 'already_passed' })
     assert.deepEqual(load(passed, []), screen('congrats_final'))
-    assert.deepEqual(load(passed, [done('first0001')], ['congrats_final']), NONE)
+    assert.deepEqual(load(passed, [done('first0001')], ['congrats_final']), CARD)
   })
   it('closing finished: the map with no closing prompt', () => {
     // Even where this browser never saw the congratulations (another device).
@@ -313,23 +312,23 @@ describe('observe: the app waits for the check-in and the content', () => {
   it('content complete: the card', () => {
     assert.deepEqual(visit(gated('observe', 'required'), { contentDone: true }), CARD)
   })
-  it('content complete, closing in progress: resumed', () => {
+  it('content complete, closing in progress: the card', () => {
     const place = visit(gated('observe', 'required'), {
       contentDone: true,
       moodle: [done('first0001')],
     })
-    assert.deepEqual(place, RESUME)
+    assert.deepEqual(place, CARD)
   })
   it('a map without a check-in waits only for the content', () => {
     const noCheckin = gated('observe', 'required', null)
     assert.deepEqual(visit(noCheckin, { contentDone: false }), NONE)
     assert.deepEqual(visit(noCheckin, { contentDone: true }), CARD)
   })
-  it('passed check-in: its congratulations, and never the card', () => {
+  it('passed check-in: its congratulations, then the card', () => {
     const passed = gated('observe', 'not_required_passed_checkin', 'passed')
     for (const contentDone of [false, true]) {
       assert.deepEqual(visit(passed, { contentDone }), screen('congrats_checkin'))
-      assert.deepEqual(visit(passed, { contentDone, dismissed: ['congrats_checkin'] }), NONE)
+      assert.deepEqual(visit(passed, { contentDone, dismissed: ['congrats_checkin'] }), CARD)
     }
   })
   it('passed check-in, closing not started on a later visit: the congratulations again', () => {
@@ -337,7 +336,7 @@ describe('observe: the app waits for the check-in and the content', () => {
     const passed = gated('observe', 'not_required_passed_checkin', 'passed')
     assert.deepEqual(visit(passed, { stored: ['congrats_checkin'] }), screen('congrats_checkin'))
   })
-  it('passed check-in, closing in progress or finished: resumed, then nothing', () => {
+  it('passed check-in, closing in progress or finished: the card, then nothing', () => {
     const passed = gated('observe', 'not_required_passed_checkin', 'passed')
     const flow = [step('first0001'), step('second001'), finalStep]
     const at = (moodle: ProgressEntry[]) =>
@@ -348,14 +347,19 @@ describe('observe: the app waits for the check-in and the content', () => {
         dismissed: () => false,
         contentDone: false,
       })
-    assert.deepEqual(at([done('first0001')]), RESUME)
+    assert.deepEqual(at([done('first0001')]), CARD)
     assert.deepEqual(at([done('first0001'), done('second001')]), NONE)
   })
-  it('passed final: its congratulations once, then nothing', () => {
+  it('passed final: its congratulations once, then the card until the closing is done', () => {
     const passed = gated('observe', 'passed')
+    const complete = steps.map((item) => done(item.key))
     for (const contentDone of [false, true]) {
       assert.deepEqual(visit(passed, { contentDone }), screen('congrats_final'))
-      assert.deepEqual(visit(passed, { contentDone, stored: ['congrats_final'] }), NONE)
+      assert.deepEqual(visit(passed, { contentDone, stored: ['congrats_final'] }), CARD)
+      assert.deepEqual(
+        visit(passed, { contentDone, stored: ['congrats_final'], moodle: complete }),
+        NONE
+      )
     }
   })
   it('attempts spent: the review screen, whatever the content', () => {
@@ -469,11 +473,17 @@ describe('closing place from the derived eligibility', () => {
   it('shows the card, never the flow, for a closing left in the middle', () => {
     assert.deepEqual(place(withEligibility('in_progress'), 'in_progress'), { kind: 'card' })
   })
-  it('shows no card while content is left, or when there is nothing to close or it is done', () => {
-    for (const state of ['content_incomplete', 'not_configured', 'finished'])
+  it('shows no card while content is left, or when there is nothing to close', () => {
+    for (const state of ['content_incomplete', 'not_configured'])
       assert.deepEqual(place(withEligibility(state, 'required', 2), 'not_started'), {
         kind: 'none',
       })
+  })
+  it('keeps the card on `finished` while the closing is incomplete', () => {
+    const finished = withEligibility('finished')
+    for (const flow of ['not_started', 'in_progress'] as const)
+      assert.deepEqual(place(finished, flow), { kind: 'card' })
+    assert.deepEqual(place(finished, 'loading'), { kind: 'none' })
   })
   it('keeps the review-again screen for exhausted', () => {
     assert.deepEqual(place(withEligibility('exhausted', 'exhausted'), 'not_started'), {

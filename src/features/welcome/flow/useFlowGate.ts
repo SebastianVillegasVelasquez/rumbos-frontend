@@ -72,7 +72,7 @@ export const useFlowGate = ({
 }: FlowGateInput): FlowGate => {
   const active = allowed && steps !== null && mapId !== null
   const key = `${mapId}:${hash}:${show}:${isPreview}`
-  const infos = useMemo(() => (steps ?? []).map(toStepInfo), [steps])
+  const infos = useMemo(() => (steps ?? []).map((step) => toStepInfo(step)), [steps])
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [closedKey, setClosedKey] = useState<string | null>(null)
   const [reopened, setReopened] = useState<{ key: string; mode: FlowMode } | null>(null)

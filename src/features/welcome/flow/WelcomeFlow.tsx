@@ -25,10 +25,11 @@ import {
   toStepInfo,
   videoOf,
   type FlowMode,
+  type FlowStepInfo,
   type ProgressEntry,
 } from './flowReducer.ts'
 import type { FlowPersistence } from './flowPersistence.ts'
-import { useQueryClient } from '@tanstack/react-query'
+import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { CLOSING_STATUS_KEY } from '../../assessment/useClosingStatus.ts'
 import { StepActivity } from './StepActivity.tsx'
 import { StepHtml, StepPdf, StepQuiz, StepVideo, StepWelcome } from './FlowSteps.tsx'
@@ -46,6 +47,8 @@ import { showTroubleAction } from './videoStepState.ts'
 import { offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
 import { wantsFullStage } from './stagePolicy.ts'
 import { waitingText } from './waitingText.ts'
+import { isCertificateStep } from './certificate.ts'
+import { useCertificateCmids } from './useCertificates.ts'
 
 const text = es.flow
 
@@ -71,6 +74,11 @@ export interface WelcomeFlowProps {
   simulation?: FlowSimulation | null
   // The map's own words for a failed final (the closing flow's exam step).
   journeyTexts?: JourneySettings | null
+  // A certificate step is being held back until an exam is passed (closingStepsFor): the
+  // flow must not be left before the backend has said how the attempt went.
+  certificateWithheld?: boolean
+  // The certificate activities the caller knows of; the course's own when absent.
+  certificates?: ReadonlySet<number>
 }
 
 const FOCUSABLE =
@@ -96,6 +104,8 @@ const WelcomeFlow = ({
   onFinish,
   simulation = null,
   journeyTexts = null,
+  certificateWithheld = false,
+  certificates: knownCertificates,
 }: WelcomeFlowProps) => {
   const dataSaver = useDataSaver().active
   const queryClient = useQueryClient()
@@ -104,8 +114,11 @@ const WelcomeFlow = ({
   const embed = useEmbed()
   // A preview blocks nobody either: it exists to look at every step, and it launches nothing.
   const editorRole = embed?.role === 'editor' || mode === 'preview'
+  const courseCertificates = useCertificateCmids()
+  const certificates = knownCertificates ?? courseCertificates
+  const infos = () => steps.map((item) => toStepInfo(item, certificates))
   const [state, dispatch] = useReducer(flowReducer, undefined, () =>
-    createFlowState(steps.map(toStepInfo), entries, mode, editorRole, simulation !== null)
+    createFlowState(infos(), entries, mode, editorRole, simulation !== null)
   )
   // Read through a ref: a new context object must not leave and re-enter the stage.
   const requestFullscreenRef = useRef(embed?.requestFullscreen)
@@ -157,8 +170,23 @@ const WelcomeFlow = ({
   }, [music])
   const hold = music.hold
 
-  const step = steps[state.index]
+  // The steps can change under an open flow: the state follows them, during render so that
+  // nothing is drawn from two different lists.
+  // A certificate recognised late changes what counts, so it is part of what is compared.
+  const signature = (list: FlowStepInfo[]) =>
+    list.map((item) => `${item.key}:${item.certificate === true}`).join()
+  if (!state.finished && signature(state.steps) !== signature(infos()))
+    dispatch({ type: 'steps', steps: infos() })
+
+  const step = steps[Math.min(state.index, steps.length - 1)]
   const gate = gateOf(state)
+  const statusFetching = useIsFetching({ queryKey: CLOSING_STATUS_KEY }) > 0
+  const verdictPending =
+    certificateWithheld &&
+    statusFetching &&
+    step.type === 'assessment' &&
+    step.purpose === 'final' &&
+    state.assessment[step.key] === 'done'
   const total = steps.length
   const title = step.title.split(PLACEHOLDER).join(courseName)
 
@@ -213,8 +241,9 @@ const WelcomeFlow = ({
   }
 
   const isLast = state.index === total - 1
-  const note = waitingText(state)
-  const blocked = !gate.canContinue
+  const certificate = isCertificateStep(step, certificates)
+  const note = waitingText(state, certificate)
+  const blocked = !gate.canContinue || verdictPending
   const goNext = () => {
     if (blocked) return
     beginMusic()
@@ -296,7 +325,19 @@ const WelcomeFlow = ({
       case 'quiz':
         return <StepQuiz key={step.key} step={step} state={state} dispatch={dispatch} />
       case 'moodle_activity':
-        return <StepActivity key={step.key} step={step} state={state} dispatch={dispatch} />
+        return (
+          <StepActivity
+            key={step.key}
+            step={step}
+            state={state}
+            dispatch={dispatch}
+            certificate={certificate}
+            // Only where "Continuar" is closed: elsewhere the footer already moves on.
+            onLeave={
+              mode === 'normal' && step.mandatory ? () => dispatch({ type: 'close' }) : undefined
+            }
+          />
+        )
     }
   })()
 
@@ -320,7 +361,7 @@ const WelcomeFlow = ({
     return isLast ? text.finish : text.next
   })()
 
-  const kindName = text.stepKinds[step.type]
+  const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
   const video = step.type === 'video' ? videoOf(state, step.key) : null
   const trouble =
     step.type === 'video' && video !== null && showTroubleAction(video, step.allowFallback)
@@ -363,7 +404,9 @@ const WelcomeFlow = ({
           policy={launch.policy}
           preview={launch.preview}
           journeyTexts={journeyTexts}
-          // Submitted or expired, whatever the result: the check-in is a baseline.
+          // Submitted or expired, whatever the result: the check-in is a baseline, and a
+          // failed final may leave the flow. Neither reaches a certificate: that step exists
+          // only after a pass (closingStepsFor).
           onFinished={() => {
             dispatch({ type: 'assessment-done' })
             // The backend decides what the result means for the journey: ask again.
@@ -371,7 +414,8 @@ const WelcomeFlow = ({
           }}
           onExit={() => {
             // Leaving after a result goes on; leaving before one returns to the step.
-            if (state.assessment[step.key]) dispatch({ type: 'next' })
+            // While the verdict is on its way, stay on the step: a pass adds one after it.
+            if (state.assessment[step.key] && !verdictPending) dispatch({ type: 'next' })
             setLaunch(null)
           }}
           onFallback={() => {
