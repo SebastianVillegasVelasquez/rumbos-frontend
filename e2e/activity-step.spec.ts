@@ -216,7 +216,7 @@ test.describe('activity step: the editor', () => {
     await expect(picker).toBeVisible()
     // The step is not valid until an activity is chosen.
     await expect(tab.getByText('Elige una actividad.').first()).toBeVisible()
-    await expect(picker.locator('option')).toHaveCount(4)
+    await expect(picker.locator('option')).toHaveCount(5)
     await picker.selectOption({ label: 'Guía de inicio' })
     await expect(tab.getByText('Actividad elegida: Guía de inicio')).toBeVisible()
     await expect(tab.getByRole('textbox', { name: 'Título del paso' })).toHaveValue(
