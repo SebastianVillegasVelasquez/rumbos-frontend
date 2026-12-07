@@ -78,6 +78,9 @@ export interface WelcomeFlowProps {
   certificateWithheld?: boolean
   // The certificate activities the caller knows of; the course's own when absent.
   certificates?: ReadonlySet<number>
+  // The flow may be closed from a certificate that is not available yet: true only where
+  // closing does not make it open again by itself.
+  canLeave?: boolean
 }
 
 const FOCUSABLE =
@@ -105,6 +108,7 @@ const WelcomeFlow = ({
   journeyTexts = null,
   certificateWithheld = false,
   certificates: knownCertificates,
+  canLeave = false,
 }: WelcomeFlowProps) => {
   const dataSaver = useDataSaver().active
   const queryClient = useQueryClient()
@@ -327,6 +331,12 @@ const WelcomeFlow = ({
             state={state}
             dispatch={dispatch}
             certificate={certificate}
+            // Only where "Continuar" is closed: elsewhere the footer already moves on.
+            onLeave={
+              canLeave && mode === 'normal' && step.mandatory
+                ? () => dispatch({ type: 'close' })
+                : undefined
+            }
           />
         )
     }

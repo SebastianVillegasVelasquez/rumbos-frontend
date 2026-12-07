@@ -79,6 +79,14 @@ describe('the certificate step', () => {
     assert.equal(flowReducer(state, { type: 'back' }).index, 0)
   })
 
+  it('leaving for the map records nothing', () => {
+    const before = start()
+    const left = flowReducer(before, { type: 'close' })
+    assert.equal(left.finished, true)
+    assert.deepEqual(newCompletions(before, left), [])
+    assert.equal(left.done.cert000001, undefined)
+  })
+
   it('is done only after opened and then closed', () => {
     let state = start()
     // Closed without having been on screen: nothing.

@@ -466,6 +466,7 @@ export const es = {
     activity: {
       open: 'Abrir',
       certificate: 'Abrir certificado',
+      backToMap: 'Volver al mapa',
       opening: 'Abriendo…',
       reopen: 'Abrir de nuevo',
       retry: 'Reintentar',

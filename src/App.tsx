@@ -1570,6 +1570,9 @@ export function AppShell() {
                       journeyTexts={renderable.settings}
                       certificateWithheld={certificateWithheld}
                       certificates={certificates}
+                      // With derived eligibility the closing comes back as the card; without
+                      // it a flow left in the middle reopens at once (closingResume.ts).
+                      canLeave={closingStatus?.eligibility != null}
                       documents={renderable.welcomeDocuments ?? []}
                       courseName={hostCourseName?.trim() || renderable.title}
                       imageUrl={renderable.imageUrl}
