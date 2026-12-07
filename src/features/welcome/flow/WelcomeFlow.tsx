@@ -73,14 +73,11 @@ export interface WelcomeFlowProps {
   simulation?: FlowSimulation | null
   // The map's own words for a failed final (the closing flow's exam step).
   journeyTexts?: JourneySettings | null
-  // A certificate step is being held back until the final is passed (closingStepsFor): the
+  // A certificate step is being held back until an exam is passed (closingStepsFor): the
   // flow must not be left before the backend has said how the attempt went.
   certificateWithheld?: boolean
   // The certificate activities the caller knows of; the course's own when absent.
   certificates?: ReadonlySet<number>
-  // The flow may be closed from a certificate that is not available yet: true only where
-  // closing does not make it open again by itself.
-  canLeave?: boolean
 }
 
 const FOCUSABLE =
@@ -108,7 +105,6 @@ const WelcomeFlow = ({
   journeyTexts = null,
   certificateWithheld = false,
   certificates: knownCertificates,
-  canLeave = false,
 }: WelcomeFlowProps) => {
   const dataSaver = useDataSaver().active
   const queryClient = useQueryClient()
@@ -333,9 +329,7 @@ const WelcomeFlow = ({
             certificate={certificate}
             // Only where "Continuar" is closed: elsewhere the footer already moves on.
             onLeave={
-              canLeave && mode === 'normal' && step.mandatory
-                ? () => dispatch({ type: 'close' })
-                : undefined
+              mode === 'normal' && step.mandatory ? () => dispatch({ type: 'close' }) : undefined
             }
           />
         )
@@ -405,7 +399,9 @@ const WelcomeFlow = ({
           policy={launch.policy}
           preview={launch.preview}
           journeyTexts={journeyTexts}
-          // Submitted or expired, whatever the result: the check-in is a baseline.
+          // Submitted or expired, whatever the result: the check-in is a baseline, and a
+          // failed final may leave the flow. Neither reaches a certificate: that step exists
+          // only after a pass (closingStepsFor).
           onFinished={() => {
             dispatch({ type: 'assessment-done' })
             // The backend decides what the result means for the journey: ask again.

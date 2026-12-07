@@ -41,8 +41,9 @@ export interface Launch {
 
 // The check-in step. It reads GET /assessments, says the state in words, and
 // launches the runner inside the flow's own stage. "Terminar" opens only when the
-// attempt was submitted (whatever the result), when the viewer already passed, or
-// through the recorded escape that an exam which cannot be offered shows. A failed
+// attempt was submitted (whatever the result; for the final too, where it means "this attempt
+// is over", not "passed": nothing that needs a pass may hang on it), when the viewer already
+// passed, or through the recorded escape that an exam which cannot be offered shows. A failed
 // load keeps it closed and offers "Reintentar".
 export const StepAssessment = ({
   step,

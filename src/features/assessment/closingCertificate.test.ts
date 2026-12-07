@@ -5,7 +5,7 @@ import { certificateBeforeFinal, certificateCmidsOf } from '../welcome/flow/cert
 import { validateFlow } from '../welcome/flow/flowSteps.ts'
 import { createFlowState, flowReducer, toStepInfo } from '../welcome/flow/flowReducer.ts'
 import { closingStepsFor } from './closingJourney.ts'
-import { closingFlowStateOf, entriesToOpenWith } from './closingResume.ts'
+import { closingFlowStateOf, closingPlaceOf, entriesToOpenWith } from './closingResume.ts'
 import { simAllDone, simAttempt, simCheckin, simStatus, initialSim } from './journeySimulation.ts'
 import type { SimRules } from './journeySimulation.ts'
 import type { ClosingStatus, FinalStatus } from './closingStatus.ts'
@@ -71,18 +71,39 @@ describe('the certificate step in the closing', () => {
     assert.deepEqual(keys('passed'), ['content001', 'final00001', 'cert000001'])
   })
 
-  it('holds back only certificates, and only those after the final', () => {
+  it('holds back only certificates, wherever they were put', () => {
     assert.deepEqual(keys('required', [content, final, reading]), [
       'content001',
       'final00001',
       'reading001',
     ])
-    assert.deepEqual(keys('required', [certificate, final]), ['cert000001', 'final00001'])
-    assert.deepEqual(keys('required', [content, certificate]), ['content001', 'cert000001'])
+    assert.deepEqual(keys('required', [certificate, final]), ['final00001'])
+    assert.deepEqual(keys('required', [content, certificate]), ['content001'])
   })
 
-  it('without a backend outcome every step is shown (Moodle still decides the access)', () => {
-    assert.equal(closingStepsFor(steps, null, certificates).length, 3)
+  it('without a backend outcome no pass is assumed', () => {
+    assert.equal(closingStepsFor(steps, null, certificates).length, 2)
+    // Whoever is not a student gets no certificate set, and sees every step.
+    assert.equal(closingStepsFor(steps, null).length, 3)
+  })
+
+  it('the card stays while the certificate is pending, even when the backend says finished', () => {
+    const passed = {
+      ...status('passed'),
+      eligibility: { state: 'finished', remainingCount: 0, evaluatedAt: '' },
+    } as ClosingStatus
+    const mine = closingStepsFor(steps, passed, certificates)
+    const place = (done: string[]) =>
+      closingPlaceOf({
+        status: passed,
+        flow: closingFlowStateOf(
+          mine,
+          done.map((stepKey) => ({ stepKey, revision: 1, method: 'completed' as const }))
+        ),
+        seen: () => true,
+      })
+    assert.deepEqual(place(['content001', 'final00001']), { kind: 'card' })
+    assert.deepEqual(place(['content001', 'final00001', 'cert000001']), { kind: 'none' })
   })
 
   it('after a failed attempt the flow reads finished and reopens on the final', () => {
