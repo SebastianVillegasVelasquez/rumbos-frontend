@@ -155,14 +155,18 @@ for (const [width, height] of SIZES) {
 }
 
 test.describe('flow visuals: the waiting state', () => {
-  test('a mandatory video and a mandatory quiz say what they wait for', async ({
+  test('a mandatory video does not wait, a mandatory quiz says what it waits for', async ({
     page,
     context,
   }) => {
     await open(page, context, flowOf(welcomeStep, videoStep(true), quizStep(true)), [1366, 768])
     await next(page).click()
-    await expect(dialog(page).getByText('Termina el video para continuar.')).toBeVisible()
-    await shot(page, 'waiting-video-1366')
+    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
+    await expect(dialog(page).getByText('Termina el video para continuar.')).toHaveCount(0)
+    await shot(page, 'video-open-1366')
+    await next(page).click()
+    await expect(dialog(page).getByText('Termina la evaluación para continuar.')).toBeVisible()
+    await shot(page, 'waiting-quiz-1366')
   })
 
   test('going back keeps the label and the highlighted segment on the same step', async ({

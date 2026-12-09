@@ -6,14 +6,6 @@ import type { FlowMethod, FlowProgressItem, QuizResult } from '../../embed/proto
 export type ProgressEntry = Omit<FlowProgressItem, 'completedAt'>
 import { isCertificateStep } from './certificate.ts'
 import { outcomeOfResult } from './quizOutcome.ts'
-import {
-  initialVideoState,
-  takeVideoFallback,
-  videoCompleted,
-  videoReducer,
-  type VideoEvent,
-  type VideoState,
-} from './videoStepState.ts'
 
 // The state machine of the welcome flow: which step is shown, what each step
 // needs before "Continuar" enables, what counts as done. Pure (no React, no DOM,
@@ -35,8 +27,6 @@ export interface FlowStepInfo {
   // html and pdf: visible seconds required and whether an acknowledgement is.
   minSeconds: number
   needsAck: boolean
-  // video steps: whether the way out exists.
-  allowFallback: boolean
   // A certificate activity: it counts towards the flow even when it is not mandatory.
   certificate?: boolean
 }
@@ -54,7 +44,6 @@ export const toStepInfo = (
   revision: step.revision,
   minSeconds: step.type === 'html' || step.type === 'pdf' ? step.minSeconds : 0,
   needsAck: (step.type === 'html' || step.type === 'pdf') && step.ack !== null,
-  allowFallback: step.type === 'video' ? step.allowFallback : false,
   ...(certificates && isCertificateStep(step, certificates) && { certificate: true }),
 })
 
@@ -86,7 +75,6 @@ export interface FlowState {
   // Visible seconds counted per step.
   seconds: Record<string, number>
   acked: Record<string, boolean>
-  video: Record<string, VideoState>
   quiz: Record<string, QuizGate>
   // Quiz steps the viewer chose to leave without a confirmed result ("Continuar de
   // todos modos"): they record `fallback`.
@@ -160,7 +148,6 @@ export const createFlowState = (
     done,
     seconds: {},
     acked: {},
-    video: {},
     quiz: {},
     quizEscaped: {},
     assessment: {},
@@ -175,8 +162,7 @@ export const createFlowState = (
 
 // ---- Gating -------------------------------------------------------------------
 
-export type WaitingFor =
-  'time' | 'ack' | 'video' | 'quiz' | 'assessment' | 'activity' | 'time-and-ack'
+export type WaitingFor = 'time' | 'ack' | 'quiz' | 'assessment' | 'activity' | 'time-and-ack'
 
 export interface Gate {
   // The step's own condition is met (or it needs none).
@@ -191,9 +177,6 @@ export interface Gate {
   canSkip: boolean
 }
 
-export const videoOf = (state: FlowState, key: string): VideoState =>
-  state.video[key] ?? initialVideoState
-
 export const quizOf = (state: FlowState, key: string): QuizGate =>
   state.quiz[key] ?? { kind: 'pending' }
 
@@ -206,15 +189,10 @@ export const gateOf = (state: FlowState, index: number = state.index): Gate => {
   let secondsLeft = 0
 
   switch (step.type) {
+    // A video never holds the viewer: it is watched if wanted, not waited for.
     case 'welcome':
+    case 'video':
       break
-    case 'video': {
-      const video = videoOf(state, step.key)
-      satisfied = videoCompleted(video)
-      if (video.usedFallback && video.phase !== 'ended') method = 'fallback'
-      if (!satisfied) waitingFor = 'video'
-      break
-    }
     case 'html':
     case 'pdf': {
       secondsLeft = Math.max(0, step.minSeconds - (state.seconds[step.key] ?? 0))
@@ -300,8 +278,6 @@ export type FlowEvent =
   // One second of the current step being visible (the tab visible too).
   | { type: 'tick' }
   | { type: 'ack'; checked: boolean }
-  | { type: 'video'; event: VideoEvent }
-  | { type: 'video-fallback' }
   | { type: 'quiz'; gate: QuizGate }
   // "Continuar de todos modos": leave the quiz step with a recorded fallback.
   | { type: 'quiz-escape' }
@@ -351,22 +327,6 @@ export const flowReducer = (state: FlowState, event: FlowEvent): FlowState => {
       return step.needsAck
         ? { ...state, acked: replaceRecord(state.acked, step.key, event.checked) }
         : state
-    case 'video': {
-      if (step.type !== 'video') return state
-      return {
-        ...state,
-        video: replaceRecord(
-          state.video,
-          step.key,
-          videoReducer(videoOf(state, step.key), event.event)
-        ),
-      }
-    }
-    case 'video-fallback': {
-      if (step.type !== 'video' || !step.allowFallback) return state
-      const video = takeVideoFallback(videoOf(state, step.key))
-      return { ...state, video: replaceRecord(state.video, step.key, video) }
-    }
     case 'quiz':
       return step.type === 'quiz'
         ? { ...state, quiz: replaceRecord(state.quiz, step.key, event.gate) }

@@ -114,7 +114,6 @@ describe('a full run sends nothing but the host messages and the local flag', ()
       revision: 1,
       minSeconds: 0,
       needsAck: false,
-      allowFallback: false,
     },
     {
       key: 'video0001',
@@ -123,7 +122,6 @@ describe('a full run sends nothing but the host messages and the local flag', ()
       revision: 1,
       minSeconds: 0,
       needsAck: false,
-      allowFallback: true,
     },
     {
       key: 'quiz00001',
@@ -132,7 +130,6 @@ describe('a full run sends nothing but the host messages and the local flag', ()
       revision: 1,
       minSeconds: 0,
       needsAck: false,
-      allowFallback: false,
     },
   ]
 
@@ -211,9 +208,6 @@ describe('a full run sends nothing but the host messages and the local flag', ()
     let state = createFlowState(infos, [], 'normal')
     const events: FlowEvent[] = [
       { type: 'next' },
-      { type: 'video', event: { type: 'click' } },
-      { type: 'video', event: { type: 'timeout' } },
-      { type: 'video-fallback' },
       { type: 'next' },
       {
         type: 'quiz',
@@ -261,7 +255,7 @@ describe('a full run sends nothing but the host messages and the local flag', ()
           // The flag holds the method and nothing else: no grade, no attempts.
           for (const value of t.store.values())
             assert.ok(['completed', 'fallback', 'unavailable'].includes(value), value)
-          assert.equal(t.store.get(localFlagKey('map-1', 'video0001', 1)), 'fallback')
+          assert.equal(t.store.get(localFlagKey('map-1', 'video0001', 1)), 'completed')
         }
       } finally {
         t.persistence.dispose()
@@ -315,7 +309,6 @@ describe('a full run sends nothing but the host messages and the local flag', ()
       outcomeBelow: null,
     })
     assert.deepEqual(Object.keys(info).sort(), [
-      'allowFallback',
       'key',
       'mandatory',
       'minSeconds',

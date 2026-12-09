@@ -7,7 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
-import { ArrowLeft, ArrowRight, Hourglass, Info, Lock, Maximize2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Hourglass, Lock, Maximize2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { useDataSaver } from '../../../fx/dataSaverStore.ts'
 import { es } from '../../../i18n/es.ts'
@@ -23,7 +23,6 @@ import {
   gateOf,
   newCompletions,
   toStepInfo,
-  videoOf,
   type FlowMode,
   type FlowStepInfo,
   type ProgressEntry,
@@ -43,7 +42,6 @@ import type { FlowSimulation } from './flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
 import { FlowStepper } from './FlowStepper.tsx'
-import { showTroubleAction } from './videoStepState.ts'
 import { offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
 import { wantsFullStage } from './stagePolicy.ts'
 import { waitingText } from './waitingText.ts'
@@ -277,16 +275,7 @@ const WelcomeFlow = ({
           />
         )
       case 'video':
-        return (
-          <StepVideo
-            key={step.key}
-            step={step}
-            state={state}
-            dispatch={dispatch}
-            onStart={beginMusic}
-            onHold={hold}
-          />
-        )
+        return <StepVideo key={step.key} step={step} onStart={beginMusic} onHold={hold} />
       case 'html':
         return <StepHtml key={step.key} step={step} state={state} dispatch={dispatch} />
       case 'pdf':
@@ -362,9 +351,6 @@ const WelcomeFlow = ({
   })()
 
   const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
-  const video = step.type === 'video' ? videoOf(state, step.key) : null
-  const trouble =
-    step.type === 'video' && video !== null && showTroubleAction(video, step.allowFallback)
   const wide =
     step.type === 'video' ||
     step.type === 'quiz' ||
@@ -526,23 +512,6 @@ const WelcomeFlow = ({
                       className="text-ink-soft"
                     >
                       {note}
-                    </FlowStatus>
-                  )}
-                  {trouble && (
-                    <div className="flex flex-wrap items-center justify-end gap-x-2 text-xs text-ink-soft">
-                      <span>{text.video.troubleHint}</span>
-                      <button
-                        type="button"
-                        onClick={() => dispatch({ type: 'video-fallback' })}
-                        className="min-h-[44px] px-1 text-sm font-bold text-primary underline underline-offset-4"
-                      >
-                        {text.video.trouble}
-                      </button>
-                    </div>
-                  )}
-                  {video?.usedFallback && video.phase !== 'ended' && (
-                    <FlowStatus role="status" icon={<Info size={16} strokeWidth={2.5} />}>
-                      {text.video.fallbackTaken}
                     </FlowStatus>
                   )}
                 </div>

@@ -209,7 +209,8 @@ export interface WelcomeMessageStep extends StepCommon {
 export interface WelcomeVideoStep extends StepCommon {
   type: 'video'
   video: { provider: 'youtube' | 'vimeo'; videoId: string }
-  // Offer a way out when the player's events never arrive (recorded as fallback).
+  // Still on the wire (the backend schema keeps it) but no longer read: a video never
+  // gates the step, so there is no way out to offer.
   allowFallback: boolean
 }
 

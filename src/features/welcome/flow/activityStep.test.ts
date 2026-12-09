@@ -163,7 +163,6 @@ describe('how the flow gates on an activity step', () => {
     revision: 1,
     minSeconds: 0,
     needsAck: false,
-    allowFallback: false,
   }
   const after: FlowStepInfo = { ...activity, key: 'activity02', type: 'html' }
   const play = (state: ReturnType<typeof createFlowState>, ...events: FlowEvent[]) =>
