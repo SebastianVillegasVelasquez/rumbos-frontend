@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, openMenu } from './support.ts'
+import { app } from './support.ts'
 
 // Adding a PDF step in the CLOSING editor. The upload is the welcome editor's (POST /assets,
 // kind=document); the backend refuses a document without a title (invalid_asset_metadata),
@@ -40,7 +40,6 @@ const openClosingEditor = async (page: Page, query = '') => {
     .getByRole('button', { name: /^Apariencia/ })
     .first()
     .click()
-  await openMenu(page)
   await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
   const tab = app(page)
   await tab.getByRole('button', { name: 'Documento PDF', exact: true }).click()

@@ -310,7 +310,10 @@ test.describe('closing: an editor in preview', () => {
       mock: { preview: true },
     })
     await app(page).getByRole('radio', { name: 'Vista previa', exact: true }).click()
-    await toFinalStep(page, (target) => button(target).click())
+    await toFinalStep(page, async (target) => {
+      await openMenu(target)
+      await button(target).click()
+    })
     await expect(dialog(page).getByText(/En la vista previa no se crea un intento/)).toBeVisible()
     await expect(
       dialog(page).getByRole('button', { name: /Empezar|Continuar la evaluación/ })
@@ -336,7 +339,6 @@ test.describe('closing: authoring', () => {
       .getByRole('button', { name: /^Apariencia/ })
       .first()
       .click()
-    await openMenu(page)
     await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
     const list = app(page).locator('ol[aria-label="Flujo de cierre"] > li')
     await expect(list).toHaveCount(2)
