@@ -143,3 +143,16 @@ export const problem = (p: Probe): string | null => {
 export const describeProbe = (p: Probe) =>
   `vp=${p.viewport} panel=${p.panelW}x${p.panelH} iframe=${p.iframeW}x${p.iframeH} parent=${p.parentH} ` +
   `scroll=${p.scrollH}/${p.clientH} flex-shrink=${p.flexShrink} min-h=${p.minHeight}`
+
+// The student HUD folds its buttons into one per corner: the menu (top left) and the map
+// tools (bottom right). Tests open the group before pressing what is inside it.
+export const menuButton = (page: Page) =>
+  app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+export const toolsButton = (page: Page) =>
+  app(page).getByRole('button', { name: 'Herramientas del mapa', exact: true })
+
+const unfold = async (button: ReturnType<typeof menuButton>) => {
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click()
+}
+export const openMenu = (page: Page) => unfold(menuButton(page))
+export const openTools = (page: Page) => unfold(toolsButton(page))

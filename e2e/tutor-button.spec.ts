@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, menuButton, openMenu } from './support.ts'
 
 // "Tutor virtual" against the mock host, which plays contract v5.10: it announces
 // capabilities.tutor only when asked to, and answers tutor-open with tutor-closed.
@@ -27,9 +27,10 @@ test.describe('Tutor virtual', () => {
     page,
   }) => {
     await open(page, 'on')
+    await openMenu(page)
     const button = app(page).getByRole('button', { name: /Tutor virtual/ })
     await expect(button).toBeVisible()
-    await expect(button).toHaveAccessibleDescription('Asistente con inteligencia artificial')
+    await expect(button).toHaveAccessibleDescription('Pregunta tus dudas a un asistente con IA.')
     // The mock host may still be replacing the frame it first mounted: press again
     // until the message gets through.
     await expect(async () => {
@@ -37,8 +38,10 @@ test.describe('Tutor virtual', () => {
       await expect(page.locator('#log')).toContainText('app→host rumbos:tutor-open', {
         timeout: 1500,
       })
-      // The host answers tutor-closed; the button gets focus back.
-      await expect(button).toBeFocused({ timeout: 1500 })
+      // The host answers tutor-closed; the focus goes back to the menu button (the card
+      // folded when it was pressed).
+      await expect(menuButton(page)).toBeFocused({ timeout: 1500 })
+      await openMenu(page)
     }).toPass({ timeout: 15000 })
     // The log prints every field after the type: there is none.
     await expect(page.locator('#log')).not.toContainText(/rumbos:tutor-open\s+\w+=/)
@@ -46,6 +49,7 @@ test.describe('Tutor virtual', () => {
 
   test('shows no button when the host does not announce the tutor', async ({ page }) => {
     await open(page, 'off')
+    await openMenu(page)
     await expect(
       app(page)
         .getByRole('button', { name: /Entrenar|Misiones/ })

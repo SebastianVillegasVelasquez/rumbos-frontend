@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { closingStatus, completeAll, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
@@ -132,7 +132,9 @@ test.describe('closing: entry', () => {
     context,
   }) => {
     await open(page, context, { query: '&exam=final&view=exam&trainer=final' })
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(app(page).getByText('Evaluación final')).toHaveCount(0)
   })
 })
@@ -334,6 +336,7 @@ test.describe('closing: authoring', () => {
       .getByRole('button', { name: /^Apariencia/ })
       .first()
       .click()
+    await openMenu(page)
     await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
     const list = app(page).locator('ol[aria-label="Flujo de cierre"] > li')
     await expect(list).toHaveCount(2)

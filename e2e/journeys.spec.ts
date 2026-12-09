@@ -205,7 +205,9 @@ test.describe('journey B: the check-in was not passed', () => {
         progress: { completed: 2, total: 5 },
       }),
     })
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(app(page).getByRole('button', { name: 'Cierre', exact: true })).toHaveCount(0)
     await expect(app(page).getByTestId('closing-card')).toHaveCount(0)
     await expect(screen(page)).toHaveCount(0)
