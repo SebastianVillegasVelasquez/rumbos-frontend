@@ -816,6 +816,7 @@ export const es = {
       quests: 'Mira tu progreso y las actividades del nivel.',
       trainer: 'Practica con ejercicios del mapa.',
       tutor: 'Pregunta tus dudas a un asistente con IA.',
+      brujula: 'Pregunta a Brújula por cursos y temas de la plataforma.',
       closing: 'Revisa el cierre del curso.',
       settings: 'Ahorro de datos y volver a ver la bienvenida.',
       zoomIn: 'Acerca el mapa.',
@@ -831,6 +832,7 @@ export const es = {
     // The virtual tutor: a separate service the host opens. Wording pending approval.
     tutor: 'Tutor virtual',
     tutorHint: 'Asistente con inteligencia artificial',
+    brujula: 'Brújula',
     closing: 'Cierre',
     tutorNotEnabled: 'El tutor no está habilitado en este sitio',
     // The trainer's code could not be downloaded (offline, or the site was updated).
