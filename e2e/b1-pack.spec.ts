@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FOUR_LEVEL_FORMS, routeForms } from './formsMock.ts'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { hud, open, stage } from './trainerHarness.ts'
 
 // The English B1 pack through the endpoints A1, A2 and B2 already use (no contract change
@@ -27,6 +27,7 @@ const openEditorPanel = async (page: Page) => {
 }
 
 const startListening = async (page: Page) => {
+  await openMenu(page)
   await hud(page).click()
   await expect(stage(page)).toBeVisible({ timeout: 20_000 })
   const accept = stage(page).getByRole('button', { name: 'Entendido, empezar' })
@@ -78,6 +79,7 @@ test.describe('the B1 pack, with A1, A2 and B2', () => {
 
   test('a student sees the B1 catalog', async ({ page, context }) => {
     await open(page, context, { practice: { level: 'B1' } })
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page)).toBeVisible({ timeout: 20_000 })
     const accept = stage(page).getByRole('button', { name: 'Entendido, empezar' })

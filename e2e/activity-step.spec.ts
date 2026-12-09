@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The Moodle-activity step (contract v5.11, plugin docs/HOST-CONTRACT.md) against the mock
@@ -199,6 +199,7 @@ const openClosingEditor = async (page: Page, steps: object[]) => {
       .getByRole('button', { name: /^Apariencia/ })
       .first()
       .click()
+    await openMenu(page)
     await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
     return app(page)
   }

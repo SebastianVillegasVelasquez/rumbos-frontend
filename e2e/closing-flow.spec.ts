@@ -85,7 +85,9 @@ test.describe('closing flow', () => {
 
   test('offers nothing when the map has no closing flow', async ({ page }) => {
     await open(page, '')
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(button(page)).toHaveCount(0)
     await expect(closingCard(page)).toHaveCount(0)
   })

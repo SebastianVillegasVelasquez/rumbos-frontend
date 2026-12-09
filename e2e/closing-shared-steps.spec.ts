@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { stubMedia } from './audioStub.ts'
 
@@ -161,6 +161,7 @@ test.describe('closing flow: the editor', () => {
       .getByRole('button', { name: /^Apariencia/ })
       .first()
       .click()
+    await openMenu(page)
     await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
 
     const tab = app(page)

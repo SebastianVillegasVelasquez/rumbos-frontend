@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu, menuButton } from './support.ts'
 import { hud, open, stage } from './trainerHarness.ts'
 
 // The practice trainer against a mock server that implements contract v2: the HUD
@@ -9,6 +9,7 @@ import { hud, open, stage } from './trainerHarness.ts'
 // preview banner, the final-exam card, and the layout at three windows.
 
 const openStage = async (page: Page) => {
+  await openMenu(page)
   await hud(page).click()
   // The first open compiles the lazy chunk on a cold dev server.
   await expect(stage(page)).toBeVisible({ timeout: 20_000 })
@@ -34,7 +35,9 @@ const nextStep = (page: Page) => stage(page).getByRole('button', { name: 'Siguie
 test.describe('practice trainer', () => {
   test('the button exists only when the map has a trainer', async ({ page, context }) => {
     await open(page, context, {}, { trainer: false })
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(hud(page)).toHaveCount(0)
   })
 
@@ -43,6 +46,7 @@ test.describe('practice trainer', () => {
     context,
   }) => {
     await open(page, context)
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page).getByRole('heading', { name: 'Antes de empezar' })).toBeVisible({
       timeout: 20_000,
@@ -55,8 +59,9 @@ test.describe('practice trainer', () => {
     await expect(stage(page).getByRole('button', { name: 'Elige una lección' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(stage(page)).toHaveCount(0)
-    await expect(hud(page)).toBeFocused()
+    await expect(menuButton(page)).toBeFocused()
     // The acceptance is remembered: the notice does not come back.
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page).getByRole('button', { name: 'Elige una lección' })).toBeVisible()
     await expect(stage(page).getByText('Antes de empezar')).toHaveCount(0)
@@ -304,6 +309,7 @@ test.describe('practice trainer', () => {
     context,
   }) => {
     await open(page, context, { practice: { catalogStatus: 503 } })
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page).getByText('No pudimos cargar el entrenamiento.')).toBeVisible({
       timeout: 20_000,

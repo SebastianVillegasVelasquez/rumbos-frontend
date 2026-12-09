@@ -1,5 +1,5 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test'
-import { app, setFrameSize } from './support.ts'
+import { app, openMenu, setFrameSize } from './support.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
 // Shared by the trainer specs: the mock host with an app that has the trainer on,
@@ -46,6 +46,8 @@ export const open = async (
   await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
   await app(page).getByRole('button', { name: 'Omitir' }).click()
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
+  // The trainer's button lives in the folded menu.
+  await openMenu(page)
   return server
 }
 
