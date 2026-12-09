@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, openMenu } from './support.ts'
+import { app } from './support.ts'
 import { closingCard, closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock } from './trainerMock.ts'
 
@@ -218,7 +218,6 @@ test.describe('certificate step: the editor', () => {
       .getByRole('button', { name: /^Apariencia/ })
       .first()
       .click()
-    await openMenu(page)
     await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
     const tab = app(page)
     await tab.getByRole('button', { name: 'Actividad de Moodle', exact: true }).click()

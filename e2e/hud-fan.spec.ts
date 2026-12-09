@@ -97,9 +97,13 @@ for (const [name, size] of sizes) {
       const zoomIn = app(page).getByRole('button', { name: 'Acercar', exact: true })
       await expect(zoomIn).toBeVisible()
       // The cards only cover what they show: the middle of the map takes the press.
-      await page.mouse.move(size[0] / 2, size[1] / 2)
+      // Mouse coordinates are the host page's: add where the app's frame sits in it.
+      const frame = await page.locator('#frame-wrap iframe').boundingBox()
+      const x = (frame?.x ?? 0) + size[0] / 2
+      const y = (frame?.y ?? 0) + size[1] / 2
+      await page.mouse.move(x, y)
       await page.mouse.down()
-      await page.mouse.move(size[0] / 2 + 60, size[1] / 2 + 30, { steps: 5 })
+      await page.mouse.move(x + 60, y + 30, { steps: 5 })
       await page.mouse.up()
       // The press was only listened to, not stopped: the group folds and the map got it.
       await expect(toolsButton(page)).toHaveAttribute('aria-expanded', 'false')
