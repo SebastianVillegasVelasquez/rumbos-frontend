@@ -113,14 +113,10 @@ export const signalOf = (provider: VideoProvider, data: unknown): VideoSignal | 
 }
 
 // How long after the click the iframe may take to give a start signal (ready or
-// play) or fire its load event. ONE constant for the curtain and the welcome flow:
-// when it passes without a start signal the video counts as not working (the flow
-// then offers its way out). It never limits how long a working video plays.
+// play) or fire its load event. ONE constant for the curtain and the diagnostic
+// probe: when it passes without a start signal the video counts as not working.
+// It never limits how long a working video plays.
 export const VIDEO_LOAD_TIMEOUT_MS = 10_000
-
-// The longest a video may play without telling us it ended before the viewer is
-// offered the recorded way out. Mandatory steps are a convention, never a lock.
-export const VIDEO_MAX_WAIT_MS = 30_000
 
 export type VideoLoad = 'loading' | 'loaded' | 'failed'
 

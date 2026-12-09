@@ -115,13 +115,9 @@ test.describe('closing flow: the student', () => {
     await enterFromCard(page)
     await expect(dialog(page)).toBeVisible()
 
-    // Video: the mandatory step waits for the end, as in the welcome flow.
+    // Video: it never holds the viewer, as in the welcome flow.
     await expect(dialog(page).getByRole('heading', { name: 'Mensaje de cierre' })).toBeVisible()
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
-    await dialog(page)
-      .getByRole('button', { name: /Reproducir/ })
-      .click()
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 10_000 })
+    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     await next(page).click()
 
     // PDF.

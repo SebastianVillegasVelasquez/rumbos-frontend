@@ -15,8 +15,6 @@ export const waitingText = (state: FlowState, certificate = false): string | nul
       return text.waiting.ack
     case 'time-and-ack':
       return text.waiting.timeAndAck(gate.secondsLeft)
-    case 'video':
-      return text.waiting.video
     case 'quiz':
       return text.waiting.quiz
     case 'assessment':
