@@ -6,7 +6,7 @@ import {
   enterFromCard,
   serveClosingStatus,
 } from './closingStatus.ts'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // Where a student is on every load, one test per row of the states table
@@ -103,7 +103,7 @@ const closeIntro = async (page: Page) => {
 
 // The map in normal mode: no card, no screen, no flow and no button, after the answers are in.
 const expectPlainMap = async (page: Page) => {
-  await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+  await expect(app(page).getByRole('button', { name: 'Menú del mapa', exact: true })).toBeVisible()
   // Nothing to wait for: give the status and Moodle's progress time to arrive.
   await page.waitForTimeout(2500)
   await expect(closingCard(page)).toHaveCount(0)
@@ -436,6 +436,7 @@ test.describe('the editor', () => {
     await page.getByRole('button', { name: '(Re)load app' }).click()
     await openLevelCard(page)
     await app(page).getByRole('radio', { name: 'Vista previa', exact: true }).click()
+    await openMenu(page)
     await hudButton(page).click()
     await expect(dialog(page).getByText('Vista previa: no se guarda nada.')).toBeVisible()
     await next(page).click()

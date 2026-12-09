@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, routeProvider } from './support.ts'
+import { app, openTools, routeProvider } from './support.ts'
 import { embedFrame, giveMapsMusic, snapshot, stubMedia } from './audioStub.ts'
 
 // The welcome curtain's music control, against the real audio session and the
@@ -146,6 +146,7 @@ test.describe('curtain music control', () => {
     // Then the first-visit guide; skip it too.
     await app(page).getByRole('button', { name: 'Omitir' }).click()
     await expect(app(page).getByRole('dialog')).toHaveCount(0)
+    await openTools(page)
     const hud = app(page).getByRole('button', { name: /^Música: / })
     await hud.click()
     await expect(app(page).getByRole('switch', { name: 'Activar la música' })).toHaveAttribute(

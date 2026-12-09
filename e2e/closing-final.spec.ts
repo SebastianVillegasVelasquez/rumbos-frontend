@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { closingStatus, completeAll, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
@@ -132,7 +132,9 @@ test.describe('closing: entry', () => {
     context,
   }) => {
     await open(page, context, { query: '&exam=final&view=exam&trainer=final' })
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(app(page).getByText('Evaluación final')).toHaveCount(0)
   })
 })
@@ -308,7 +310,10 @@ test.describe('closing: an editor in preview', () => {
       mock: { preview: true },
     })
     await app(page).getByRole('radio', { name: 'Vista previa', exact: true }).click()
-    await toFinalStep(page, (target) => button(target).click())
+    await toFinalStep(page, async (target) => {
+      await openMenu(target)
+      await button(target).click()
+    })
     await expect(dialog(page).getByText(/En la vista previa no se crea un intento/)).toBeVisible()
     await expect(
       dialog(page).getByRole('button', { name: /Empezar|Continuar la evaluación/ })

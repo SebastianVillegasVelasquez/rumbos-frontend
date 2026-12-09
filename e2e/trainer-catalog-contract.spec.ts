@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { hud, open, stage } from './trainerHarness.ts'
 
 // The three answers the catalog can give, and the answers that are not any of them.
@@ -57,7 +57,9 @@ test.describe('trainer catalog contract', () => {
     await open(page, context, {
       practice: { catalogBody: { enabled: false, reason: 'disabled_for_map', preview: false } },
     })
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(hud(page)).toHaveCount(0)
     expect(problems).toEqual([])
   })
@@ -72,6 +74,7 @@ test.describe('trainer catalog contract', () => {
     })
     await expect(hud(page)).toHaveAttribute('aria-disabled', 'true')
     await expect(hud(page)).toHaveAccessibleDescription('Pronto habrá ejercicios disponibles')
+    await openMenu(page)
     await hud(page).click({ force: true })
     await expect(stage(page)).toHaveCount(0)
     expect(problems).toEqual([])
@@ -85,6 +88,7 @@ test.describe('trainer catalog contract', () => {
     await open(page, context, { practice: { catalogBody: enabled([]) } })
     await expect(hud(page)).toHaveAttribute('aria-disabled', 'true')
     await expect(hud(page)).toHaveAccessibleDescription('Pronto habrá ejercicios disponibles')
+    await openMenu(page)
     await hud(page).click({ force: true })
     await expect(stage(page)).toHaveCount(0)
     expect(problems).toEqual([])
@@ -100,6 +104,7 @@ test.describe('trainer catalog contract', () => {
       practice: { catalogBody: enabled([lesson]) },
       listBody: { enabled: false },
     })
+    await openMenu(page)
     await hud(page).click()
     await stage(page).getByRole('button', { name: 'Entendido, empezar' }).click()
     await expect(stage(page).getByRole('button', { name: /Elige una lección/ })).toBeVisible()
@@ -115,6 +120,7 @@ test.describe('trainer catalog contract', () => {
     const problems = watch(page)
     // Enabled, but no modules: not one of the three answers.
     await open(page, context, { practice: { catalogBody: { enabled: true, preview: false } } })
+    await openMenu(page)
     await hud(page).click()
     const dialog = stage(page)
     await expect(dialog.getByRole('alert')).toContainText('No pudimos cargar el entrenamiento')
@@ -137,6 +143,7 @@ test.describe('trainer catalog contract', () => {
     await open(page, context, {})
     // The stage's chunk will not download, as after a deploy that renamed it.
     await context.route(STAGE_CHUNK, (route) => route.abort('connectionfailed'))
+    await openMenu(page)
     await hud(page).click()
     const failure = app(page).getByRole('alertdialog')
     await expect(failure.getByRole('alert')).toContainText('No pudimos cargar el entrenamiento')
@@ -156,10 +163,13 @@ test.describe('trainer catalog contract', () => {
   }) => {
     await open(page, context, {})
     await context.route(STAGE_CHUNK, (route) => route.abort('connectionfailed'))
+    await openMenu(page)
     await hud(page).click()
     const failure = app(page).getByRole('alertdialog')
     await failure.getByRole('button', { name: 'Volver al mapa' }).click()
     await expect(failure).toHaveCount(0)
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
   })
 })

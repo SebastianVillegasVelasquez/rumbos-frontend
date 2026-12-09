@@ -8,11 +8,13 @@ const AudioControl = lazy(() => import('./AudioControl.tsx'))
 export const LazyAudioControl = ({
   track,
   diagnostics,
+  pill,
 }: {
   track: AudioTrack
   diagnostics: boolean
+  pill?: boolean
 }) => (
   <Suspense fallback={null}>
-    <AudioControl track={track} diagnostics={diagnostics} />
+    <AudioControl track={track} diagnostics={diagnostics} pill={pill} />
   </Suspense>
 )

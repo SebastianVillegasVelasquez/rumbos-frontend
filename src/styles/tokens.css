@@ -249,6 +249,38 @@
   opacity: 1;
 }
 
+/* The unfolded corner groups of the HUD: a short fade and rise. Folded, the cards stay
+   mounted but hidden (and inert, see HudFan) so the music keeps running. */
+.hud-fan-panel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top left;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    visibility 0s linear 140ms;
+}
+.hud-fan-panel[data-corner='bottom-right'] {
+  transform: translateY(6px) scale(0.97);
+  transform-origin: bottom right;
+}
+.hud-fan-panel[data-open='true'] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+/* A card whose control is not there (a music track that cannot play) leaves no orphan text. */
+.hud-fan-card:not(:has(button)) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-fan-panel {
+    transition: none;
+  }
+}
+
 /* The now-playing disc: one turn every 12 s, only while the music is audible.
    The animation is never switched off, only paused, so the disc keeps its angle
    when the music resumes. Reduced motion removes it altogether. */

@@ -6,16 +6,24 @@ Decisions that were not in the brief are in [`DECISIONS-hud.md`](DECISIONS-hud.m
 
 ## Layout
 
-| Where                 | What                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| Top left              | Niveles (several levels only), Misiones, Ajustes                                                          |
-| Bottom right (column) | Zoom in/out, recentrar, 2D/3D (if the saved map has 3D), música (if the map has music), pantalla completa |
-| Bottom left           | Level chip (title and progress); above it, on touch screens, "Mover el mapa" sits at the very bottom      |
-| Bottom center         | Continuar                                                                                                 |
-| **Top right**         | **Empty, always.** The host draws its exit control there in fullscreen                                    |
+| Where         | What                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Top left      | One button, "Menú del mapa": unfolds cards for Niveles (several levels only), Misiones, Entrenar, Tutor virtual, Cierre (editor) and Ajustes                             |
+| Bottom right  | One button, "Herramientas del mapa": unfolds cards for zoom in/out, 2D/3D (if the saved map has 3D), pantalla completa and, last (lowest), música (if the map has music) |
+| Bottom left   | Level chip (title and progress); above it, on touch screens, "Mover el mapa" sits at the very bottom                                                                     |
+| Bottom center | Continuar                                                                                                                                                                |
+| **Top right** | **Empty, always.** The host draws its exit control there in fullscreen                                                                                                   |
 
-Below 480 px the level chip moves to the top, centered. Below 640 px the top-left buttons
-are icon-only and Misiones is a bottom sheet instead of a side panel. The placement rules
+Each card is the control itself plus a one-line explanation. A group unfolds with a short
+fade (none under reduced motion) and folds with its button, Escape (focus returns to the
+button) or a press outside; that press is only listened to, so dragging or pinching the map
+still works. Folded, the cards stay mounted but hidden and inert, so the music keeps playing.
+Zoom stays open between presses; the other cards fold the group. There is no "recentrar" any
+more (Misiones' footer still has "Reiniciar vista"). The cards scroll if they do not fit
+(`fanWidth`, `menuMaxHeight`, `toolsMaxHeight` in `metrics.ts`; they never reach the corner).
+
+Below 480 px the level chip moves to the top, centered. Below 640 px Misiones is a bottom
+sheet instead of a side panel. The placement rules
 are numbers in `src/features/hud/metrics.ts`; `metrics.test.ts` checks no overlap, no entry
 into the 64 px corner and a 44 px minimum over 16 widths x 7 heights. Controls fade to 45 %
 after 3 s idle and return on pointer, touch or key; the chip stays at 70 % so its text keeps
