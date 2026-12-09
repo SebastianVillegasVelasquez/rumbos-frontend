@@ -276,7 +276,7 @@ export const StudentStage = ({
               {trainer && (
                 <FanCard
                   description={reasonShown && trainer.note ? trainer.note : es.hud.cards.trainer}
-                  descriptionId={`${TRAINER_BUTTON_ID}-why`}
+                  descriptionId={`${TRAINER_BUTTON_ID}-what`}
                   live
                 >
                   <IconButton
@@ -286,7 +286,9 @@ export const StudentStage = ({
                     aria-label={es.hud.trainer}
                     aria-disabled={cannotOpen}
                     aria-busy={trainer.mode === 'loading'}
-                    aria-describedby={`${TRAINER_BUTTON_ID}-why`}
+                    aria-describedby={
+                      trainer.note ? `${TRAINER_BUTTON_ID}-why` : `${TRAINER_BUTTON_ID}-what`
+                    }
                     data-disabled={cannotOpen}
                     data-trainer-mode={trainer.mode}
                     title={trainer.note ?? es.hud.trainer}
@@ -305,6 +307,12 @@ export const StudentStage = ({
                       <Dumbbell size={18} strokeWidth={2.5} aria-hidden />
                     )}
                   </IconButton>
+                  {/* What the button says about itself, always there for assistive technology. */}
+                  {trainer.note && (
+                    <span id={`${TRAINER_BUTTON_ID}-why`} className="sr-only">
+                      {trainer.note}
+                    </span>
+                  )}
                 </FanCard>
               )}
               {tutor?.kind === 'ready' && (
