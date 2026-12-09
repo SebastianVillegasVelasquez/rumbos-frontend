@@ -96,20 +96,22 @@ export const buildTourSteps = (context: TourContext): TourStep[] => {
 export interface TourState {
   index: number
   finished: boolean
+  // Which way it last moved, to know where to go on when a control is not on this screen.
+  direction: 1 | -1
 }
 
 export type TourAction = { type: 'next' } | { type: 'back' } | { type: 'end' } | { type: 'restart' }
 
-export const initialTourState: TourState = { index: 0, finished: false }
+export const initialTourState: TourState = { index: 0, finished: false, direction: 1 }
 
 export const tourReducer = (state: TourState, action: TourAction, count: number): TourState => {
   switch (action.type) {
     case 'next':
       return state.index >= count - 1
         ? { ...state, finished: true }
-        : { ...state, index: state.index + 1 }
+        : { ...state, index: state.index + 1, direction: 1 }
     case 'back':
-      return { ...state, index: Math.max(0, state.index - 1) }
+      return { ...state, index: Math.max(0, state.index - 1), direction: -1 }
     case 'end':
       return { ...state, finished: true }
     case 'restart':
