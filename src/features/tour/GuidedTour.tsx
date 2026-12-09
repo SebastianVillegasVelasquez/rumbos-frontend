@@ -130,10 +130,17 @@ export const GuidedTour = ({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the tour ended: put the screen back
     setRunning(false)
     setCoachTarget(null)
+    // Back to where the focus was; when that is gone (or was nowhere), to the menu button. The
+    // buttons are inert until the tour has let go of them, so it waits for that.
     const target = returnFocusTo.current
-    const usable = target instanceof HTMLElement && target.isConnected && target.checkVisibility()
-    if (usable) target.focus()
-    else focusHudControl(HUD_MENU_BUTTON_ID)
+    const restore = () => {
+      if (target instanceof HTMLElement && target !== document.body && target.isConnected) {
+        target.focus()
+        if (document.activeElement === target) return
+      }
+      focusHudControl(HUD_MENU_BUTTON_ID)
+    }
+    requestAnimationFrame(() => requestAnimationFrame(restore))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.finished])
 
@@ -340,8 +347,7 @@ const TourCard = ({
         role="dialog"
         aria-modal="true"
         aria-label={es.tour.label}
-        aria-labelledby="tour-title"
-        aria-describedby="tour-body"
+        aria-describedby="tour-title tour-body"
         data-testid="guided-tour"
         onKeyDown={onKeyDown}
         className="pointer-events-auto absolute z-50 rounded-lg border-strong bg-surface p-4 text-ink shadow-md"
