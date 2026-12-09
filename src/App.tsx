@@ -45,6 +45,7 @@ import {
   CLOSING_BUTTON_ID,
   type ContinueAction,
 } from './features/hud/StudentStage.tsx'
+import { publishBubbleLayout } from './features/tour/bubbleLayout.ts'
 import { LazyTrainerStage } from './features/trainer/LazyTrainerStage.tsx'
 import {
   entryMode,
@@ -187,6 +188,7 @@ import {
   useHostSupportsActivitySettings,
 } from './features/embed/hostState.ts'
 import {
+  getHostTour,
   useHostBrujulaAvailable,
   useHostTutorAvailable,
 } from './features/embed/hostCapabilities.ts'
@@ -1268,6 +1270,7 @@ export function AppShell() {
           intro={savedView ? 'none' : renderable.settings.intro}
           pathSettings={renderable.settings.path}
           ambient={renderable.settings.ambient}
+          onBubbleLayout={immersive && !isEditor ? publishBubbleLayout : undefined}
           onViewportChange={(view) => {
             latestViewportRef.current = view
             resumeViewRef.current = { mapId: renderable.id, view }
@@ -1530,7 +1533,14 @@ export function AppShell() {
                 onOpenLevels={
                   siblingLevels.length > 1 ? () => navigate({ name: 'home' }) : undefined
                 }
-                coachMarks={!exitPreview && !shownContentBubble && !stageTaken}
+                tourEligible={!exitPreview && !shownContentBubble && !stageTaken}
+                tourHidden={showClosingCard || journeyBlocked}
+                tourMemory={{
+                  hostRemembers: getHostTour().remembers,
+                  hostDone: getHostTour().done,
+                  storage: viewerStorage(),
+                }}
+                reportTourDone={(version) => embed?.reportTourDone(version)}
                 questsOpen={questsOpen}
                 onToggleQuests={toggleQuests}
                 trainer={
