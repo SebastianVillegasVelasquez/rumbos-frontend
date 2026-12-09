@@ -150,22 +150,50 @@ alternative. Newest last.
   page load, so a saved level never matches after a reload. The storage logic is
   unit tested; the end-to-end resume needs a real backend (stable ids).
 
-## Coach marks
+## Guided tour
 
-- **Three steps, in the brief's order:** "Recorre el mapa", "Toca una burbuja",
-  "Abre Misiones". Shown once per viewer (localStorage) to students only, never
-  in an editor's preview. If storage cannot be read the marks do not show,
-  rather than nagging on every visit.
-- **A non-modal dialog.** Focus moves to its button at each step so keyboard and
-  screen-reader users meet it; Escape skips; focus returns to where it was. It
-  steps aside (keeping its step) while Misiones is open or a host overlay is
-  open. Alternative: a modal with a backdrop; rejected because the map should
-  stay usable underneath.
-- **Placement:** above Continuar, centered, at most 320 px and never reaching the
-  bottom-right cluster; the last step sits under the Misiones button. There is
-  no animation, so reduced motion needs no special case.
-- **On touch screens the first step names "Mover el mapa"** (the scroll-trap
-  button), since dragging only works after tapping it.
+Replaces the three-step "coach marks" ("Recorre el mapa", "Toca una burbuja", "Abre Misiones"), which
+explained little. One step per button, then the bubbles, then what to do. The texts are in `es.tour`,
+written in plain words and short sentences for older readers and screen readers, and were approved
+before they were built.
+
+- **Steps** (`tour/tourModel.ts`, pure and tested): the controls the map offers, in the order of the
+  groups (Menú, Niveles, Misiones, Entrenar, Tutor virtual, Brújula, Ajustes, Ver el recorrido,
+  Herramientas, Acercar, Alejar, Vista 3D, Pantalla completa, Música), then the bubbles, then the goal. A
+  control the map does not have is left out; if one turns out to be missing on screen the tour goes on
+  to the next step (or back, if the user was going back).
+- **Bubble states it explains**, all from `course-map/visualState.ts`: _locked_ (only if a bubble is locked),
+  _next_ (through the "Continuar" button, which is how the map says which follows), _in progress_ and
+  _complete_. _Available_ is the plain bubble of the first step. _Untracked_ ("Sin seguimiento"),
+  _teaser_, _missing_ and _unknown_ are not explained: they are edge cases. When no bubble of a state is on
+  screen the card shows a drawn sample from the default skin's palette instead of inventing one. The map
+  draws on a canvas, so it publishes where each bubble is (`tour/bubbleLayout.ts`, from `MapCanvas`).
+- **Last step:** complete every step of the map, in order; with all the bubbles done the student can
+  go on to the closing. It names nothing of the closing, which varies by course.
+- **The highlight** is a hole in a dark layer (above the groups of buttons, so the other cards are dimmed)
+  that follows the element every frame: resizes, scrolls, zoom and the groups unfolding need no listeners.
+  The layer does not take pointer events, so the map keeps working underneath (pinch, drag).
+- **The groups unfold for their steps** (`tour/tourControl.ts`, read by `HudFan`) and fold when the tour moves on;
+  an outside press never folds a group while the tour runs. The buttons are inert while it runs and the focus
+  stays on the card (Tab goes round, Escape or "Omitir" end it). The card goes beside a group when there is
+  room, below or above it otherwise (`tour/cardPlacement.ts`, tested on five screen sizes).
+- **A non-modal dialog**, as the guide it replaces: it steps aside (keeping its step) while Misiones, a
+  host overlay or a card of the closing is open, and it waits for the welcome and the content bubble. Focus
+  goes to "Siguiente" at each step and each step after the first is read out through a polite region. No
+  animation at all, so reduced motion needs no special case.
+- **When it shows:** the first time, for real students only (never an editor's preview), and again from
+  the "Ver el recorrido" card of the menu, from the first step.
+- **Where "already seen" is kept** (compared before building it):
+
+  | Option                          | For                                                                                                              | Against                                             |
+  | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+  | Moodle user preference (chosen) | Follows the user to any browser; no table, no backend change; another account in the same browser is not skipped | A web service in the plugin and two messages        |
+  | Backend, per user               | Full control                                                                                                     | A migration and a backend PR                        |
+  | Browser storage (what it was)   | Nothing to build                                                                                                 | It came back in every new browser or private window |
+
+  The host announces `capabilities.tour` and sends `preferences.mapTour` (contract v5.14, `EMBED.md`); the
+  app answers `tour-done` with the version. `TOUR_VERSION` goes up when the tour changes enough to be shown
+  again. Without such a host the browser's storage stands in. The old `rumbos.coach.done` key is ignored.
 
 ## Editor completion warnings
 
@@ -306,7 +334,7 @@ actually sends them, and anything on a real phone. Treat as unverified.
   auto-opened content is marked when it is closed (marking it while open made it
   disappear on the next render). At most one auto-open per level visit, for students
   only: not in an editor's previews (nothing is marked there either), not while a host
-  overlay is open. It opens before the coach marks, which wait their turn.
+  overlay is open. It opens before the guided tour, which waits its turn.
 - **Focus returns to what had it.** The canvas is one focusable element and its bubbles
   are not individually focusable, so "back to the bubble" is the element that opened the
   viewer: the canvas, the Misiones row, or the 3D frame. Radix restores it.
