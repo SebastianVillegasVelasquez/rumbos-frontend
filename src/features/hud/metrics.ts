@@ -14,32 +14,22 @@ export const GUTTER = 8
 export const CORNER = 64
 
 // Breakpoints. Below NARROW the level chip moves to the top; below COMPACT the
-// icon-only variants are used.
+// bottom sheet and the shorter "Continuar" are used.
 export const NARROW = 480
 export const COMPACT = 640
 
 const CHIP_HEIGHT = 52
 const GUARD_TEXT_WIDTH = 140
-const LABELED_BUTTON_WIDTH = 116
-const MAX_LABELED_BUTTONS = 5
 const MIN_CONTINUE_WIDTH = 96
 const MAX_CONTINUE_WIDTH = 320
+// The widest a group of cards unfolds.
+const FAN_WIDTH = 288
 
 export interface HudInput {
   width: number
   height: number
   // A touch screen embedded in the host page: the "Mover el mapa" button exists.
   guardsTouch: boolean
-  // Buttons in the bottom-right cluster (zoom x2, recenter, view, audio, fullscreen).
-  clusterButtons: number
-  // "Niveles" is present only when the course has several levels.
-  hasLevelsButton: boolean
-  // "Entrenar" is present only when the map has a trainer.
-  hasTrainerButton?: boolean
-  // "Tutor virtual" is present only when the host announced the tutor.
-  hasTutorButton?: boolean
-  // "Cierre" is the editor's: present only in their view of a map with a closing flow.
-  hasClosingButton?: boolean
   hasPreviewPill: boolean
 }
 
@@ -51,20 +41,21 @@ export interface Rect {
 }
 
 export interface HudMetrics {
-  // Below COMPACT: icon-only buttons and a bottom sheet instead of a side panel.
+  // Below COMPACT: a bottom sheet instead of a side panel.
   compact: boolean
   chipOnTop: boolean
   guardCompact: boolean
-  topLeftColumn: boolean
-  topLeftLabels: boolean
   chipMaxWidth: number
   pillMaxWidth: number
-  clusterColumns: number
-  // Tallest the cluster may grow before it wraps into another column.
-  clusterMaxHeight: number
+  // What each group of cards may use when unfolded (it scrolls when it needs more).
+  fanWidth: number
+  menuMaxHeight: number
+  toolsMaxHeight: number
   continueMaxWidth: number
   // Too little room for the label: show the icon only.
   continueIconOnly: boolean
+  // The folded state: one button per corner. The unfolded cards overlay the map for as
+  // long as the viewer wants them and are kept inside the screen and out of `corner`.
   rects: {
     corner: Rect
     topLeft: Rect
@@ -76,62 +67,34 @@ export interface HudMetrics {
   }
 }
 
-const stack = (count: number) => (count <= 0 ? 0 : count * TOUCH_TARGET + (count - 1) * GAP)
-
 export const hudMetrics = (input: HudInput): HudMetrics => {
-  const { width, height, guardsTouch, clusterButtons, hasLevelsButton, hasPreviewPill } = input
-  const hasTrainerButton = input.hasTrainerButton ?? false
-  const hasTutorButton = input.hasTutorButton ?? false
-  const hasClosingButton = input.hasClosingButton ?? false
+  const { width, height, guardsTouch, hasPreviewPill } = input
 
   const chipOnTop = width < NARROW
   const guardCompact = guardsTouch && width < COMPACT
-  const topLeftColumn = width < NARROW
-  // Niveles (optional), Misiones, Entrenar (optional), Tutor virtual (optional) and Ajustes. Ajustes is always icon-only.
-  const topLeftButtons =
-    (hasLevelsButton ? 1 : 0) +
-    (hasTrainerButton ? 1 : 0) +
-    (hasTutorButton ? 1 : 0) +
-    (hasClosingButton ? 1 : 0) +
-    2
-  // Six buttons in a labeled row would run past the chip; they go icon-only.
-  const topLeftLabels = width >= COMPACT && topLeftButtons <= MAX_LABELED_BUTTONS
   const guardWidth = guardsTouch ? (guardCompact ? TOUCH_TARGET : GUARD_TEXT_WIDTH) : 0
 
-  // Below NARROW the chip is centered at the top between the buttons on the
+  // Below NARROW the chip is centered at the top between the menu button on the
   // left and the corner on the right, so it is held a little under the 60vw
   // ceiling to keep clear of both on the narrowest phones.
   const chipMaxWidth = chipOnTop ? Math.min(width * 0.56, 280) : Math.min(width * 0.34, 256)
   const pillMaxWidth = Math.min(width * 0.6, 240)
 
-  // The cluster is a column anchored at the bottom right; when the screen is
-  // too short it wraps into a second column to the left instead of growing up
-  // into the reserved corner.
-  const clusterMaxHeight = Math.max(TOUCH_TARGET, height - CORNER - GAP - GUTTER)
-  const perColumn = Math.max(1, Math.floor((clusterMaxHeight + GAP) / (TOUCH_TARGET + GAP)))
-  const clusterColumns = Math.max(1, Math.ceil(clusterButtons / perColumn))
-  const clusterWidth = clusterColumns * TOUCH_TARGET + (clusterColumns - 1) * GAP
-  const clusterRows = Math.min(clusterButtons, perColumn)
-  const clusterHeight = stack(clusterRows)
+  // The cards of the top-left group hang below its button and may not reach into the
+  // corner the host reserves; those of the bottom-right group rise from its button and
+  // stop under the corner.
+  const fanWidth = Math.min(FAN_WIDTH, width - 2 * GUTTER - CORNER)
+  const menuMaxHeight = Math.max(0, height - 2 * GUTTER - TOUCH_TARGET - GAP)
+  const toolsMaxHeight = Math.max(0, height - CORNER - GAP - GUTTER - TOUCH_TARGET - GAP)
 
   const leftReserve = guardsTouch ? GUTTER + guardWidth : chipOnTop ? GUTTER : GUTTER + chipMaxWidth
-  const rightReserve = GUTTER + clusterWidth
+  const rightReserve = GUTTER + TOUCH_TARGET
   const side = Math.max(leftReserve, rightReserve) + GAP
   const rawContinue = Math.min(MAX_CONTINUE_WIDTH, width - 2 * side)
   const continueIconOnly = rawContinue < MIN_CONTINUE_WIDTH
   const continueMaxWidth = Math.max(TOUCH_TARGET, rawContinue)
 
-  const topLeft: Rect = topLeftColumn
-    ? { x: GUTTER, y: GUTTER, w: TOUCH_TARGET, h: stack(topLeftButtons) }
-    : topLeftLabels
-      ? {
-          x: GUTTER,
-          y: GUTTER,
-          w:
-            (topLeftButtons - 1) * LABELED_BUTTON_WIDTH + TOUCH_TARGET + (topLeftButtons - 1) * GAP,
-          h: TOUCH_TARGET,
-        }
-      : { x: GUTTER, y: GUTTER, w: stack(topLeftButtons), h: TOUCH_TARGET }
+  const topLeft: Rect = { x: GUTTER, y: GUTTER, w: TOUCH_TARGET, h: TOUCH_TARGET }
 
   const guard: Rect | null = guardsTouch
     ? { x: GUTTER, y: height - GUTTER - TOUCH_TARGET, w: guardWidth, h: TOUCH_TARGET }
@@ -150,12 +113,11 @@ export const hudMetrics = (input: HudInput): HudMetrics => {
     compact: width < COMPACT,
     chipOnTop,
     guardCompact,
-    topLeftColumn,
-    topLeftLabels,
     chipMaxWidth,
     pillMaxWidth,
-    clusterColumns,
-    clusterMaxHeight,
+    fanWidth,
+    menuMaxHeight,
+    toolsMaxHeight,
     continueMaxWidth,
     continueIconOnly,
     rects: {
@@ -165,17 +127,17 @@ export const hudMetrics = (input: HudInput): HudMetrics => {
       pill: hasPreviewPill
         ? {
             x: GUTTER,
-            // Centered, but never up into the stack of buttons at the top left.
+            // Centered, but never up into the menu button at the top left.
             y: Math.max(height / 2 - TOUCH_TARGET / 2, topLeft.y + topLeft.h + GAP),
             w: pillMaxWidth,
             h: TOUCH_TARGET,
           }
         : null,
       cluster: {
-        x: width - GUTTER - clusterWidth,
-        y: height - GUTTER - clusterHeight,
-        w: clusterWidth,
-        h: clusterHeight,
+        x: width - GUTTER - TOUCH_TARGET,
+        y: height - GUTTER - TOUCH_TARGET,
+        w: TOUCH_TARGET,
+        h: TOUCH_TARGET,
       },
       guard,
       continue: {

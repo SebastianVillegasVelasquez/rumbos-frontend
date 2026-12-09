@@ -152,6 +152,7 @@ import {
 import { useWelcome } from './features/welcome/useWelcome.ts'
 import { welcomeTitle } from './features/welcome/welcome.ts'
 import { cameraBridge } from './features/view3d/cameraBridge.ts'
+import { focusHudControl } from './features/hud/ids.ts'
 import { LazyAudioControl } from './features/audio/LazyAudioControl.tsx'
 import type { AudioTrack } from './features/audio/audioSession.ts'
 import { QUESTS_BUTTON_ID, QuestLog } from './features/quests/QuestLog.tsx'
@@ -915,7 +916,7 @@ export function AppShell() {
     }
     if (!trainerWasOpen.current) return
     trainerWasOpen.current = false
-    document.getElementById(TRAINER_BUTTON_ID)?.focus()
+    focusHudControl(TRAINER_BUTTON_ID)
   }, [trainerOpen])
   // The closing flow. A student has no button into it: the journey brings them (see
   // closingResume.ts), worked out again on every load. It is never opened over the map for a
@@ -1069,9 +1070,7 @@ export function AppShell() {
     if (!closingWasOpen.current) return
     closingWasOpen.current = false
     // A student has no closing button: the focus goes back to the HUD.
-    const back =
-      document.getElementById(CLOSING_BUTTON_ID) ?? document.getElementById(QUESTS_BUTTON_ID)
-    back?.focus()
+    focusHudControl(CLOSING_BUTTON_ID, QUESTS_BUTTON_ID)
   }, [closingOpen])
   const resumeCourseId = renderable?.moodleCourseId ?? null
   const resumeMapId = renderable?.id ?? null
@@ -1626,15 +1625,12 @@ export function AppShell() {
                     ? {
                         zoomIn: () => cameraBridge.command('zoom-in'),
                         zoomOut: () => cameraBridge.command('zoom-out'),
-                        recenter: () => cameraBridge.command('reset'),
                         canZoomIn: camera3d.canZoomIn,
                         canZoomOut: camera3d.canZoomOut,
-                        recenterLabel: es.hud.resetView,
                       }
                     : {
                         zoomIn: () => mapControlsRef.current?.zoomIn(),
                         zoomOut: () => mapControlsRef.current?.zoomOut(),
-                        recenter: () => mapControlsRef.current?.recenter(),
                       }
                 }
                 reportInsets={show3d}
@@ -1642,7 +1638,11 @@ export function AppShell() {
                 onShowWelcome={welcomeState.reopen}
                 audio={
                   audioTrack ? (
-                    <LazyAudioControl track={audioTrack} diagnostics={audioDiagnostics} />
+                    <LazyAudioControl
+                      track={audioTrack}
+                      diagnostics={audioDiagnostics}
+                      pill={false}
+                    />
                   ) : null
                 }
                 onEnterFullscreen={
