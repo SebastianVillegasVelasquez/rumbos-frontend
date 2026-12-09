@@ -150,7 +150,7 @@ export const HudFan = ({
     <div
       ref={rootRef}
       data-hud-edge={edge}
-      className="pointer-events-none absolute z-20 h-11 w-11"
+      className={`pointer-events-none absolute h-11 w-11 ${open ? 'z-[60]' : 'z-20'}`}
       inert={inert}
       style={style}
       onKeyDown={onKeyDown}
