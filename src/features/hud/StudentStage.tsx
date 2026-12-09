@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
-import { subscribeHostTutorClosed } from '../embed/hostCapabilities.ts'
+import { subscribeHostBrujulaClosed, subscribeHostTutorClosed } from '../embed/hostCapabilities.ts'
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   Flag,
   Box,
   CheckCircle2,
+  Compass,
   Dumbbell,
   Layers,
   ListChecks,
@@ -36,6 +37,7 @@ import { isCoarsePointer } from './pointer.ts'
 
 export const TRAINER_BUTTON_ID = 'hud-trainer-button'
 export const TUTOR_BUTTON_ID = 'hud-tutor-button'
+export const BRUJULA_BUTTON_ID = 'hud-brujula-button'
 export const CLOSING_BUTTON_ID = 'hud-closing-button'
 
 // "Cierre": the editor's way to look at the closing flow from the student view. A student never
@@ -48,6 +50,12 @@ export interface ClosingEntry {
 // dead button). An editor previewing the student view on a host without it sees a
 // quiet note instead.
 export type TutorEntry = { kind: 'ready'; onOpen: () => void } | { kind: 'not-enabled' }
+
+// "Brújula": the site's course assistant. Shown only when the host announced that it is on the
+// page and can open its panel (contract v5.14); never a dead button.
+export interface BrujulaEntry {
+  onOpen: () => void
+}
 
 // "Entrenar": absent when the map has no trainer. Its state comes from the catalog
 // (see trainer/availability.ts) and is never only implied: a button that cannot open
@@ -78,6 +86,7 @@ interface StudentStageProps {
   onToggleQuests: () => void
   trainer?: TrainerEntry | null
   tutor?: TutorEntry | null
+  brujula?: BrujulaEntry | null
   closing?: ClosingEntry | null
   // The trainer's stage, while it is open: drawn over the map, the HUD behind it inert.
   overlay?: ReactNode
@@ -128,6 +137,7 @@ export const StudentStage = ({
   onToggleQuests,
   trainer = null,
   tutor = null,
+  brujula = null,
   closing = null,
   overlay = null,
   view,
@@ -161,6 +171,11 @@ export const StudentStage = ({
 
   // The host closed the tutor it opened: the button gets focus back.
   useEffect(() => subscribeHostTutorClosed(() => focusHudControl(TUTOR_BUTTON_ID)), [])
+  // The same for Brújula's panel, which the host minimized.
+  useEffect(
+    () => subscribeHostBrujulaClosed(() => focusHudControl(BRUJULA_BUTTON_ID, HUD_MENU_BUTTON_ID)),
+    []
+  )
 
   // The toast stack would sit on top of "Continuar".
   useEffect(() => {
@@ -339,6 +354,26 @@ export const StudentStage = ({
                 >
                   {es.hud.tutorNotEnabled}
                 </p>
+              )}
+              {brujula && (
+                <FanCard
+                  description={es.hud.cards.brujula}
+                  descriptionId={`${BRUJULA_BUTTON_ID}-what`}
+                >
+                  <IconButton
+                    variant="surface"
+                    id={BRUJULA_BUTTON_ID}
+                    aria-label={es.hud.brujula}
+                    aria-describedby={`${BRUJULA_BUTTON_ID}-what`}
+                    title={es.hud.brujula}
+                    onClick={() => {
+                      close()
+                      brujula.onOpen()
+                    }}
+                  >
+                    <Compass size={18} strokeWidth={2.5} aria-hidden />
+                  </IconButton>
+                </FanCard>
               )}
               {closing && (
                 <FanCard description={es.hud.cards.closing} descriptionId="hud-closing-what">

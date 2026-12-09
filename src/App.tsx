@@ -186,7 +186,10 @@ import {
   useHostCompletionEnabled,
   useHostSupportsActivitySettings,
 } from './features/embed/hostState.ts'
-import { useHostTutorAvailable } from './features/embed/hostCapabilities.ts'
+import {
+  useHostBrujulaAvailable,
+  useHostTutorAvailable,
+} from './features/embed/hostCapabilities.ts'
 import { useHostOverlayOpen } from './features/embed/hostOverlay.ts'
 import {
   RESERVED_CORNER_PX,
@@ -727,6 +730,7 @@ export function AppShell() {
   const completionEnabled = useHostCompletionEnabled()
   const supportsActivitySettings = useHostSupportsActivitySettings()
   const tutorAvailable = useHostTutorAvailable()
+  const brujulaAvailable = useHostBrujulaAvailable()
   const untrackedCount = isEditor
     ? bubbles.filter(
         (bubble) => bubble.tracked === false && getAvailabilityForBubble(bubble) !== 'missing'
@@ -1546,6 +1550,7 @@ export function AppShell() {
                       ? { kind: 'not-enabled' }
                       : null
                 }
+                brujula={embed && brujulaAvailable ? { onOpen: embed.openBrujula } : null}
                 closing={
                   editorSeesClosing && journeySteps.length > 0
                     ? { onOpen: () => setClosingOpen(true) }
