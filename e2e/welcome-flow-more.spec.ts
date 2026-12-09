@@ -2,8 +2,8 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { stubMedia } from './audioStub.ts'
 import { app, routeProvider, setFrameSize } from './support.ts'
 
-// The rest of the welcome flow's browser tests: the video fallback timing with a
-// provider that works, fails or is blocked; the quiz outcomes; what is remembered
+// The rest of the welcome flow's browser tests: the video step with a
+// provider that works, fails or is blocked (it never locks); the quiz outcomes; what is remembered
 // and when it is asked again; reduced motion; fullscreen; and the layout at the
 // sizes a course gives the frame. The host is the mock host (plugin v5.8 side).
 
@@ -104,61 +104,29 @@ const load = async (page: Page, welcome: object) => {
     .catch(() => undefined)
 }
 
-test.describe('video step: the way out and its timing', () => {
-  test('provider blocked: no way out before 10 s, then it appears and records fallback', async ({
-    page,
-    context,
-  }) => {
+test.describe('video step: never a lock', () => {
+  // Whatever the player does (or does not do), Continuar is open from the first moment.
+  for (const provider of ['blocked', 'ready', 'error'] as const) {
+    test(`provider ${provider}: Continuar is enabled before and after pressing play`, async ({
+      page,
+      context,
+    }) => {
+      await open(page, context, flowOf(welcomeStep, videoStep), { provider })
+      await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
+      await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
+      await expect(dialog(page).getByText('Termina el video para continuar.')).toHaveCount(0)
+      await dialog(page).getByRole('button', { name: 'Reproducir video' }).click()
+      await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
+      await expect(dialog(page).getByText('¿Problemas con el video?')).toHaveCount(0)
+    })
+  }
+
+  test('the step is completed by going on without watching', async ({ page, context }) => {
     await open(page, context, flowOf(welcomeStep, videoStep), { provider: 'blocked' })
     await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
-    await dialog(page).getByRole('button', { name: 'Reproducir video' }).click()
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
-    await page.waitForTimeout(8000)
-    await expect(dialog(page).getByText('¿Problemas con el video?')).toHaveCount(0)
-    await expect(dialog(page).getByText('¿Problemas con el video?')).toBeVisible({
-      timeout: 6000,
-    })
-    await dialog(page).getByRole('button', { name: '¿Problemas con el video?' }).click()
-    await expect(dialog(page).getByText('Continuaste sin ver el video.')).toBeVisible()
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     await next(page).click()
     await expect(hostLog(page)).toContainText('"stepKey":"video00001"')
-    await expect(hostLog(page)).toContainText('"method":"fallback"')
-  })
-
-  test('player reports ready: the way out never shows, however long we wait', async ({
-    page,
-    context,
-  }) => {
-    await open(page, context, flowOf(welcomeStep, videoStep), { provider: 'ready' })
-    await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
-    await dialog(page).getByRole('button', { name: 'Reproducir video' }).click()
-    await page.waitForTimeout(11_500)
-    await expect(dialog(page).getByText('¿Problemas con el video?')).toHaveCount(0)
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
-  })
-
-  test('player reports an error: the way out shows at once', async ({ page, context }) => {
-    await open(page, context, flowOf(welcomeStep, videoStep), { provider: 'error' })
-    await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
-    await dialog(page).getByRole('button', { name: 'Reproducir video' }).click()
-    await expect(dialog(page).getByText('¿Problemas con el video?')).toBeVisible({
-      timeout: 4000,
-    })
-  })
-
-  test('without the option there is no way out even when the player never answers', async ({
-    page,
-    context,
-  }) => {
-    await open(page, context, flowOf(welcomeStep, { ...videoStep, allowFallback: false }), {
-      provider: 'blocked',
-    })
-    await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
-    await dialog(page).getByRole('button', { name: 'Reproducir video' }).click()
-    await page.waitForTimeout(11_500)
-    await expect(dialog(page).getByText('¿Problemas con el video?')).toHaveCount(0)
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
+    await expect(hostLog(page)).toContainText('"method":"completed"')
   })
 })
 

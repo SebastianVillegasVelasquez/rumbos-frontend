@@ -16,7 +16,6 @@ const step = (key: string, type: FlowStepInfo['type'] = 'welcome'): FlowStepInfo
   revision: 1,
   minSeconds: 0,
   needsAck: false,
-  allowFallback: false,
 })
 
 const steps = [step('a'), step('b', 'video'), step('c', 'quiz')]

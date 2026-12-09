@@ -34,7 +34,6 @@ const step = (key: string, type: FlowStepInfo['type']): FlowStepInfo => ({
   revision: 1,
   minSeconds: 0,
   needsAck: false,
-  allowFallback: false,
 })
 const start = () =>
   createFlowState(
