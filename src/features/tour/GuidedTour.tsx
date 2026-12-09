@@ -295,6 +295,7 @@ const TourCard = ({
     gutter: GUTTER,
     gap: GAP + 4,
     reservedBottom: hole ? 0 : TOUCH_TARGET + GAP,
+    side: step.fan === 'menu' ? 'right' : step.fan === 'tools' ? 'left' : undefined,
   })
 
   // The keyboard stays on the card: Tab goes round its buttons, Escape ends the tour.
@@ -327,7 +328,7 @@ const TourCard = ({
       <div
         aria-hidden
         data-testid="tour-spotlight"
-        className="pointer-events-none absolute z-40"
+        className="pointer-events-none absolute z-[70]"
         style={
           hole
             ? {
@@ -350,7 +351,7 @@ const TourCard = ({
         aria-describedby="tour-title tour-body"
         data-testid="guided-tour"
         onKeyDown={onKeyDown}
-        className="pointer-events-auto absolute z-50 rounded-lg border-strong bg-surface p-4 text-ink shadow-md"
+        className="pointer-events-auto absolute z-[80] rounded-lg border-strong bg-surface p-4 text-ink shadow-md"
         style={{ left: place.left, top: place.top, width: cardWidth }}
       >
         <p className="text-sm font-bold uppercase tracking-wide text-ink-soft">
