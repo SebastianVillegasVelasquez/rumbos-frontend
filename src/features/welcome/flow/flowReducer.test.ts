@@ -18,7 +18,6 @@ const step = (patch: Partial<FlowStepInfo> & Pick<FlowStepInfo, 'key' | 'type'>)
   revision: 1,
   minSeconds: 0,
   needsAck: false,
-  allowFallback: true,
   ...patch,
 })
 
@@ -66,55 +65,26 @@ describe('welcome steps', () => {
 })
 
 describe('video steps', () => {
-  const at = () => start([video])
-  it('Continuar waits for the end', () => {
-    let state = at()
-    assert.equal(gateOf(state).canContinue, false)
-    assert.equal(gateOf(state).waitingFor, 'video')
-    state = play(state, { type: 'video', event: { type: 'click' } })
-    state = play(state, { type: 'video', event: { type: 'signal', signal: 'playing' } })
-    assert.equal(gateOf(state).canContinue, false)
-    state = play(state, { type: 'video', event: { type: 'signal', signal: 'ended' } })
-    assert.equal(gateOf(state).canContinue, true)
-    assert.equal(gateOf(state).method, 'completed')
+  const at = () => start([video, welcome])
+  it('Continuar is available from the first moment, with nothing to wait for', () => {
+    const gate = gateOf(at())
+    assert.equal(gate.canContinue, true)
+    assert.equal(gate.satisfied, true)
+    assert.equal(gate.waitingFor, null)
+    assert.equal(gate.method, 'completed')
   })
-  it('the way out unlocks it and records fallback, only in trouble and with allowFallback', () => {
-    let state = play(at(), { type: 'video-fallback' })
-    assert.equal(gateOf(state).canContinue, false, 'no trouble yet')
-    state = play(
-      at(),
-      { type: 'video', event: { type: 'click' } },
-      { type: 'video', event: { type: 'timeout' } },
-      { type: 'video-fallback' }
-    )
-    assert.equal(gateOf(state).canContinue, true)
-    assert.equal(gateOf(state).method, 'fallback')
-    const strict = start([{ ...video, allowFallback: false }])
-    const stuck = play(
-      strict,
-      { type: 'video', event: { type: 'click' } },
-      { type: 'video', event: { type: 'timeout' } },
-      { type: 'video-fallback' }
-    )
-    assert.equal(gateOf(stuck).canContinue, false)
+  it('a mandatory video is done by going on, without any player event', () => {
+    const state = play(at(), { type: 'next' })
+    assert.equal(here(state), 'welcome1')
+    assert.deepEqual(state.done.video001, { revision: 1, method: 'completed' })
   })
-  it('a video that ended after the fallback records completed', () => {
-    const state = play(
-      at(),
-      { type: 'video', event: { type: 'click' } },
-      { type: 'video', event: { type: 'timeout' } },
-      { type: 'video-fallback' },
-      { type: 'video', event: { type: 'signal', signal: 'ended' } }
-    )
-    assert.equal(gateOf(state).method, 'completed')
-  })
-  it('an optional video continues at once but records nothing when skipped', () => {
+  it('an optional video records nothing when skipped', () => {
     const state = start([{ ...video, mandatory: false }])
     assert.equal(gateOf(state).canContinue, true)
     assert.equal(gateOf(state).canSkip, true)
-    const next = play(state, { type: 'next' })
-    assert.deepEqual(next.done, {})
-    assert.equal(next.finished, true)
+    const skipped = play(state, { type: 'skip' })
+    assert.deepEqual(skipped.done, {})
+    assert.equal(skipped.finished, true)
   })
 })
 
@@ -360,15 +330,9 @@ describe('finishing, modes and what gets persisted', () => {
     const steps = [video, quiz]
     let state = start(steps)
     const before = state
-    state = play(
-      state,
-      { type: 'video', event: { type: 'click' } },
-      { type: 'video', event: { type: 'timeout' } },
-      { type: 'video-fallback' },
-      { type: 'next' }
-    )
+    state = play(state, { type: 'next' })
     assert.deepEqual(newCompletions(before, state), [
-      { stepKey: 'video001', revision: 1, method: 'fallback' },
+      { stepKey: 'video001', revision: 1, method: 'completed' },
     ])
     const mid = state
     state = play(
@@ -438,8 +402,6 @@ describe('finishing, modes and what gets persisted', () => {
     const state = start([welcome, video])
     for (const event of [
       { type: 'ack', checked: true },
-      { type: 'video', event: { type: 'click' } },
-      { type: 'video-fallback' },
       { type: 'quiz', gate: { kind: 'pending' } },
     ] as FlowEvent[])
       assert.equal(play(state, event), state)
@@ -503,7 +465,6 @@ describe('the check-in gate when the exam cannot be offered', () => {
       revision: 1,
       minSeconds: 0,
       needsAck: false,
-      allowFallback: false,
     },
   ]
   const fresh = () => createFlowState(steps, [], 'normal', false)

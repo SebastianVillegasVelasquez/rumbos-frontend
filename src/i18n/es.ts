@@ -456,7 +456,6 @@ export const es = {
       ack: 'Marca la casilla para continuar.',
       timeAndAck: (seconds: number) =>
         `Podrás continuar en ${seconds} s y cuando marques la casilla.`,
-      video: 'Termina el video para continuar.',
       quiz: 'Termina la evaluación para continuar.',
       assessment: 'Termina la evaluación para continuar.',
       activity: 'Abre la actividad y ciérrala para continuar.',
@@ -493,10 +492,6 @@ export const es = {
     video: {
       play: 'Reproducir video',
       frameTitle: 'Video del paso',
-      trouble: '¿Problemas con el video?',
-      troubleHint: 'Si el video no se ve o no responde, puedes continuar sin verlo.',
-      continueAnyway: 'Continuar sin ver el video',
-      fallbackTaken: 'Continuaste sin ver el video.',
       captions: 'Activa los subtítulos en el reproductor si los necesitas.',
     },
     html: { frameTitle: (title: string) => `Contenido: ${title}` },
@@ -1156,11 +1151,6 @@ export const es = {
         hint: 'Pega un enlace o solo el código del video.',
         invalid: 'No reconocemos ese video. Pega un enlace de YouTube o de Vimeo.',
         found: (provider: string) => `Video de ${provider} reconocido.`,
-        allowFallback: 'Ofrecer «¿Problemas con el video?»',
-        allowFallbackHint:
-          'Si el reproductor no responde, el estudiante podrá continuar sin ver el video.',
-        allowFallbackWarning:
-          'Atención: con esta opción, un estudiante cuyo reproductor falle (o que lo bloquee) puede continuar sin haber visto el video. Se registra como «continuó sin ver».',
       },
       html: {
         template: 'Empezar desde una plantilla',
