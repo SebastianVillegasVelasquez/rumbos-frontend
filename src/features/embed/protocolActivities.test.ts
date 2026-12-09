@@ -10,6 +10,8 @@ describe('the capabilities of v5.11', () => {
   it('read false unless exactly true', () => {
     assert.deepEqual(parseCapabilities({ activities: true, activity: true }), {
       tutor: false,
+      brujula: false,
+      tour: false,
       activities: true,
       activity: true,
     })
