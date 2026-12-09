@@ -10,7 +10,12 @@ import {
   setHostActivityOpenFailed,
   setHostActivityOpened,
 } from './hostActivities.ts'
-import { notifyHostTutorClosed, setHostCapabilities } from './hostCapabilities.ts'
+import {
+  notifyHostBrujulaClosed,
+  notifyHostTutorClosed,
+  setHostCapabilities,
+  setHostPreferences,
+} from './hostCapabilities.ts'
 import { setHostFullscreen } from './hostFullscreen.ts'
 import { setHostState } from './hostState.ts'
 import { hostOriginMatches, parseLaunchResult } from './launch.ts'
@@ -132,6 +137,7 @@ export const createEmbedSession = (bridge: HostBridge): EmbedSession => {
       setHostState(message.state)
       setHostCourseName(message.courseName)
       setHostCapabilities(message.capabilities)
+      setHostPreferences(message.preferences)
       setPhase({ name: 'ready', role: result.role, courseId: result.courseId, mode: message.mode })
     } catch (error) {
       const failure = failureFor(error)
@@ -198,6 +204,9 @@ export const createEmbedSession = (bridge: HostBridge): EmbedSession => {
         return
       case 'rumbos:host-tutor-closed':
         if (identity) notifyHostTutorClosed()
+        return
+      case 'rumbos:host-brujula-closed':
+        if (identity) notifyHostBrujulaClosed()
         return
       case 'rumbos:host-overlay':
         // Like the other host state messages, only once launched.

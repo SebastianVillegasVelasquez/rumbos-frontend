@@ -70,6 +70,10 @@ const config = {
   courseName: 'present' as 'present' | 'absent',
   // Contract v5.10: host-init.capabilities.tutor; "off" plays a plugin that does not announce it.
   tutor: 'off' as 'on' | 'off',
+  // Contract v5.14: Brújula on the page (capabilities.brujula) and the host remembering the guided
+  // tour (capabilities.tour + preferences.mapTour); "off" plays a plugin that predates it.
+  brujula: 'off' as 'on' | 'off',
+  tour: 'host' as 'host' | 'off',
   // Contract v5.11: what host-init announces about course activities. "full" is the real
   // plugin (activity for everyone, activities for an editor in editing mode); "off" plays a
   // plugin that predates it.
@@ -389,9 +393,15 @@ let activityScenario: (typeof ACTIVITY_SCENARIOS)[number] = 'opens, closes after
 
 // What the real plugin announces: `activity` to everyone, `activities` only to a user who may
 // edit the map (an editor while Moodle's editing mode is on). An absent key means off.
+// The tour version the host remembers for the user, kept while the mock page lives (reloading
+// the app does not reset it, like the real user preference).
+let hostTourDone = 0
+
 const announcedCapabilities = () => {
   const capabilities: Record<string, boolean> = {}
   if (config.tutor === 'on') capabilities.tutor = true
+  if (config.brujula === 'on') capabilities.brujula = true
+  if (config.tour === 'host') capabilities.tour = true
   if (config.activities !== 'off') capabilities.activity = true
   if (config.activities === 'full' && config.role === 'editor' && config.editing)
     capabilities.activities = true
@@ -455,6 +465,7 @@ window.addEventListener('message', (event) => {
         courseId: config.courseId,
         ...(config.courseName === 'present' ? { courseName: 'Introducción a la Ecología' } : {}),
         ...(announcedCapabilities() ? { capabilities: announcedCapabilities() } : {}),
+        ...(config.tour === 'host' ? { preferences: { mapTour: hostTourDone } } : {}),
         assertion: assertion(),
         state: buildState(),
       })
@@ -539,6 +550,14 @@ window.addEventListener('message', (event) => {
     case 'rumbos:tutor-open':
       // The plugin owns the URL and the frame; here the tutor "opens" and closes at once.
       setTimeout(() => send({ type: 'rumbos:host-tutor-closed', v: 1 }), 150)
+      return
+    case 'rumbos:brujula-open':
+      // The panel "opens" and is minimized at once, like the tutor.
+      setTimeout(() => send({ type: 'rumbos:host-brujula-closed', v: 1 }), 150)
+      return
+    case 'rumbos:tour-done':
+      if (typeof data.version === 'number' && Number.isSafeInteger(data.version))
+        hostTourDone = Math.max(hostTourDone, data.version)
       return
     case 'rumbos:request-fullscreen':
       setFullscreen(data.on === true)
@@ -777,6 +796,20 @@ const buildControls = () => {
       'tutor capability (v5.10)',
       select(['on', 'off'] as const, config.tutor, (value) => {
         config.tutor = value
+        mountFrame()
+      })
+    ),
+    labelled(
+      'brujula capability (v5.14)',
+      select(['on', 'off'] as const, config.brujula, (value) => {
+        config.brujula = value
+        mountFrame()
+      })
+    ),
+    labelled(
+      'tour memory (v5.14)',
+      select(['host', 'off'] as const, config.tour, (value) => {
+        config.tour = value
         mountFrame()
       })
     ),

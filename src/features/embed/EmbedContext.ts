@@ -23,6 +23,12 @@ export interface EmbedContextValue {
   // Contract v5.10: ask the host to open the virtual tutor. No URL and no payload; only
   // offered when the host announced capabilities.tutor.
   openTutor: () => void
+  // Contract v5.14: ask the host to open the Brújula panel. No payload; only offered when the host
+  // announced capabilities.brujula.
+  openBrujula: () => void
+  // Contract v5.14: tell the host the user finished or skipped a version of the guided tour, so it
+  // remembers it for them. Fire and forget; only sent when capabilities.tour is on.
+  reportTourDone: (version: number) => void
   // Contract v5.11: ask the host to open a course activity in its overlay (the cmid only; the
   // host validates it and builds the address). Only offered when capabilities.activity is on.
   openFlowActivity: (cmid: number) => void

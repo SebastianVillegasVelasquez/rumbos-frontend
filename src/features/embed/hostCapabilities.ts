@@ -1,11 +1,17 @@
 import { useSyncExternalStore } from 'react'
-import { NO_CAPABILITIES, type HostCapabilities } from './protocol.ts'
+import {
+  NO_CAPABILITIES,
+  NO_PREFERENCES,
+  type HostCapabilities,
+  type HostPreferences,
+} from './protocol.ts'
 
 // What the host announced in host-init (contract v5.10). Module state, like the other
 // host facts, because the session writes it from a message listener. A host that
 // predates v5.10 announces nothing, and nothing is on.
 
 let current: HostCapabilities = NO_CAPABILITIES
+let preferences: HostPreferences = NO_PREFERENCES
 const listeners = new Set<() => void>()
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
@@ -18,7 +24,9 @@ export const setHostCapabilities = (next: HostCapabilities) => {
   if (
     next.tutor === current.tutor &&
     next.activities === current.activities &&
-    next.activity === current.activity
+    next.activity === current.activity &&
+    next.brujula === current.brujula &&
+    next.tour === current.tour
   )
     return
   current = next
@@ -48,6 +56,20 @@ export const useHostActivitiesListable = () =>
     () => false
   )
 
+// Contract v5.14: Brújula is on the page and the host opens its panel.
+export const useHostBrujulaAvailable = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => current.brujula,
+    () => false
+  )
+
+// Contract v5.14: whether the host remembers the guided tour for the user, and what it holds.
+export const getHostTour = () => ({ remembers: current.tour, done: preferences.mapTour })
+export const setHostPreferences = (next: HostPreferences) => {
+  preferences = next
+}
+
 // The host closed the tutor: whoever opened it takes focus back.
 const closedListeners = new Set<() => void>()
 export const subscribeHostTutorClosed = (listener: () => void) => {
@@ -55,3 +77,12 @@ export const subscribeHostTutorClosed = (listener: () => void) => {
   return () => void closedListeners.delete(listener)
 }
 export const notifyHostTutorClosed = () => closedListeners.forEach((listener) => listener())
+
+// The host minimized the Brújula panel: whoever opened it takes focus back.
+const brujulaClosedListeners = new Set<() => void>()
+export const subscribeHostBrujulaClosed = (listener: () => void) => {
+  brujulaClosedListeners.add(listener)
+  return () => void brujulaClosedListeners.delete(listener)
+}
+export const notifyHostBrujulaClosed = () =>
+  brujulaClosedListeners.forEach((listener) => listener())
