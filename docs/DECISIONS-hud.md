@@ -836,3 +836,16 @@ Branched from `fix/welcome-flow-corrections`, which had not merged into `main` y
 Card content width 880 px, 16:9 (495 px high), at 1280x640, 1366x700, 1440x780 and 1536x735,
 inline (the frame is the window) and in the host's full stage. Before: the shared cap gave
 `(height - 420) * 16/9`, that is about 391 px at 1280x640 and 498 px at 1366x700.
+
+## One button per corner (cards)
+
+- **"Ambas partes" is read as one button per corner (two in all), not one global.** The two
+  groups are far apart and hold unrelated things (navigation and tools); one global button
+  would have to sit in one corner and unfold across the whole map.
+- **The cards stay mounted while folded** (hidden, inert) because the music control lives in one
+  and unmounting it would pause the music (`AudioControl` pauses on unmount).
+- **The floating "now playing" pill is off in the stage** (`pill={false}`): it is placed beside
+  the disc and would lie over the card's text. The music popover still holds title, credit and
+  licence. The pill code stays for now (the editor previews it); removing it is a follow-up.
+- **"Recentrar" is gone** from the stage (2D and 3D). `MapCanvas`'s own button (the editor's
+  canvas) is unchanged.
