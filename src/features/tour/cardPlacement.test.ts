@@ -75,6 +75,28 @@ describe('card placement', () => {
         }
   })
 
+  it('goes beside a group of buttons when there is room, and below or above it when there is not', () => {
+    const wide = { width: 1366, height: 768 }
+    const first: Rect = { left: 8, top: 200, width: 300, height: 52 }
+    const right = placeCard({ ...base, stage: wide, card, target: first, side: 'right' })
+    assert.equal(right.left, first.left + first.width + base.gap)
+    assert.equal(overlaps({ ...right, ...card }, first), false)
+    const lowRight: Rect = { left: 1050, top: 500, width: 300, height: 52 }
+    const left = placeCard({ ...base, stage: wide, card, target: lowRight, side: 'left' })
+    assert.equal(left.left, lowRight.left - base.gap - card.width)
+    // A phone has no room beside the cards: the card goes below or above them.
+    const phone = { width: 412, height: 915 }
+    const narrow: Rect = { left: 8, top: 200, width: 300, height: 52 }
+    const under = placeCard({
+      ...base,
+      stage: phone,
+      card: { width: 380, height: 180 },
+      target: narrow,
+      side: 'right',
+    })
+    assert.equal(under.top, narrow.top + narrow.height + base.gap)
+  })
+
   it('sits at the bottom, centred, when it points at nothing, above what the HUD keeps there', () => {
     const place = placeCard({ ...base, stage: sizes[0], card, target: null, reservedBottom: 60 })
     assert.equal(place.left, (1366 - 320) / 2)

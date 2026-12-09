@@ -23,6 +23,9 @@ interface PlaceInput {
   gap: number
   // Rooms the card must not sit in (the bottom row of the HUD, for a step that points at nothing).
   reservedBottom?: number
+  // For a card of a group of buttons that hangs from a corner: the card goes beside the group, not
+  // over the cards below or above the one it points at, when there is room for it.
+  side?: 'left' | 'right'
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -35,6 +38,7 @@ export const placeCard = ({
   gutter,
   gap,
   reservedBottom = 0,
+  side,
 }: PlaceInput): Placement => {
   const maxLeft = stage.width - card.width - gutter
   const maxTop = stage.height - card.height - gutter - reservedBottom
@@ -43,6 +47,13 @@ export const placeCard = ({
       left: clamp((stage.width - card.width) / 2, gutter, maxLeft),
       top: clamp(stage.height - card.height - gutter - reservedBottom, gutter, maxTop),
     }
+  }
+  if (side) {
+    const top = clamp(target.top + target.height / 2 - card.height / 2, gutter, maxTop)
+    const right = target.left + target.width + gap
+    const leftOf = target.left - gap - card.width
+    if (side === 'right' && right + card.width <= stage.width - gutter) return { left: right, top }
+    if (side === 'left' && leftOf >= gutter) return { left: leftOf, top }
   }
   const centre = target.left + target.width / 2
   const left = clamp(centre - card.width / 2, gutter, maxLeft)
