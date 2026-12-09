@@ -48,8 +48,6 @@ export interface BubbleVisualProps {
 export interface MapCanvasControls {
   zoomIn: () => void
   zoomOut: () => void
-  // Back to the whole map.
-  recenter: () => void
   // Back to the map's own starting view (the editor's choice).
   resetToInitial: () => void
 }
@@ -101,8 +99,8 @@ export interface MapCanvasProps {
   // the parent, not state - this fires every pan/zoom tick). Backs the
   // appearance studio's "usar vista actual" capture.
   onViewportChange?: (view: MapInitialView) => void
-  // The student HUD draws the zoom and recenter buttons itself (in its corner
-  // cluster) and drives the camera through this handle; the canvas then omits
+  // The student HUD draws the zoom buttons itself (in its corner
+  // group) and drives the camera through this handle; the canvas then omits
   // its own controls.
   controlsRef?: Ref<MapCanvasControls>
   hideControls?: boolean

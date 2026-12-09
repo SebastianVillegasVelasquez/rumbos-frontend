@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '../../components/ui/Button.tsx'
 import { subscribeHostTutorClosed } from '../embed/hostCapabilities.ts'
 import {
   ArrowLeft,
@@ -13,17 +14,20 @@ import {
   Loader2,
   Map as MapIcon,
   Maximize2,
+  Menu,
   Minus,
   Plus,
-  Scan,
+  SlidersHorizontal,
 } from 'lucide-react'
-import { Button, IconButton } from '../../components/ui/Button.tsx'
+import { IconButton } from '../../components/ui/Button.tsx'
 import { es } from '../../i18n/es.ts'
 import type { ProgressCounts } from '../course-map/progress.ts'
 import type { MapViewKind } from '../view3d/mapViewPreference.ts'
 import { GAP, GUTTER, TOUCH_TARGET, hudMetrics, type HudMetrics } from './metrics.ts'
 import { CoachMarks } from './CoachMarks.tsx'
 import { SettingsPopover } from './SettingsPopover.tsx'
+import { FanCard, HudFan } from './HudFan.tsx'
+import { HUD_MENU_BUTTON_ID, HUD_TOOLS_BUTTON_ID, focusHudControl } from './ids.ts'
 import { PANEL_WIDTH, QUESTS_BUTTON_ID, QUEST_LOG_ID } from '../quests/QuestLog.tsx'
 import { useIdleDim } from './useIdleDim.ts'
 import { useHudInsets } from './useHudInsets.ts'
@@ -80,14 +84,12 @@ interface StudentStageProps {
   // The 2D/3D switch; absent when the published map has no 3D view.
   view: { value: MapViewKind; onChange: (view: MapViewKind) => void } | null
   // Camera buttons, for 2D and 3D alike (the 3D page draws none). In 3D the
-  // limits come from the page, and the last button says "Reiniciar vista".
+  // limits come from the page.
   zoom: {
     zoomIn: () => void
     zoomOut: () => void
-    recenter: () => void
     canZoomIn?: boolean
     canZoomOut?: boolean
-    recenterLabel?: string
   } | null
   // The 3D world is on screen: tell its page what the HUD covers.
   reportInsets?: boolean
@@ -158,10 +160,7 @@ export const StudentStage = ({
   useHudInsets(stageRef, reportInsets)
 
   // The host closed the tutor it opened: the button gets focus back.
-  useEffect(
-    () => subscribeHostTutorClosed(() => document.getElementById(TUTOR_BUTTON_ID)?.focus()),
-    []
-  )
+  useEffect(() => subscribeHostTutorClosed(() => focusHudControl(TUTOR_BUTTON_ID)), [])
 
   // The toast stack would sit on top of "Continuar".
   useEffect(() => {
@@ -171,17 +170,10 @@ export const StudentStage = ({
     }
   }, [])
 
-  const clusterButtons =
-    (zoom ? 3 : 0) + (view ? 1 : 0) + (audio ? 1 : 0) + (onEnterFullscreen ? 1 : 0)
   const metrics = hudMetrics({
     width,
     height,
     guardsTouch: embedded && isCoarsePointer(),
-    clusterButtons,
-    hasLevelsButton: Boolean(onOpenLevels),
-    hasTrainerButton: Boolean(trainer),
-    hasTutorButton: tutor?.kind === 'ready',
-    hasClosingButton: closing !== null,
     hasPreviewPill: Boolean(exitPreview),
   })
 
@@ -230,147 +222,148 @@ export const StudentStage = ({
     </div>
   )
 
-  const labelClass = metrics.topLeftLabels ? undefined : 'sr-only'
-
   return (
     <div ref={stageRef} className="relative h-full w-full" data-hud-dim={dimmed}>
       {curtain ? null : children({ guardCompact: metrics.guardCompact })}
       {curtain}
 
       <div className="contents" inert={curtain !== null || overlay !== null}>
-        <div
-          role="group"
-          aria-label={es.hud.controls}
-          data-hud-edge="top"
-          className="pointer-events-none absolute z-10 flex gap-2"
-          style={{
-            top: inset('top'),
-            left: inset('left'),
-            flexDirection: metrics.topLeftColumn ? 'column' : 'row',
-          }}
+        <HudFan
+          id={HUD_MENU_BUTTON_ID}
+          label={es.hud.menu}
+          icon={<Menu size={18} strokeWidth={3} aria-hidden />}
+          corner="top-left"
+          edge="left"
+          panelWidth={metrics.fanWidth}
+          panelMaxHeight={metrics.menuMaxHeight}
+          style={{ top: inset('top'), left: inset('left') }}
         >
-          {onOpenLevels && (
-            <Button
-              variant="surface"
-              size="sm"
-              dense
-              className="hud-dimmable pointer-events-auto min-w-[44px]"
-              onClick={onOpenLevels}
-              title={es.hud.levels}
-            >
-              <Layers size={18} strokeWidth={2.5} aria-hidden />
-              <span className={labelClass}>{es.hud.levels}</span>
-            </Button>
-          )}
-          <Button
-            variant="surface"
-            size="sm"
-            dense
-            className="hud-dimmable pointer-events-auto min-w-[44px]"
-            id={QUESTS_BUTTON_ID}
-            aria-expanded={questsOpen}
-            aria-controls={QUEST_LOG_ID}
-            onClick={onToggleQuests}
-            title={es.hud.quests}
-          >
-            <ListChecks size={18} strokeWidth={2.5} aria-hidden />
-            <span className={labelClass}>{es.hud.quests}</span>
-          </Button>
-          {trainer && (
-            <Button
-              variant="surface"
-              size="sm"
-              dense
-              className="hud-dimmable pointer-events-auto min-w-[44px] data-[disabled=true]:opacity-60"
-              id={TRAINER_BUTTON_ID}
-              aria-disabled={cannotOpen}
-              aria-busy={trainer.mode === 'loading'}
-              aria-describedby={trainer.note ? `${TRAINER_BUTTON_ID}-why` : undefined}
-              data-disabled={cannotOpen}
-              data-trainer-mode={trainer.mode}
-              title={trainer.note ?? es.hud.trainer}
-              onClick={() => (cannotOpen ? setPressed(true) : trainer.onOpen())}
-            >
-              {trainer.mode === 'loading' ? (
-                <Loader2 size={18} strokeWidth={2.5} aria-hidden className="animate-spin" />
-              ) : (
-                <Dumbbell size={18} strokeWidth={2.5} aria-hidden />
+          {({ close }) => (
+            <>
+              {onOpenLevels && (
+                <FanCard description={es.hud.cards.levels} descriptionId="hud-levels-what">
+                  <IconButton
+                    variant="surface"
+                    aria-label={es.hud.levels}
+                    aria-describedby="hud-levels-what"
+                    title={es.hud.levels}
+                    onClick={() => {
+                      close()
+                      onOpenLevels()
+                    }}
+                  >
+                    <Layers size={18} strokeWidth={2.5} aria-hidden />
+                  </IconButton>
+                </FanCard>
               )}
-              <span className={labelClass}>{es.hud.trainer}</span>
-            </Button>
-          )}
-          {tutor?.kind === 'ready' && (
-            <Button
-              variant="surface"
-              size="sm"
-              dense
-              className="hud-dimmable pointer-events-auto min-w-[44px]"
-              id={TUTOR_BUTTON_ID}
-              aria-describedby={`${TUTOR_BUTTON_ID}-what`}
-              title={es.hud.tutorHint}
-              onClick={tutor.onOpen}
-            >
-              <Bot size={18} strokeWidth={2.5} aria-hidden />
-              <span className={labelClass}>{es.hud.tutor}</span>
-              <span id={`${TUTOR_BUTTON_ID}-what`} className="sr-only">
-                {es.hud.tutorHint}
-              </span>
-            </Button>
-          )}
-          {closing && (
-            <Button
-              variant="surface"
-              size="sm"
-              dense
-              className="hud-dimmable pointer-events-auto min-w-[44px]"
-              id={CLOSING_BUTTON_ID}
-              title={es.hud.closing}
-              onClick={closing.onOpen}
-            >
-              <Flag size={18} strokeWidth={2.5} aria-hidden />
-              <span className={labelClass}>{es.hud.closing}</span>
-            </Button>
-          )}
-          <SettingsPopover onShowWelcome={onShowWelcome} />
-        </div>
-        {trainer?.note && (
-          <p
-            id={`${TRAINER_BUTTON_ID}-why`}
-            role="status"
-            className={
-              reasonShown
-                ? 'hud-chip pointer-events-none absolute z-10 rounded-md px-3 py-1.5 text-sm font-bold text-white'
-                : 'sr-only'
-            }
-            style={
-              reasonShown
-                ? {
-                    background: 'var(--hud-scrim)',
-                    top: '3.5rem',
-                    left: inset('left'),
-                    maxWidth: 'min(22rem, 80%)',
+              <FanCard description={es.hud.cards.quests} descriptionId="hud-quests-what">
+                <IconButton
+                  variant="surface"
+                  id={QUESTS_BUTTON_ID}
+                  aria-label={es.hud.quests}
+                  aria-describedby="hud-quests-what"
+                  aria-expanded={questsOpen}
+                  aria-controls={QUEST_LOG_ID}
+                  title={es.hud.quests}
+                  onClick={() => {
+                    close()
+                    onToggleQuests()
+                  }}
+                >
+                  <ListChecks size={18} strokeWidth={2.5} aria-hidden />
+                </IconButton>
+              </FanCard>
+              {trainer && (
+                <FanCard
+                  description={reasonShown && trainer.note ? trainer.note : es.hud.cards.trainer}
+                  descriptionId={`${TRAINER_BUTTON_ID}-why`}
+                  live
+                >
+                  <IconButton
+                    variant="surface"
+                    className="data-[disabled=true]:opacity-60"
+                    id={TRAINER_BUTTON_ID}
+                    aria-label={es.hud.trainer}
+                    aria-disabled={cannotOpen}
+                    aria-busy={trainer.mode === 'loading'}
+                    aria-describedby={`${TRAINER_BUTTON_ID}-why`}
+                    data-disabled={cannotOpen}
+                    data-trainer-mode={trainer.mode}
+                    title={trainer.note ?? es.hud.trainer}
+                    onClick={() => {
+                      if (cannotOpen) {
+                        setPressed(true)
+                        return
+                      }
+                      close()
+                      trainer.onOpen()
+                    }}
+                  >
+                    {trainer.mode === 'loading' ? (
+                      <Loader2 size={18} strokeWidth={2.5} aria-hidden className="animate-spin" />
+                    ) : (
+                      <Dumbbell size={18} strokeWidth={2.5} aria-hidden />
+                    )}
+                  </IconButton>
+                </FanCard>
+              )}
+              {tutor?.kind === 'ready' && (
+                <FanCard description={es.hud.cards.tutor} descriptionId={`${TUTOR_BUTTON_ID}-what`}>
+                  <IconButton
+                    variant="surface"
+                    id={TUTOR_BUTTON_ID}
+                    aria-label={es.hud.tutor}
+                    aria-describedby={`${TUTOR_BUTTON_ID}-what`}
+                    title={es.hud.tutorHint}
+                    onClick={() => {
+                      close()
+                      tutor.onOpen()
+                    }}
+                  >
+                    <Bot size={18} strokeWidth={2.5} aria-hidden />
+                  </IconButton>
+                </FanCard>
+              )}
+              {tutor?.kind === 'not-enabled' && (
+                <p
+                  role="note"
+                  className="border-soft rounded-lg bg-surface p-3 text-sm font-bold text-ink shadow-sm"
+                >
+                  {es.hud.tutorNotEnabled}
+                </p>
+              )}
+              {closing && (
+                <FanCard description={es.hud.cards.closing} descriptionId="hud-closing-what">
+                  <IconButton
+                    variant="surface"
+                    id={CLOSING_BUTTON_ID}
+                    aria-label={es.hud.closing}
+                    aria-describedby="hud-closing-what"
+                    title={es.hud.closing}
+                    onClick={() => {
+                      close()
+                      closing.onOpen()
+                    }}
+                  >
+                    <Flag size={18} strokeWidth={2.5} aria-hidden />
+                  </IconButton>
+                </FanCard>
+              )}
+              <FanCard description={es.hud.cards.settings}>
+                <SettingsPopover
+                  onShowWelcome={
+                    onShowWelcome
+                      ? () => {
+                          close()
+                          onShowWelcome()
+                        }
+                      : null
                   }
-                : undefined
-            }
-          >
-            {trainer.note}
-          </p>
-        )}
-
-        {tutor?.kind === 'not-enabled' && (
-          <p
-            role="note"
-            className="hud-chip pointer-events-none absolute z-10 rounded-md px-3 py-1.5 text-sm font-bold text-white"
-            style={{
-              background: 'var(--hud-scrim)',
-              top: trainer?.note ? '6.5rem' : '3.5rem',
-              left: inset('left'),
-              maxWidth: 'min(22rem, 80%)',
-            }}
-          >
-            {es.hud.tutorNotEnabled}
-          </p>
-        )}
+                />
+              </FanCard>
+            </>
+          )}
+        </HudFan>
 
         {chip}
 
@@ -395,80 +388,91 @@ export const StudentStage = ({
           </Button>
         )}
 
-        <div
-          role="group"
-          aria-label={es.hud.controls}
-          className="pointer-events-none absolute z-10 flex flex-col flex-wrap-reverse content-start justify-end gap-2"
-          data-hud-edge="right"
+        <HudFan
+          id={HUD_TOOLS_BUTTON_ID}
+          label={es.hud.tools}
+          icon={<SlidersHorizontal size={18} strokeWidth={3} aria-hidden />}
+          corner="bottom-right"
+          edge="right"
+          panelWidth={metrics.fanWidth}
+          panelMaxHeight={metrics.toolsMaxHeight}
           inert={sheetOpen}
-          style={{
-            ...coveredStyle,
-            right: inset('right'),
-            bottom: inset('bottom'),
-            maxHeight: metrics.clusterMaxHeight,
-          }}
+          style={{ ...coveredStyle, right: inset('right'), bottom: inset('bottom') }}
         >
-          {zoom && (
+          {({ close }) => (
             <>
-              <IconButton
-                variant="surface"
-                className="hud-dimmable pointer-events-auto"
-                aria-label={es.canvas.zoomIn}
-                title={es.canvas.zoomIn}
-                disabled={zoom.canZoomIn === false}
-                onClick={zoom.zoomIn}
-              >
-                <Plus size={18} strokeWidth={3} aria-hidden />
-              </IconButton>
-              <IconButton
-                variant="surface"
-                className="hud-dimmable pointer-events-auto"
-                aria-label={es.canvas.zoomOut}
-                title={es.canvas.zoomOut}
-                disabled={zoom.canZoomOut === false}
-                onClick={zoom.zoomOut}
-              >
-                <Minus size={18} strokeWidth={3} aria-hidden />
-              </IconButton>
-              <IconButton
-                variant="surface"
-                className="hud-dimmable pointer-events-auto"
-                aria-label={zoom.recenterLabel ?? es.hud.recenter}
-                title={zoom.recenterLabel ?? es.hud.recenter}
-                onClick={zoom.recenter}
-              >
-                <Scan size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
+              {zoom && (
+                <>
+                  <FanCard description={es.hud.cards.zoomIn} descriptionId="hud-zoom-in-what">
+                    <IconButton
+                      variant="surface"
+                      aria-label={es.canvas.zoomIn}
+                      aria-describedby="hud-zoom-in-what"
+                      title={es.canvas.zoomIn}
+                      disabled={zoom.canZoomIn === false}
+                      onClick={zoom.zoomIn}
+                    >
+                      <Plus size={18} strokeWidth={3} aria-hidden />
+                    </IconButton>
+                  </FanCard>
+                  <FanCard description={es.hud.cards.zoomOut} descriptionId="hud-zoom-out-what">
+                    <IconButton
+                      variant="surface"
+                      aria-label={es.canvas.zoomOut}
+                      aria-describedby="hud-zoom-out-what"
+                      title={es.canvas.zoomOut}
+                      disabled={zoom.canZoomOut === false}
+                      onClick={zoom.zoomOut}
+                    >
+                      <Minus size={18} strokeWidth={3} aria-hidden />
+                    </IconButton>
+                  </FanCard>
+                </>
+              )}
+              {view && (
+                <FanCard
+                  description={view.value === '2d' ? es.hud.cards.view3d : es.hud.cards.view2d}
+                  descriptionId="hud-view-what"
+                >
+                  <IconButton
+                    variant="surface"
+                    aria-label={view.value === '2d' ? es.view3d.switchTo3d : es.view3d.switchTo2d}
+                    aria-describedby="hud-view-what"
+                    title={view.value === '2d' ? es.view3d.switchTo3d : es.view3d.switchTo2d}
+                    onClick={() => {
+                      close()
+                      view.onChange(view.value === '2d' ? '3d' : '2d')
+                    }}
+                  >
+                    {view.value === '2d' ? (
+                      <Box size={18} strokeWidth={2.5} aria-hidden />
+                    ) : (
+                      <MapIcon size={18} strokeWidth={2.5} aria-hidden />
+                    )}
+                  </IconButton>
+                </FanCard>
+              )}
+              {onEnterFullscreen && (
+                <FanCard description={es.hud.cards.fullscreen} descriptionId="hud-fullscreen-what">
+                  <IconButton
+                    variant="surface"
+                    aria-label={es.embed.fullscreen}
+                    aria-describedby="hud-fullscreen-what"
+                    title={es.embed.fullscreen}
+                    onClick={() => {
+                      close()
+                      onEnterFullscreen()
+                    }}
+                  >
+                    <Maximize2 size={18} strokeWidth={2.5} aria-hidden />
+                  </IconButton>
+                </FanCard>
+              )}
+              {/* The lowest card: the music control, which leaves no card when the track cannot play. */}
+              {audio && <FanCard description={es.hud.cards.music}>{audio}</FanCard>}
             </>
           )}
-          {view && (
-            <IconButton
-              variant="surface"
-              className="hud-dimmable pointer-events-auto"
-              aria-label={view.value === '2d' ? es.view3d.switchTo3d : es.view3d.switchTo2d}
-              title={view.value === '2d' ? es.view3d.switchTo3d : es.view3d.switchTo2d}
-              onClick={() => view.onChange(view.value === '2d' ? '3d' : '2d')}
-            >
-              {view.value === '2d' ? (
-                <Box size={18} strokeWidth={2.5} aria-hidden />
-              ) : (
-                <MapIcon size={18} strokeWidth={2.5} aria-hidden />
-              )}
-            </IconButton>
-          )}
-          {audio}
-          {onEnterFullscreen && (
-            <IconButton
-              variant="surface"
-              className="hud-dimmable pointer-events-auto"
-              aria-label={es.embed.fullscreen}
-              title={es.embed.fullscreen}
-              onClick={onEnterFullscreen}
-            >
-              <Maximize2 size={18} strokeWidth={2.5} aria-hidden />
-            </IconButton>
-          )}
-        </div>
+        </HudFan>
 
         {continueAction.kind !== 'none' && (
           <div
