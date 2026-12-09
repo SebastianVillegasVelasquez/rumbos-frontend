@@ -636,7 +636,7 @@ export const es = {
     steps: {
       move: {
         title: 'Recorre el mapa',
-        body: 'Arrastra el mapa para moverte y usa + y − (o pellizca) para acercarte.',
+        body: 'Arrastra el mapa para moverte y usa + y − del botón de abajo a la derecha (o pellizca) para acercarte.',
       },
       bubble: {
         title: 'Toca una burbuja',
@@ -644,14 +644,15 @@ export const es = {
       },
       quests: {
         title: 'Abre Misiones',
-        body: 'Ahí ves tu progreso y todas las actividades del nivel.',
+        body: 'Está en el menú de arriba a la izquierda. Ahí ves tu progreso y todas las actividades del nivel.',
       },
       audio: {
         title: 'Aquí puedes silenciar la música',
-        body: 'Es el disco de música, abajo a la derecha. Ahí también ajustas el volumen.',
+        body: 'Abre el botón de abajo a la derecha: el disco de música es el último. Ahí también ajustas el volumen.',
       },
     },
-    moveTouch: 'Toca «Mover el mapa» para arrastrarlo; usa + y − (o pellizca) para acercarte.',
+    moveTouch:
+      'Toca «Mover el mapa» para arrastrarlo; usa + y − del botón de abajo a la derecha (o pellizca) para acercarte.',
     next: 'Siguiente',
     done: 'Entendido',
     skip: 'Omitir',
@@ -807,7 +808,23 @@ export const es = {
     open: (name: string) => `Abrir: ${name}`,
     resetView: 'Reiniciar vista',
     noTracking: 'Este nivel no registra progreso',
-    controls: 'Controles del mapa',
+    // The two buttons that unfold the corner groups, and what each card says it does.
+    menu: 'Menú del mapa',
+    tools: 'Herramientas del mapa',
+    cards: {
+      levels: 'Elige otro nivel del curso.',
+      quests: 'Mira tu progreso y las actividades del nivel.',
+      trainer: 'Practica con ejercicios del mapa.',
+      tutor: 'Pregunta tus dudas a un asistente con IA.',
+      closing: 'Revisa el cierre del curso.',
+      settings: 'Ahorro de datos y volver a ver la bienvenida.',
+      zoomIn: 'Acerca el mapa.',
+      zoomOut: 'Aleja el mapa para ver más.',
+      view3d: 'Mira el mapa como un mundo en 3D.',
+      view2d: 'Vuelve a ver el mapa en 2D.',
+      fullscreen: 'Abre el mapa a pantalla completa.',
+      music: 'Pausa la música o cambia el volumen.',
+    },
     levels: 'Niveles',
     quests: 'Misiones',
     trainer: 'Entrenar',
@@ -832,7 +849,6 @@ export const es = {
       load_error: 'No pudimos cargar el entrenamiento. Toca para reintentar.',
       unauthorized: 'Tu sesión venció. Vuelve a entrar para entrenar.',
     },
-    recenter: 'Recentrar el mapa',
     levelPosition: (index: number, count: number) => `Nivel ${index} de ${count}`,
     chipProgress: (done: number, total: number) => `· ${done}/${total}`,
     chipNoTracking: '· Sin seguimiento',

@@ -1,3 +1,4 @@
+import { focusHudControl } from '../hud/ids.ts'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
   ChevronDown,
@@ -97,7 +98,7 @@ export const QuestLog = ({
 
   const close = () => {
     onClose()
-    requestAnimationFrame(() => document.getElementById(QUESTS_BUTTON_ID)?.focus())
+    requestAnimationFrame(() => focusHudControl(QUESTS_BUTTON_ID))
   }
 
   const onHandleDown = (event: PointerEvent<HTMLButtonElement>) => {

@@ -686,7 +686,6 @@ export const MapCanvas = ({
   useImperativeHandle(controlsRef, () => ({
     zoomIn: () => handleZoomButton(ZOOM_STEP),
     zoomOut: () => handleZoomButton(1 / ZOOM_STEP),
-    recenter: handleZoomReset,
     resetToInitial: () => {
       if (!homeView) return controller.resetView()
       const target = toDesignSpace({ x: homeView.x, y: homeView.y }, designSize)

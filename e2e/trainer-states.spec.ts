@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu, menuButton } from './support.ts'
 import { hud, open, stage } from './trainerHarness.ts'
 
 // The "Entrenar" button and the stage for every answer the catalog can give: the
@@ -19,6 +19,7 @@ test.describe('trainer entry states', () => {
     await expect(hud(page)).toHaveAttribute('aria-busy', 'true')
     await expect(hud(page)).toHaveAttribute('aria-disabled', 'true')
     // Playwright waits on aria-disabled; a person can still press it.
+    await openMenu(page)
     await hud(page).click({ force: true })
     await expect(note(page, 'Cargando el entrenamiento…')).toBeVisible()
     await expect(stage(page)).toHaveCount(0)
@@ -26,13 +27,16 @@ test.describe('trainer entry states', () => {
     release()
     await expect(hud(page)).toHaveAttribute('aria-busy', 'false', { timeout: 15_000 })
     await expect(hud(page)).toHaveAttribute('aria-disabled', 'false')
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page)).toBeVisible({ timeout: 20_000 })
   })
 
   test('disabled for the map: hidden for students', async ({ page, context }) => {
     await open(page, context, { practice: { enabled: false, reason: 'disabled_for_map' } })
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await expect(hud(page)).toHaveCount(0)
   })
 
@@ -49,6 +53,7 @@ test.describe('trainer entry states', () => {
     await expect(hud(page)).toHaveAttribute('aria-disabled', 'true')
     await expect(hud(page)).toHaveAttribute('aria-busy', 'false')
     await expect(note(page, 'El entrenamiento está desactivado en este mapa')).toBeVisible()
+    await openMenu(page)
     await hud(page).click({ force: true })
     await expect(stage(page)).toHaveCount(0)
   })
@@ -69,6 +74,7 @@ test.describe('trainer entry states', () => {
     await expect(hud(page)).toHaveAttribute('aria-disabled', 'true')
     await expect(hud(page)).toHaveAttribute('aria-busy', 'false')
     await expect(hud(page)).toHaveAccessibleDescription('Pronto habrá ejercicios disponibles')
+    await openMenu(page)
     await hud(page).click({ force: true })
     await expect(note(page, 'Pronto habrá ejercicios disponibles')).toBeVisible()
     await expect(stage(page)).toHaveCount(0)
@@ -102,6 +108,7 @@ test.describe('trainer entry states', () => {
     // The first load (two calls) and the stage's own (two more) fail; the retry works.
     await open(page, context, { practice: { catalogStatus: 503, catalogFailures: 4 } })
     await expect(hud(page)).toHaveAttribute('data-trainer-mode', 'error')
+    await openMenu(page)
     await hud(page).click()
     const dialog = stage(page)
     await expect(dialog.getByRole('alert')).toHaveText('No pudimos cargar el entrenamiento.', {
@@ -120,6 +127,7 @@ test.describe('trainer entry states', () => {
     context,
   }) => {
     await open(page, context, { practice: { catalogStatus: 0 } })
+    await openMenu(page)
     await hud(page).click()
     const dialog = stage(page)
     await expect(dialog.getByRole('alert')).toHaveText('No pudimos cargar el entrenamiento.', {
@@ -128,7 +136,7 @@ test.describe('trainer entry states', () => {
     await expect(dialog.getByRole('button', { name: 'Reintentar' })).toBeVisible()
     await dialog.getByRole('button', { name: 'Volver al mapa' }).click()
     await expect(stage(page)).toHaveCount(0)
-    await expect(hud(page)).toBeFocused()
+    await expect(menuButton(page)).toBeFocused()
   })
 
   test('an editor in preview sees which items are not published', async ({ page, context }) => {
@@ -138,6 +146,7 @@ test.describe('trainer entry states', () => {
       { practice: { unpublished: true, preview: true } },
       { role: 'editor' }
     )
+    await openMenu(page)
     await hud(page).click()
     const dialog = stage(page)
     await dialog.getByRole('button', { name: 'Entendido, empezar' }).click({ timeout: 20_000 })
@@ -147,6 +156,7 @@ test.describe('trainer entry states', () => {
 
   test('a student never sees publication states', async ({ page, context }) => {
     await open(page, context, { practice: { unpublished: true } })
+    await openMenu(page)
     await hud(page).click()
     const dialog = stage(page)
     await dialog.getByRole('button', { name: 'Entendido, empezar' }).click({ timeout: 20_000 })
@@ -165,18 +175,22 @@ test.describe('trainer entry states', () => {
     await context.route(/TrainerStage/, (route) =>
       blocked ? route.abort('connectionfailed') : route.continue()
     )
+    await openMenu(page)
     await hud(page).click()
     const failed = app(page).getByRole('alertdialog')
     await expect(failed.getByRole('alert')).toContainText('No pudimos cargar el entrenamiento', {
       timeout: 20_000,
     })
     // The map is still there behind it.
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeAttached()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeAttached()
     await failed.getByRole('button', { name: 'Volver al mapa' }).click()
     await expect(failed).toHaveCount(0)
-    await expect(hud(page)).toBeFocused()
+    await expect(menuButton(page)).toBeFocused()
     // Back online: pressing again loads it.
     blocked = false
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page)).toBeVisible({ timeout: 20_000 })
   })

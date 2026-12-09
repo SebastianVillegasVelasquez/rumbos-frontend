@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { A2_FORMS, routeForms } from './formsMock.ts'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { hud, open, stage } from './trainerHarness.ts'
 
 // The English A2 pack through the endpoints A1 already uses (the backend changed no
@@ -26,6 +26,7 @@ const openEditorPanel = async (page: Page) => {
 }
 
 const startListening = async (page: Page) => {
+  await openMenu(page)
   await hud(page).click()
   await expect(stage(page)).toBeVisible({ timeout: 20_000 })
   const accept = stage(page).getByRole('button', { name: 'Entendido, empezar' })
@@ -64,6 +65,7 @@ test.describe('the A2 pack', () => {
 
   test('a student sees the A2 catalog', async ({ page, context }) => {
     await open(page, context, { practice: { level: 'A2' } })
+    await openMenu(page)
     await hud(page).click()
     await expect(stage(page)).toBeVisible({ timeout: 20_000 })
     const accept = stage(page).getByRole('button', { name: 'Entendido, empezar' })

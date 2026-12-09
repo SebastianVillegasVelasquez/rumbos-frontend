@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test'
-import { app } from './support.ts'
+import { app, openMenu } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // "Simular recorrido", the only simulator: both journeys from the welcome flow to their end, as
@@ -231,6 +231,7 @@ test('check-in failed: route, all done, three failed finals, reset, then a pass'
   await expect(route).toHaveCount(0)
 
   // A bubble opens nothing: it says so.
+  await openMenu(page)
   await app(page).getByRole('button', { name: 'Misiones', exact: true }).click()
   await app(page)
     .getByRole('button', { name: /^Abrir / })
@@ -240,6 +241,7 @@ test('check-in failed: route, all done, three failed finals, reset, then a pass'
   await expect(notice).toContainText(placeholder)
   await expect(notice.getByRole('button', { name: openForReal })).toBeVisible()
   await notice.getByRole('button', { name: 'Cerrar' }).click()
+  await openMenu(page)
   await app(page).getByRole('button', { name: 'Misiones', exact: true }).click()
 
   await press(page, 'Simular todas las actividades completadas')
@@ -303,7 +305,7 @@ test('check-in passed on a closing that holds only the final: no flow and no fin
   await expect(closingDialog(page)).toHaveCount(0)
   await expect(app(page).getByTestId('closing-card')).toHaveCount(0)
   // The stage is free again: the map's controls answer.
-  await expect(app(page).getByRole('button', { name: 'Misiones', exact: true })).toBeVisible()
+  await expect(app(page).getByRole('button', { name: 'Menú del mapa', exact: true })).toBeVisible()
   await assertNoSideEffects()
 })
 

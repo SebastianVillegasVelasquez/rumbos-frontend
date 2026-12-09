@@ -136,7 +136,9 @@ test.describe('eligibility on entry', () => {
     }
     await serve(context, backend)
     await visit(page)
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await page.waitForTimeout(2500)
     await expect(closingCard(page)).toHaveCount(0)
     state = 'not_configured'
@@ -177,7 +179,9 @@ test.describe('the last activity completes while the app is open', () => {
     }
     await serve(context, backend)
     await visit(page)
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await page.waitForTimeout(1500)
     await expect(closingCard(page)).toHaveCount(0)
     const before = backend.reads.length
@@ -204,7 +208,9 @@ test.describe('the completion cannot be read', () => {
     }
     await serve(context, backend)
     await visit(page)
-    await expect(app(page).getByRole('button', { name: 'Misiones' })).toBeVisible()
+    await expect(
+      app(page).getByRole('button', { name: 'Menú del mapa', exact: true })
+    ).toBeVisible()
     await page.waitForTimeout(2500)
     await expect(closingCard(page)).toHaveCount(0)
     await expect(app(page).getByRole('alert')).toHaveCount(0)

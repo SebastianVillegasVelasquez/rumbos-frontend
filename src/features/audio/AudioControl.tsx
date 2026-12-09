@@ -31,11 +31,15 @@ const text = es.audio.nowPlaying
 const AudioControl = ({
   track,
   diagnostics = false,
+  pill = true,
 }: {
   track: AudioTrack
   // Editors and the preview are told when the file cannot be played; students
   // are not.
   diagnostics?: boolean
+  // The floating "now playing" card beside the disc. Off where the disc sits in a card
+  // of its own (the HUD's tools group), whose popover already holds the credit.
+  pill?: boolean
 }) => {
   const [open, setOpen] = useState(false)
   // The track whose music has begun at least once: the cover loads only then.
@@ -133,7 +137,7 @@ const AudioControl = ({
           onBlur={() => setFocused(false)}
         >
           <NowPlayingDisc key={track.assetId} cover={cover} state={state} />
-          {pillVisible({ timed, hovered, focused, popoverOpen: open, tourOnControl }) && (
+          {pill && pillVisible({ timed, hovered, focused, popoverOpen: open, tourOnControl }) && (
             <NowPlayingPill
               track={{ title, credit: track.credit, license: track.license }}
               anchor={anchor}
