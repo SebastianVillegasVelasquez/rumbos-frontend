@@ -73,12 +73,35 @@ export interface HostCapabilities {
   activities: boolean
   // Contract v5.11, announced to everyone: the host can open a course activity in its overlay.
   activity: boolean
+  // Contract v5.14: the Brújula assistant is on the page and the host can open its panel.
+  brujula: boolean
+  // Contract v5.14: the host remembers, for the user, which guided tour they finished.
+  tour: boolean
 }
+
+// Contract v5.14: what the host remembers for the user. `mapTour` is the highest version of the
+// guided tour they finished or skipped; 0 when never or when the host does not say.
+export interface HostPreferences {
+  mapTour: number
+}
+
+export const NO_PREFERENCES: HostPreferences = { mapTour: 0 }
+
+export const parsePreferences = (value: unknown): HostPreferences =>
+  isRecord(value) &&
+  typeof value.mapTour === 'number' &&
+  Number.isSafeInteger(value.mapTour) &&
+  value.mapTour >= 0 &&
+  value.mapTour <= 99
+    ? { mapTour: value.mapTour }
+    : NO_PREFERENCES
 
 export const NO_CAPABILITIES: HostCapabilities = {
   tutor: false,
   activities: false,
   activity: false,
+  brujula: false,
+  tour: false,
 }
 
 export const parseCapabilities = (value: unknown): HostCapabilities =>
@@ -87,6 +110,8 @@ export const parseCapabilities = (value: unknown): HostCapabilities =>
         tutor: value.tutor === true,
         activities: value.activities === true,
         activity: value.activity === true,
+        brujula: value.brujula === true,
+        tour: value.tour === true,
       }
     : NO_CAPABILITIES
 
@@ -101,6 +126,8 @@ export interface HostInitMessage {
   courseName: string | null
   // Contract v5.10: see HostCapabilities.
   capabilities: HostCapabilities
+  // Contract v5.14: see HostPreferences.
+  preferences: HostPreferences
   // Opaque to the app: handed to the backend untouched, never logged.
   assertion: string
   state: CourseState
@@ -128,6 +155,13 @@ export interface HostFullscreenMessage {
 // button. Carries nothing else.
 export interface HostTutorClosedMessage {
   type: 'rumbos:host-tutor-closed'
+  v: 1
+}
+
+// Contract v5.14: the host minimized the Brújula panel it opened; the app returns focus to its
+// button. Carries nothing else.
+export interface HostBrujulaClosedMessage {
+  type: 'rumbos:host-brujula-closed'
   v: 1
 }
 
@@ -292,6 +326,7 @@ export type HostMessage =
   | HostFullscreenMessage
   | HostOverlayMessage
   | HostTutorClosedMessage
+  | HostBrujulaClosedMessage
   | HostActivitiesMessage
   | HostActivityOpenedMessage
   | HostActivityOpenFailedMessage
@@ -351,6 +386,11 @@ export type AppMessage =
   // Contract v5.10: ask the host to open the virtual tutor. No URL, no payload: the
   // host owns what it opens, and the app never chooses it.
   | { type: 'rumbos:tutor-open'; v: 1 }
+  // Contract v5.14: ask the host to open the Brújula panel (capabilities.brujula). No payload.
+  | { type: 'rumbos:brujula-open'; v: 1 }
+  // Contract v5.14: the user finished or skipped this version of the guided tour (1 to 99); the
+  // host remembers it for them (capabilities.tour). It never answers.
+  | { type: 'rumbos:tour-done'; v: 1; version: number }
   // Contract v5.11: ask for the course's activities (a map editor, with capabilities.activities).
   | { type: 'rumbos:request-activities'; v: 1 }
   // Contract v5.11: open one course activity in the host's overlay (capabilities.activity). Only
@@ -413,6 +453,14 @@ export const toWireMessage = (message: AppMessage): unknown => {
   }
   // Never anything but the type: the host owns what it opens.
   if (message.type === 'rumbos:tutor-open') return { type: message.type, v: 1 }
+  if (message.type === 'rumbos:brujula-open') return { type: message.type, v: 1 }
+  if (message.type === 'rumbos:tour-done')
+    return typeof message.version === 'number' &&
+      Number.isSafeInteger(message.version) &&
+      message.version >= 1 &&
+      message.version <= 99
+      ? { type: message.type, v: 1, version: message.version }
+      : null
   if (message.type === 'rumbos:request-activities') return { type: message.type, v: 1 }
   // The cmid and nothing else, whatever the object carried: no address crosses.
   if (message.type === 'rumbos:activity-open')
@@ -699,6 +747,7 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
         courseId: data.courseId,
         courseName: parseCourseName(data.courseName),
         capabilities: parseCapabilities(data.capabilities),
+        preferences: parsePreferences(data.preferences),
         assertion,
         state,
       }
@@ -717,6 +766,8 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
         : null
     case 'rumbos:host-tutor-closed':
       return { type: 'rumbos:host-tutor-closed', v: 1 }
+    case 'rumbos:host-brujula-closed':
+      return { type: 'rumbos:host-brujula-closed', v: 1 }
     case 'rumbos:host-overlay':
       return typeof data.open === 'boolean'
         ? { type: 'rumbos:host-overlay', v: 1, open: data.open }

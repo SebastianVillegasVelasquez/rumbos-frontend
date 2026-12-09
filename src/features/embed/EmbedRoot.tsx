@@ -143,6 +143,8 @@ const EmbedSessionView = ({ hostOrigin, bridge }: { hostOrigin: string; bridge: 
             requestState,
             requestFullscreen: (on) => bridge.send({ type: 'rumbos:request-fullscreen', v: 1, on }),
             openTutor: () => bridge.send({ type: 'rumbos:tutor-open', v: 1 }),
+            openBrujula: () => bridge.send({ type: 'rumbos:brujula-open', v: 1 }),
+            reportTourDone: (version) => bridge.send({ type: 'rumbos:tour-done', v: 1, version }),
             openFlowActivity: (cmid) => {
               markActivityOpening(cmid)
               bridge.send({ type: 'rumbos:activity-open', v: 1, cmid })
