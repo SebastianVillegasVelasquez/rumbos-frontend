@@ -110,9 +110,7 @@ test.describe('welcome flow editor', () => {
     ).toBeVisible()
   })
 
-  test('the fallback option warns, and a PDF upload needs the rights declaration', async ({
-    page,
-  }) => {
+  test('a PDF upload needs the rights declaration', async ({ page }) => {
     await openStudio(
       page,
       '?mockWelcomeJson=' +
@@ -130,8 +128,7 @@ test.describe('welcome flow editor', () => {
     )
     const tab = flowTab(page)
     await tab.getByRole('button', { name: 'Video', exact: true }).click()
-    await tab.getByRole('checkbox', { name: /Ofrecer/ }).check()
-    await expect(tab.getByText(/puede continuar sin haber visto el video/)).toBeVisible()
+    await expect(tab.getByRole('checkbox', { name: /Ofrecer/ })).toHaveCount(0)
 
     await tab.getByRole('button', { name: 'Documento PDF', exact: true }).click()
     const file = {
