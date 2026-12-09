@@ -134,25 +134,6 @@ export const VideoEditor = ({ step, onChange, problems }: EditorProps<WelcomeVid
               : text.video.hint}
         </p>
       </Field>
-      <label className="flex min-h-[44px] items-start gap-2 text-sm font-bold text-ink">
-        <input
-          className={`${checkboxClass} mt-0.5`}
-          type="checkbox"
-          checked={step.allowFallback}
-          onChange={(event) => onChange({ allowFallback: event.target.checked })}
-        />
-        <span>
-          {text.video.allowFallback}
-          <span className="block text-xs font-semibold text-ink-soft">
-            {text.video.allowFallbackHint}
-          </span>
-        </span>
-      </label>
-      {step.allowFallback && (
-        <p role="note" className="border-soft rounded-md bg-surface p-2 text-xs font-bold text-ink">
-          {text.video.allowFallbackWarning}
-        </p>
-      )}
     </>
   )
 }

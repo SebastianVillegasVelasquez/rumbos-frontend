@@ -4,6 +4,7 @@ import {
   useId,
   useReducer,
   useRef,
+  useState,
   useSyncExternalStore,
   type Dispatch,
   type ReactNode,
@@ -29,15 +30,8 @@ import {
 } from '../../embed/hostFlow.ts'
 import { isHostOverlayOpen, subscribeHostOverlay } from '../../embed/hostOverlay.ts'
 import { subscribeHostStateReceived, useHostState } from '../../embed/hostState.ts'
-import {
-  VIDEO_LOAD_TIMEOUT_MS,
-  VIDEO_MAX_WAIT_MS,
-  playerOrigin,
-  playerUrl,
-  signalOf,
-  subscribeMessages,
-} from '../videoPlayer.ts'
-import { quizOf, videoOf, type FlowEvent, type FlowState } from './flowReducer.ts'
+import { playerOrigin, playerUrl, playbackOf, subscribeMessages } from '../videoPlayer.ts'
+import { quizOf, type FlowEvent, type FlowState } from './flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
 import { assetsOrigin, htmlStepFrameAttributes } from './htmlStepDocument.ts'
 import { CHECK_TIMEOUT_MS, checkinReducer, createCheckin, escapeDueAt } from './quizCheckin.ts'
@@ -67,59 +61,36 @@ export const StepWelcome = ({ message, extra }: { message: string | null; extra?
 
 export const StepVideo = ({
   step,
-  state,
-  dispatch,
   onStart,
   onHold,
-}: StepContext & {
+}: {
   step: WelcomeVideoStep
   // The click that starts the video is the first gesture of the viewer: the music
   // may start with it. Held while the video is heard.
   onStart: () => void
   onHold: (held: boolean) => void
 }) => {
-  const video = videoOf(state, step.key)
-  const started = video.phase !== 'idle'
+  // The video never gates the step: this only tells whether the viewer pressed play.
+  const [started, setStarted] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
   // Nothing of the provider loads before the click.
   const src = started ? playerUrl(step.video.provider, step.video.videoId) : null
 
-  // Strict origin and source: only the player frame we created counts.
+  // Strict origin and source: only the player frame we created counts. The player's
+  // messages only tell the music when to go quiet and when to come back.
   useEffect(() => {
     if (!started) return
     const origin = playerOrigin(step.video.provider)
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin) return
       if (event.source === null || event.source !== frameRef.current?.contentWindow) return
-      const signal = signalOf(step.video.provider, event.data)
-      if (!signal) return
-      dispatch({ type: 'video', event: { type: 'signal', signal } })
-      if (signal === 'playing') onHold(true)
-      else if (signal === 'paused' || signal === 'ended') onHold(false)
+      const playback = playbackOf(step.video.provider, event.data)
+      if (playback === 'playing') onHold(true)
+      else if (playback === 'paused' || playback === 'ended') onHold(false)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [started, step.video.provider, dispatch, onHold])
-
-  // One timeout for "no start signal": the curtain uses the same constant.
-  useEffect(() => {
-    if (video.phase !== 'loading') return
-    const timer = window.setTimeout(
-      () => dispatch({ type: 'video', event: { type: 'timeout' } }),
-      VIDEO_LOAD_TIMEOUT_MS
-    )
-    return () => window.clearTimeout(timer)
-  }, [video.phase, dispatch])
-
-  // The way out also exists for a video that started and never ends.
-  useEffect(() => {
-    if (video.phase !== 'started') return
-    const timer = window.setTimeout(
-      () => dispatch({ type: 'video', event: { type: 'stall' } }),
-      VIDEO_MAX_WAIT_MS
-    )
-    return () => window.clearTimeout(timer)
-  }, [video.phase, dispatch])
+  }, [started, step.video.provider, onHold])
 
   // Leaving the step lets the music go back.
   useEffect(() => () => onHold(false), [onHold])
@@ -136,7 +107,7 @@ export const StepVideo = ({
           onClick={() => {
             onStart()
             onHold(true)
-            dispatch({ type: 'video', event: { type: 'click' } })
+            setStarted(true)
           }}
         >
           <span className="flex flex-col items-center gap-3">
@@ -151,7 +122,7 @@ export const StepVideo = ({
     )
   }
   return (
-    <div className="flow-pad flex flex-col items-center gap-3" data-video-phase={video.phase}>
+    <div className="flow-pad flex flex-col items-center gap-3">
       <VideoFrame
         src={src}
         title={text.video.frameTitle}
