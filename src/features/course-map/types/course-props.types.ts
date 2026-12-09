@@ -14,6 +14,7 @@ import type {
   SkinRule,
 } from '../data/types.ts'
 import type { VisualState } from '../visualState.ts'
+import type { BubbleLayout } from '../../tour/bubbleLayout.ts'
 
 export const DESIGN_WIDTH = 1600
 // Used before the background image has loaded (and as the seed aspect ratio
@@ -99,6 +100,10 @@ export interface MapCanvasProps {
   // the parent, not state - this fires every pan/zoom tick). Backs the
   // appearance studio's "usar vista actual" capture.
   onViewportChange?: (view: MapInitialView) => void
+  // Where every bubble is on screen (pixels from the corner of the map's box), on every
+  // pan, zoom and resize, and with no spots when the map goes away. The student's guided tour
+  // reads it to point at a real bubble.
+  onBubbleLayout?: (layout: BubbleLayout) => void
   // The student HUD draws the zoom buttons itself (in its corner
   // group) and drives the camera through this handle; the canvas then omits
   // its own controls.
