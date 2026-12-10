@@ -185,7 +185,7 @@ allowed that state.
 `422 welcome_invalid` (with `problems[]`) and falls through to `text.other(status, code)` for everything else, which is
 exactly "No se pudo guardar (422, trainer_settings_invalid)".
 
-**Part 3.** No built-in instruction component lists the HUD buttons: the coach marks (`es.coach`) are a first-run tour
+**Part 3.** No built-in instruction component lists the HUD buttons: the guided tour (`es.tour`) is a first-run tour
 (move, bubble, Misiones, audio) and the html step templates ("Reglas", "Acuerdo", "Instrucciones") do not name them.
 Nothing was added; the welcome text stays what the author writes.
 

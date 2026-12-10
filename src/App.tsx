@@ -45,6 +45,7 @@ import {
   CLOSING_BUTTON_ID,
   type ContinueAction,
 } from './features/hud/StudentStage.tsx'
+import { publishBubbleLayout } from './features/tour/bubbleLayout.ts'
 import { LazyTrainerStage } from './features/trainer/LazyTrainerStage.tsx'
 import {
   entryMode,
@@ -186,7 +187,11 @@ import {
   useHostCompletionEnabled,
   useHostSupportsActivitySettings,
 } from './features/embed/hostState.ts'
-import { useHostTutorAvailable } from './features/embed/hostCapabilities.ts'
+import {
+  getHostTour,
+  useHostBrujulaAvailable,
+  useHostTutorAvailable,
+} from './features/embed/hostCapabilities.ts'
 import { useHostOverlayOpen } from './features/embed/hostOverlay.ts'
 import {
   RESERVED_CORNER_PX,
@@ -727,6 +732,7 @@ export function AppShell() {
   const completionEnabled = useHostCompletionEnabled()
   const supportsActivitySettings = useHostSupportsActivitySettings()
   const tutorAvailable = useHostTutorAvailable()
+  const brujulaAvailable = useHostBrujulaAvailable()
   const untrackedCount = isEditor
     ? bubbles.filter(
         (bubble) => bubble.tracked === false && getAvailabilityForBubble(bubble) !== 'missing'
@@ -1264,6 +1270,7 @@ export function AppShell() {
           intro={savedView ? 'none' : renderable.settings.intro}
           pathSettings={renderable.settings.path}
           ambient={renderable.settings.ambient}
+          onBubbleLayout={immersive && !isEditor ? publishBubbleLayout : undefined}
           onViewportChange={(view) => {
             latestViewportRef.current = view
             resumeViewRef.current = { mapId: renderable.id, view }
@@ -1526,7 +1533,16 @@ export function AppShell() {
                 onOpenLevels={
                   siblingLevels.length > 1 ? () => navigate({ name: 'home' }) : undefined
                 }
-                coachMarks={!exitPreview && !shownContentBubble && !stageTaken}
+                tourEligible={!exitPreview && !shownContentBubble && !stageTaken}
+                tourHidden={
+                  showClosingCard || journeyBlocked || stageTaken || Boolean(shownContentBubble)
+                }
+                tourMemory={{
+                  hostRemembers: getHostTour().remembers,
+                  hostDone: getHostTour().done,
+                  storage: viewerStorage(),
+                }}
+                reportTourDone={(version) => embed?.reportTourDone(version)}
                 questsOpen={questsOpen}
                 onToggleQuests={toggleQuests}
                 trainer={
@@ -1546,6 +1562,7 @@ export function AppShell() {
                       ? { kind: 'not-enabled' }
                       : null
                 }
+                brujula={embed && brujulaAvailable ? { onOpen: embed.openBrujula } : null}
                 closing={
                   editorSeesClosing && journeySteps.length > 0
                     ? { onOpen: () => setClosingOpen(true) }

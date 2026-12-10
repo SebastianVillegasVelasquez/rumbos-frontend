@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, skipTour } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The Moodle-activity step (contract v5.11, plugin docs/HOST-CONTRACT.md) against the mock
@@ -67,7 +67,7 @@ const studentAtActivity = async (page: Page, steps: object[] = [activityStep, te
   const bubble = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
   await bubble.waitFor({ timeout: 8000 })
   await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
-  await app(page).getByRole('button', { name: 'Omitir' }).click()
+  await skipTour(page)
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
   await enterFromCard(page)
   await expect(dialog(page)).toBeVisible()

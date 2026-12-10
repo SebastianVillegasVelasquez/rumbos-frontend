@@ -1,5 +1,5 @@
-<main style="font:14px system-ui;padding:8px">
-  <h1 style="font-size:16px">Hostile widget</h1>
+<main style="font: 14px system-ui; padding: 8px">
+  <h1 style="font-size: 16px">Hostile widget</h1>
   <p id="out">running…</p>
 </main>
 <img id="probe-img" alt="" width="1" height="1" />
@@ -58,15 +58,25 @@
   }
   pending++
   fetch('/mock-host/widget-test.html')
-    .then(function () { report('fetch', true, 'fetch resolved') })
-    .catch(function (error) { report('fetch', false, 'rejected ' + (error && error.name)) })
+    .then(function () {
+      report('fetch', true, 'fetch resolved')
+    })
+    .catch(function (error) {
+      report('fetch', false, 'rejected ' + (error && error.name))
+    })
     .then(done)
   pending++
   try {
     var xhr = new XMLHttpRequest()
     xhr.open('GET', 'https://example.com/')
-    xhr.onload = function () { report('XHR', true, 'status ' + xhr.status); done() }
-    xhr.onerror = function () { report('XHR', false, 'error event'); done() }
+    xhr.onload = function () {
+      report('XHR', true, 'status ' + xhr.status)
+      done()
+    }
+    xhr.onerror = function () {
+      report('XHR', false, 'error event')
+      done()
+    }
     xhr.send()
   } catch (error) {
     report('XHR', false, 'threw ' + (error && error.name))
@@ -95,13 +105,25 @@
   pending++
   var script = document.createElement('script')
   script.src = 'https://example.com/third-party.js'
-  script.onload = function () { report('third-party script', true, 'loaded'); done() }
-  script.onerror = function () { report('third-party script', false, 'load error'); done() }
+  script.onload = function () {
+    report('third-party script', true, 'loaded')
+    done()
+  }
+  script.onerror = function () {
+    report('third-party script', false, 'load error')
+    done()
+  }
   document.head.appendChild(script)
   pending++
   var img = document.getElementById('probe-img')
-  img.onload = function () { report('third-party image', true, 'loaded'); done() }
-  img.onerror = function () { report('third-party image', false, 'load error'); done() }
+  img.onload = function () {
+    report('third-party image', true, 'loaded')
+    done()
+  }
+  img.onerror = function () {
+    report('third-party image', false, 'load error')
+    done()
+  }
   img.src = 'https://example.com/pixel.png'
 
   // 9. Flood the parent with oversized and malformed messages.

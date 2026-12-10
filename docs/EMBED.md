@@ -337,6 +337,31 @@ App to host:
 The app never requests the microphone and does not track the tutor. (Naming follows the existing
 `rumbos:` prefix and `v: 1` rather than the bare `tutor.open` of the brief; see DECISIONS-trainer.md.)
 
+## Contract v5.14 (Brújula and the remembered tour, additive)
+
+Brújula is the site's course assistant (another Moodle plugin). Its floating icon sits over the bottom right
+of the page, on top of the map's own buttons, so on a Rumbos course page the host hides it and the app offers
+Brújula as a card of its menu. The guided tour used to be remembered only in the browser; now the host
+remembers it for the user.
+
+Host to app:
+
+- `host-init.capabilities` may carry `brujula: true` (Brújula is on the page and the host opens its panel) and
+  `tour: true` (the host remembers the tour). Each is on only when exactly `true`.
+- `host-init.preferences` may carry `{ mapTour: n }`: the highest tour version (1 to 99) the user finished or
+  skipped; 0 or absent when never. Anything else reads as 0.
+- `{ type: "rumbos:host-brujula-closed", v: 1 }`: the panel was minimized; the app gives focus back to its
+  card. Sent only after `brujula-open` opened it.
+
+App to host:
+
+- `{ type: "rumbos:brujula-open", v: 1 }`, sent when the user presses the "Brújula" card. No payload.
+- `{ type: "rumbos:tour-done", v: 1, version }`, sent when the tour is finished or skipped, and only when
+  `capabilities.tour` is on. `version` is a whole number from 1 to 99; the host never answers.
+
+Without `capabilities.tour` (the app on its own, an older plugin) the browser's storage stands in, as before.
+The mock host plays all of this (`brujula capability`, `tour memory`).
+
 ## Contract v5.8 (welcome flow)
 
 Four app messages and two host messages, all validated strictly (an invalid one is
@@ -441,7 +466,7 @@ no-referrer` on `/embed` is overridden for the player by the iframe's own
   `referrerpolicy`; YouTube refuses some embeds without a referrer, so check a real one.
 - **Images** from the asset store (PNG, JPEG, WebP up to 2048 px) load on a slow
   connection, lazily, with alt text; an image that fails shows its alt text.
-- **First-visit auto-open** happens once, before the coach marks, and not again after a
+- **First-visit auto-open** happens once, before the guided tour, and not again after a
   reload (localStorage in the iframe; check Safari's cross-site storage partitioning in a
   real Moodle, where it may forget between visits).
 - **Widgets (only on a tenant that enables them):** run the hostile widget from

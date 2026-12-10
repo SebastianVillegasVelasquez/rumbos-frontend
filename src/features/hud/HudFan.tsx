@@ -11,6 +11,7 @@ import {
 import { X } from 'lucide-react'
 import { IconButton } from '../../components/ui/Button.tsx'
 import { GAP } from './metrics.ts'
+import { useTourControl } from '../tour/tourControl.ts'
 
 export interface FanApi {
   // Folds the group. By default the focus goes back to its button when it was inside the group.
@@ -34,6 +35,8 @@ interface HudFanProps {
   style: CSSProperties
   // Marks the button for the 3D insets measurement.
   edge: 'left' | 'right'
+  // Its name in the guided tour: the tour finds the button by it and unfolds the group.
+  tour: 'menu' | 'tools'
   inert?: boolean
   children: (api: FanApi) => ReactNode
 }
@@ -52,10 +55,18 @@ export const HudFan = ({
   panelMaxHeight,
   style,
   edge,
+  tour,
   inert,
   children,
 }: HudFanProps) => {
-  const [open, setOpen] = useState(false)
+  // What the user did; the guided tour may hold the group open on top of it while it explains it.
+  const [pressedOpen, setOpen] = useState(false)
+  const tourControl = useTourControl()
+  const open = pressedOpen || tourControl.fan === tour
+  const tourRunning = useRef(false)
+  useEffect(() => {
+    tourRunning.current = tourControl.running
+  }, [tourControl.running])
   const panelId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -80,6 +91,8 @@ export const HudFan = ({
     if (!open) return
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target
+      // The tour has its own card: pressing it must not fold the group it is explaining.
+      if (tourRunning.current) return
       if (!(target instanceof Element) || rootRef.current?.contains(target)) return
       // The music popover is drawn outside the group but belongs to it.
       if (target.closest('[data-radix-popper-content-wrapper]')) return
@@ -103,6 +116,7 @@ export const HudFan = ({
     <IconButton
       ref={buttonRef}
       id={id}
+      data-tour={tour}
       variant="surface"
       className="hud-dimmable pointer-events-auto"
       aria-label={label}
@@ -168,16 +182,22 @@ export const FanCard = ({
   description,
   descriptionId,
   live = false,
+  tour,
   children,
 }: {
   description: string
+  // Its name in the guided tour, which finds the card by it.
+  tour?: string
   // The control points at it with aria-describedby.
   descriptionId?: string
   // The text changes to say why the control did not work: announce it.
   live?: boolean
   children: ReactNode
 }) => (
-  <div className="hud-fan-card border-soft flex min-h-[52px] items-center gap-3 rounded-lg bg-surface p-1.5 pr-3 shadow-sm">
+  <div
+    data-tour={tour}
+    className="hud-fan-card border-soft flex min-h-[52px] items-center gap-3 rounded-lg bg-surface p-1.5 pr-3 shadow-sm"
+  >
     {children}
     <p
       id={descriptionId}

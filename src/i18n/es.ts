@@ -630,32 +630,103 @@ export const es = {
         ? '1 actividad de este nivel no la tiene.'
         : `${count} actividades de este nivel no la tienen.`,
   },
-  coach: {
-    label: 'Guía de inicio',
+  // The guided tour of the map: one step per button, then the bubbles, then what to do. Plain
+  // words and short sentences on purpose: older readers and screen readers go through it.
+  tour: {
+    label: 'Recorrido por el mapa',
     progress: (step: number, total: number) => `Paso ${step} de ${total}`,
+    back: 'Anterior',
+    next: 'Siguiente',
+    skip: 'Omitir',
+    done: 'Entendido',
+    // The cards of the menu that starts it again.
+    replayTitle: 'Ver el recorrido',
+    replayCard: 'Vuelve a ver esta guía del mapa.',
+    // What a bubble of a state looks like, when none of that state is on screen.
+    example: (state: string) => `Ejemplo de una burbuja ${state}`,
+    states: { locked: 'bloqueada', inProgress: 'en curso', complete: 'completada' },
     steps: {
-      move: {
-        title: 'Recorre el mapa',
-        body: 'Arrastra el mapa para moverte y usa + y − del botón de abajo a la derecha (o pellizca) para acercarte.',
+      menu: {
+        title: 'Menú del mapa',
+        body: 'Este botón está arriba a la izquierda. Al pulsarlo se abre una lista con lo que puedes hacer en el mapa. Púlsalo otra vez para cerrarla.',
       },
-      bubble: {
-        title: 'Toca una burbuja',
-        body: 'Cada burbuja es una actividad. Tócala para abrirla cuando esté disponible.',
+      levels: {
+        title: 'Niveles',
+        body: 'Aquí cambias de nivel dentro del curso. Pulsa el botón y elige el nivel al que quieres ir.',
       },
       quests: {
-        title: 'Abre Misiones',
-        body: 'Está en el menú de arriba a la izquierda. Ahí ves tu progreso y todas las actividades del nivel.',
+        title: 'Misiones',
+        body: 'Aquí ves tu progreso y la lista de actividades del nivel. Desde la lista puedes abrir la actividad que quieras.',
       },
-      audio: {
-        title: 'Aquí puedes silenciar la música',
-        body: 'Abre el botón de abajo a la derecha: el disco de música es el último. Ahí también ajustas el volumen.',
+      trainer: {
+        title: 'Entrenar',
+        body: 'Practica con ejercicios de este mapa para repasar lo que vas aprendiendo. Si todavía no está disponible, el botón te explica por qué.',
+      },
+      tutor: {
+        title: 'Tutor virtual',
+        body: 'Es un asistente con inteligencia artificial. Pregúntale tus dudas. Se abre en una ventana y la cierras con la X de la esquina.',
+      },
+      brujula: {
+        title: 'Brújula',
+        body: 'Brújula es el asistente de la plataforma: te ayuda a encontrar cursos y a resolver dudas. Se abre un chat abajo a la derecha y puedes minimizarlo cuando termines.',
+      },
+      settings: {
+        title: 'Ajustes',
+        body: 'Aquí activas el ahorro de datos y puedes volver a ver la bienvenida del curso.',
+      },
+      replay: {
+        title: 'Ver el recorrido',
+        body: 'Si quieres repetir esta guía, pulsa este botón. Puedes hacerlo las veces que quieras.',
+      },
+      tools: {
+        title: 'Herramientas del mapa',
+        body: 'Este botón está abajo a la derecha. Al pulsarlo se abren los controles para acercar, alejar y ver mejor el mapa.',
+      },
+      zoomIn: {
+        title: 'Acercar',
+        body: 'Hace más grande el mapa para ver los detalles. También puedes acercar con dos dedos o con la rueda del ratón.',
+      },
+      zoomOut: {
+        title: 'Alejar',
+        body: 'Hace más pequeño el mapa para ver más burbujas a la vez.',
+      },
+      view: {
+        title: 'Vista 3D',
+        body: 'Cambia entre el mapa plano y un mundo en 3D. Puedes volver a la vista anterior cuando quieras.',
+      },
+      fullscreen: {
+        title: 'Pantalla completa',
+        body: 'Muestra el mapa ocupando toda la pantalla. Para salir, usa el botón de salir que aparece en la esquina.',
+      },
+      music: {
+        title: 'Música',
+        body: 'Pausa o reanuda la música del mapa y cambia el volumen.',
+      },
+      bubbles: {
+        title: 'Las burbujas',
+        body: 'Cada burbuja del mapa es una actividad o un paso del curso. Toca una burbuja para abrirla.',
+      },
+      locked: {
+        title: 'Burbujas bloqueadas',
+        body: 'Las burbujas se desbloquean en orden. Una burbuja bloqueada se ve apagada: primero completa las anteriores.',
+      },
+      next: {
+        title: 'La que sigue',
+        body: 'Este botón dice cuál es la siguiente actividad. Púlsalo y el mapa te lleva hasta su burbuja para que la encuentres.',
+      },
+      inProgress: {
+        title: 'En curso',
+        body: 'Si empiezas una actividad y no la terminas, su burbuja queda en curso. Vuelve a abrirla para terminarla.',
+      },
+      complete: {
+        title: 'Completada',
+        body: 'Cuando terminas una actividad, su burbuja se marca como completada y cambia de color. Tu avance también aparece en Misiones.',
+      },
+      goal: {
+        title: 'Qué debes hacer',
+        body: 'Completa cada paso del mapa, en orden. Cuando completes todas las burbujas, podrás pasar al cierre del curso.',
       },
     },
-    moveTouch:
-      'Toca «Mover el mapa» para arrastrarlo; usa + y − del botón de abajo a la derecha (o pellizca) para acercarte.',
-    next: 'Siguiente',
-    done: 'Entendido',
-    skip: 'Omitir',
   },
   // Content bubbles: information that is not a Moodle activity.
   content: {
@@ -816,6 +887,7 @@ export const es = {
       quests: 'Mira tu progreso y las actividades del nivel.',
       trainer: 'Practica con ejercicios del mapa.',
       tutor: 'Pregunta tus dudas a un asistente con IA.',
+      brujula: 'Pregunta a Brújula por cursos y temas de la plataforma.',
       closing: 'Revisa el cierre del curso.',
       settings: 'Ahorro de datos y volver a ver la bienvenida.',
       zoomIn: 'Acerca el mapa.',
@@ -831,6 +903,7 @@ export const es = {
     // The virtual tutor: a separate service the host opens. Wording pending approval.
     tutor: 'Tutor virtual',
     tutorHint: 'Asistente con inteligencia artificial',
+    brujula: 'Brújula',
     closing: 'Cierre',
     tutorNotEnabled: 'El tutor no está habilitado en este sitio',
     // The trainer's code could not be downloaded (offline, or the site was updated).

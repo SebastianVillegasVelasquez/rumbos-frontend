@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, skipTour } from './support.ts'
 import { closingCard, closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock } from './trainerMock.ts'
 
@@ -74,7 +74,7 @@ const student = async (
   const note = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
   await note.waitFor({ timeout: 8000 })
   await note.getByRole('button', { name: 'Cerrar' }).first().click()
-  await app(page).getByRole('button', { name: 'Omitir' }).click()
+  await skipTour(page)
 }
 
 const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Cierre', exact: true })

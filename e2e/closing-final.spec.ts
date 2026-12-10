@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test'
-import { app, openMenu } from './support.ts'
+import { app, openMenu, skipTour } from './support.ts'
 import { closingStatus, completeAll, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
@@ -91,7 +91,7 @@ const open = async (
     const bubble = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
     await bubble.waitFor({ timeout: 8000 })
     await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
-    await app(page).getByRole('button', { name: 'Omitir' }).click()
+    await skipTour(page)
   }
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
   return server
