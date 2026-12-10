@@ -67,6 +67,7 @@
 .flow-card[data-fill] .flow-card-scroll {
   display: flex;
   flex-direction: column;
+  container-type: size; /* so a video can measure the room of the body (cqh) */
 }
 .flow-step {
   flex: 1 0 auto;
@@ -186,15 +187,24 @@
 
 /* ---- video poster ------------------------------------------------------------------ */
 
-/* The video is sized by WIDTH first: the card's content width, 16:9. The shared
-   .video-panel caps its width by the window height, which on a short window (a
-   laptop with the Moodle bars, a course frame of 500 px) shrank the video to about
-   400 px and left the card half empty. Here the card scrolls instead (its header
-   and footer stay put), so a short window costs a little scrolling, never the
-   size. The curtain keeps the shared rule. */
+/* The video is as large as the card's body lets it be, in both directions, so a
+   laptop window shows it whole without scrolling. It has a floor: on a short window
+   (a course frame of 500 px) the card scrolls instead of shrinking the video to
+   about 400 px. --flow-video-reserve is what shares the body with it: the title,
+   the paddings and the captions line. Without container units it takes the width of
+   the column. The curtain keeps the shared rule. */
 .video-panel.flow-poster,
 .video-panel.flow-video-box {
   width: 100%;
+}
+@supports (height: 1cqh) {
+  .flow-card[data-fill] .video-panel.flow-poster,
+  .flow-card[data-fill] .video-panel.flow-video-box {
+    width: max(
+      min(100%, var(--flow-video-floor, 560px)),
+      min(100%, calc((100cqh - var(--flow-video-reserve, 11rem)) * 16 / 9))
+    );
+  }
 }
 
 .flow-poster {
