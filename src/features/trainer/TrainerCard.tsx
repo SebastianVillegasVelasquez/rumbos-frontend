@@ -27,21 +27,12 @@ interface TrainerCardProps {
   busy?: boolean
   children: ReactNode
   footer: ReactNode
-  wide?: boolean
 }
 
 export const TrainerCard = forwardRef<HTMLHeadingElement, TrainerCardProps>(
-  (
-    { title, kicker, preview = false, banner, busy = false, children, footer, wide = true },
-    ref
-  ) => (
+  ({ title, kicker, preview = false, banner, busy = false, children, footer }, ref) => (
     <div className="flow-stage relative">
-      <section
-        className="flow-card"
-        data-wide={wide}
-        aria-labelledby="trainer-title"
-        aria-busy={busy}
-      >
+      <section className="flow-card" aria-labelledby="trainer-title" aria-busy={busy}>
         <header className="flow-card-head">
           {kicker && <p className="text-sm font-bold">{kicker}</p>}
           <h2
