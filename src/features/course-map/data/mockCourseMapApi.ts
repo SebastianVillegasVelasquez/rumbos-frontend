@@ -1053,6 +1053,7 @@ const toSummary = async (map: MockMap): Promise<CourseMapSummary> => ({
   bubbleCount: map.bubbles.length,
   completeCount: map.bubbles.filter((bubble) => bubble.status === 'complete').length,
   publication: await publicationBadge(map),
+  theme: map.settings.theme ?? null,
   createdAt: map.createdAt,
   updatedAt: map.updatedAt,
 })
@@ -1126,7 +1127,8 @@ const toRead = (map: MockMap): CourseMapRead => ({
   moodleSectionId: map.moodleSectionId,
   position: map.position,
   imageUrl: map.imageUrl,
-  settings: map.settings,
+  // Null, like the backend: "themes exist, none chosen" (the editor shows the tab).
+  settings: { ...map.settings, theme: map.settings.theme ?? null },
   defaultSkinId: map.defaultSkinId,
   skinRules: map.skinRules,
   view3d: map.view3d,
@@ -1168,6 +1170,7 @@ const toPublishedSummary = (map: MockMap, publication: MockPublication): Publish
   ).length,
   publicationNumber: publication.number,
   publishedAt: publication.createdAt,
+  theme: publication.snapshot.settings.theme ?? null,
 })
 
 const toPublishedRead = (map: MockMap, publication: MockPublication): PublishedMapRead => ({
@@ -1452,6 +1455,40 @@ const createDocumentAsset = async ({
   return { asset: toAsset(asset), created: true }
 }
 
+// The server's checks that matter to the editor: licence, size and signature.
+const createFontAsset = async ({
+  file,
+  title,
+  rightsDeclared,
+  onProgress,
+}: Pick<
+  AssetCreate,
+  'file' | 'title' | 'rightsDeclared' | 'onProgress'
+>): Promise<AssetCreateResult> => {
+  if (!rightsDeclared)
+    throw businessError(422, 'font_rights_declaration_required', 'Falta declarar la licencia')
+  if (file.size > 300 * 1024)
+    throw businessError(413, 'asset_too_large', 'El archivo supera el tamaño máximo permitido')
+  const bytes = await file.arrayBuffer()
+  if (new TextDecoder().decode(bytes.slice(0, 4)) !== 'wOF2')
+    throw businessError(422, 'font_invalid', 'El archivo no es una fuente WOFF2', {
+      reason: 'not_woff2',
+    })
+  onProgress?.(1)
+  const digest = await sha256Hex(bytes)
+  const existing = assets.find((item) => item.kind === 'font' && item.sha256 === digest)
+  if (existing) return { asset: toAsset(existing), created: false }
+  const asset = await storeAsset(file, {
+    kind: 'font',
+    width: 0,
+    height: 0,
+    title: title?.trim() || file.name.replace(/\.woff2$/i, '') || 'Fuente',
+    credit: null,
+    originalFilename: file.name || null,
+  })
+  return { asset: toAsset(asset), created: true }
+}
+
 const createAudioAsset = async ({
   file,
   title,
@@ -1622,6 +1659,7 @@ const impl: Omit<CourseMapApi, TransferMethods> = {
       moodleSectionId: sectionId,
       position,
     })
+    if (input.theme) map.settings = { ...map.settings, theme: input.theme }
     maps = [...maps, map]
     return toSummary(map)
   },
@@ -2036,6 +2074,7 @@ const impl: Omit<CourseMapApi, TransferMethods> = {
         throw businessError(507, 'asset_quota_exceeded', 'Se alcanzó el límite de archivos')
       return createDocumentAsset({ file, title, rightsDeclared, onProgress })
     }
+    if (kind === 'font') return createFontAsset({ file, title, rightsDeclared, onProgress })
     if (override === 'down')
       throw businessError(503, 'uploads_disabled', 'Las subidas están deshabilitadas temporalmente')
     if (override === 'quota' || assets.length >= ASSET_QUOTA) {

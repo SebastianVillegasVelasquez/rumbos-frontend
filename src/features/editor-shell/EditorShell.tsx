@@ -1,3 +1,4 @@
+import { useBrandName } from '../theme/store.ts'
 import { useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -61,11 +62,12 @@ interface EditorShellProps {
 }
 
 const Brand = ({ home }: { home?: () => void }) => {
+  const brand = useBrandName()
   const content = (
     <>
       <CompassMark />
-      <span className="font-heading text-lg font-extrabold text-ink max-[680px]:hidden">
-        {es.app.wordmark}
+      <span className="font-heading text-lg font-extrabold text-on-header max-[680px]:hidden">
+        {brand}
       </span>
     </>
   )
@@ -73,7 +75,7 @@ const Brand = ({ home }: { home?: () => void }) => {
     <button
       type="button"
       onClick={home}
-      aria-label={es.app.wordmark}
+      aria-label={brand}
       className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-md max-[400px]:hidden"
     >
       {content}
@@ -114,7 +116,7 @@ export const EditorShell = ({
     <ScrollMemoryContext value={memory}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header
-          className="flex h-12 min-w-0 flex-none items-center gap-1.5 overflow-hidden border-b-strong bg-accent px-1.5 min-[520px]:gap-2 min-[520px]:px-3"
+          className="flex h-12 min-w-0 flex-none items-center gap-1.5 overflow-hidden app-header border-b-strong bg-header px-1.5 min-[520px]:gap-2 min-[520px]:px-3"
           style={
             reservedCorner
               ? { paddingRight: reservedCorner, height: Math.max(48, reservedCorner) }
@@ -125,11 +127,11 @@ export const EditorShell = ({
             <Brand home={home} />
             {mapTitle && (
               <>
-                <span aria-hidden className="shrink-0 text-ink max-[680px]:hidden">
+                <span aria-hidden className="shrink-0 text-on-header max-[680px]:hidden">
                   /
                 </span>
                 <span
-                  className="min-w-0 truncate text-sm font-bold text-ink max-[400px]:hidden"
+                  className="min-w-0 truncate text-sm font-bold text-on-header max-[400px]:hidden"
                   title={mapTitle}
                 >
                   {mapTitle}
@@ -157,7 +159,7 @@ export const EditorShell = ({
               onClick={onFullscreen}
               aria-label={es.shell.fullscreen}
               title={es.shell.fullscreen}
-              className="border-soft inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface text-ink hover:bg-accent"
+              className="border-soft inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface text-ink hover:bg-accent hover:text-on-accent"
             >
               <Maximize2 size={18} strokeWidth={2.5} aria-hidden />
             </button>
@@ -245,7 +247,7 @@ export const EditorShell = ({
                       type="button"
                       onClick={() => onSectionChange('map')}
                       aria-label={es.shell.backToMap}
-                      className="border-soft inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md bg-surface px-2.5 text-sm font-bold text-ink hover:bg-accent"
+                      className="border-soft inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md bg-surface px-2.5 text-sm font-bold text-ink hover:bg-accent hover:text-on-accent"
                     >
                       <ArrowLeft size={16} strokeWidth={3} aria-hidden />
                       <span className="max-[400px]:hidden">{es.shell.backToMap}</span>

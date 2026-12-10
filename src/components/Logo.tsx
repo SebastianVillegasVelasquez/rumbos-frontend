@@ -1,3 +1,5 @@
+import { useBrandName } from '../features/theme/store.ts'
+
 // Original mark: a compass built from an outlined circle and a needle
 // diamond, drawn with rounded strokes to read at 24-40px.
 export const CompassMark = ({
@@ -34,15 +36,18 @@ export const Wordmark = ({
 }: {
   className?: string
   collapsible?: boolean
-}) => (
-  <span className={`inline-flex items-center gap-2 ${className}`}>
-    <CompassMark />
-    <span
-      className={`font-heading text-xl font-extrabold text-ink ${
-        collapsible ? 'hidden min-[400px]:inline' : ''
-      }`}
-    >
-      Rumbos
+}) => {
+  const brand = useBrandName()
+  return (
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <CompassMark />
+      <span
+        className={`font-heading text-xl font-extrabold text-on-header ${
+          collapsible ? 'hidden min-[400px]:inline' : ''
+        }`}
+      >
+        {brand}
+      </span>
     </span>
-  </span>
-)
+  )
+}
