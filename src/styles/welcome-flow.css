@@ -202,7 +202,7 @@
   .flow-card[data-fill] .video-panel.flow-video-box {
     width: max(
       min(100%, var(--flow-video-floor, 560px)),
-      min(100%, calc((100cqh - var(--flow-video-reserve, 11rem)) * 16 / 9))
+      min(100%, calc((100cqh - var(--flow-video-reserve, 8rem)) * 16 / 9))
     );
   }
 }
@@ -291,7 +291,7 @@
 @media (max-height: 480px) {
   .flow-card {
     --flow-frame-min: 140px;
-    --flow-video-floor: 280px;
+    --flow-video-floor: 440px; /* 248 px tall: still whole in the body, after a scroll */
     --flow-video-reserve: 6rem;
   }
   .flow-card-head {
