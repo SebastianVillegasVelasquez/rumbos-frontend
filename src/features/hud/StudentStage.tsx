@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
-import { subscribeHostTutorClosed } from '../embed/hostCapabilities.ts'
+import { subscribeHostBrujulaClosed, subscribeHostTutorClosed } from '../embed/hostCapabilities.ts'
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,8 @@ import {
   Flag,
   Box,
   CheckCircle2,
+  CircleHelp,
+  Compass,
   Dumbbell,
   Layers,
   ListChecks,
@@ -24,7 +26,9 @@ import { es } from '../../i18n/es.ts'
 import type { ProgressCounts } from '../course-map/progress.ts'
 import type { MapViewKind } from '../view3d/mapViewPreference.ts'
 import { GAP, GUTTER, TOUCH_TARGET, hudMetrics, type HudMetrics } from './metrics.ts'
-import { CoachMarks } from './CoachMarks.tsx'
+import { GuidedTour } from '../tour/GuidedTour.tsx'
+import { requestTour, useTourControl } from '../tour/tourControl.ts'
+import type { TourMemory } from '../tour/tourMemory.ts'
 import { SettingsPopover } from './SettingsPopover.tsx'
 import { FanCard, HudFan } from './HudFan.tsx'
 import { HUD_MENU_BUTTON_ID, HUD_TOOLS_BUTTON_ID, focusHudControl } from './ids.ts'
@@ -36,6 +40,7 @@ import { isCoarsePointer } from './pointer.ts'
 
 export const TRAINER_BUTTON_ID = 'hud-trainer-button'
 export const TUTOR_BUTTON_ID = 'hud-tutor-button'
+export const BRUJULA_BUTTON_ID = 'hud-brujula-button'
 export const CLOSING_BUTTON_ID = 'hud-closing-button'
 
 // "Cierre": the editor's way to look at the closing flow from the student view. A student never
@@ -48,6 +53,12 @@ export interface ClosingEntry {
 // dead button). An editor previewing the student view on a host without it sees a
 // quiet note instead.
 export type TutorEntry = { kind: 'ready'; onOpen: () => void } | { kind: 'not-enabled' }
+
+// "Brújula": the site's course assistant. Shown only when the host announced that it is on the
+// page and can open its panel (contract v5.14); never a dead button.
+export interface BrujulaEntry {
+  onOpen: () => void
+}
 
 // "Entrenar": absent when the map has no trainer. Its state comes from the catalog
 // (see trainer/availability.ts) and is never only implied: a button that cannot open
@@ -78,6 +89,7 @@ interface StudentStageProps {
   onToggleQuests: () => void
   trainer?: TrainerEntry | null
   tutor?: TutorEntry | null
+  brujula?: BrujulaEntry | null
   closing?: ClosingEntry | null
   // The trainer's stage, while it is open: drawn over the map, the HUD behind it inert.
   overlay?: ReactNode
@@ -108,8 +120,12 @@ interface StudentStageProps {
   exitPreview: { label: string; onExit: () => void } | null
   // Misiones: the button toggles it, the panel itself is drawn by the caller
   // inside the stage (a side panel, or a bottom sheet when `compact`).
-  // First-run coach marks: for real students only, never an editor's preview.
-  coachMarks: boolean
+  // The guided tour: it starts by itself the first time for real students (never an editor's
+  // preview), and again when asked for. `tourHidden`: something else has the screen.
+  tourEligible: boolean
+  tourHidden: boolean
+  tourMemory: TourMemory
+  reportTourDone: (version: number) => void
   questsOpen: boolean
   questsPanel: (layout: { compact: boolean; bottomOffset: string }) => ReactNode
   embedded: boolean
@@ -128,6 +144,7 @@ export const StudentStage = ({
   onToggleQuests,
   trainer = null,
   tutor = null,
+  brujula = null,
   closing = null,
   overlay = null,
   view,
@@ -136,7 +153,10 @@ export const StudentStage = ({
   onEnterFullscreen,
   continueAction,
   exitPreview,
-  coachMarks,
+  tourEligible,
+  tourHidden,
+  tourMemory,
+  reportTourDone,
   questsOpen,
   questsPanel,
   embedded,
@@ -157,10 +177,16 @@ export const StudentStage = ({
   const reasonShown = Boolean(trainer?.note) && (trainer?.persistentNote || pressed)
   const { width, height } = useStageSize(stageRef)
   const dimmed = useIdleDim(questsOpen)
+  const tourRunning = useTourControl().running
   useHudInsets(stageRef, reportInsets)
 
   // The host closed the tutor it opened: the button gets focus back.
   useEffect(() => subscribeHostTutorClosed(() => focusHudControl(TUTOR_BUTTON_ID)), [])
+  // The same for Brújula's panel, which the host minimized.
+  useEffect(
+    () => subscribeHostBrujulaClosed(() => focusHudControl(BRUJULA_BUTTON_ID, HUD_MENU_BUTTON_ID)),
+    []
+  )
 
   // The toast stack would sit on top of "Continuar".
   useEffect(() => {
@@ -227,13 +253,14 @@ export const StudentStage = ({
       {curtain ? null : children({ guardCompact: metrics.guardCompact })}
       {curtain}
 
-      <div className="contents" inert={curtain !== null || overlay !== null}>
+      <div className="contents" inert={curtain !== null || overlay !== null || tourRunning}>
         <HudFan
           id={HUD_MENU_BUTTON_ID}
           label={es.hud.menu}
           icon={<Menu size={18} strokeWidth={3} aria-hidden />}
           corner="top-left"
           edge="left"
+          tour="menu"
           panelWidth={metrics.fanWidth}
           panelMaxHeight={metrics.menuMaxHeight}
           style={{ top: inset('top'), left: inset('left') }}
@@ -241,7 +268,11 @@ export const StudentStage = ({
           {({ close }) => (
             <>
               {onOpenLevels && (
-                <FanCard description={es.hud.cards.levels} descriptionId="hud-levels-what">
+                <FanCard
+                  tour="levels"
+                  description={es.hud.cards.levels}
+                  descriptionId="hud-levels-what"
+                >
                   <IconButton
                     variant="surface"
                     aria-label={es.hud.levels}
@@ -256,7 +287,11 @@ export const StudentStage = ({
                   </IconButton>
                 </FanCard>
               )}
-              <FanCard description={es.hud.cards.quests} descriptionId="hud-quests-what">
+              <FanCard
+                tour="quests"
+                description={es.hud.cards.quests}
+                descriptionId="hud-quests-what"
+              >
                 <IconButton
                   variant="surface"
                   id={QUESTS_BUTTON_ID}
@@ -275,6 +310,7 @@ export const StudentStage = ({
               </FanCard>
               {trainer && (
                 <FanCard
+                  tour="trainer"
                   description={reasonShown && trainer.note ? trainer.note : es.hud.cards.trainer}
                   descriptionId={`${TRAINER_BUTTON_ID}-what`}
                   live
@@ -316,7 +352,11 @@ export const StudentStage = ({
                 </FanCard>
               )}
               {tutor?.kind === 'ready' && (
-                <FanCard description={es.hud.cards.tutor} descriptionId={`${TUTOR_BUTTON_ID}-what`}>
+                <FanCard
+                  tour="tutor"
+                  description={es.hud.cards.tutor}
+                  descriptionId={`${TUTOR_BUTTON_ID}-what`}
+                >
                   <IconButton
                     variant="surface"
                     id={TUTOR_BUTTON_ID}
@@ -340,6 +380,27 @@ export const StudentStage = ({
                   {es.hud.tutorNotEnabled}
                 </p>
               )}
+              {brujula && (
+                <FanCard
+                  tour="brujula"
+                  description={es.hud.cards.brujula}
+                  descriptionId={`${BRUJULA_BUTTON_ID}-what`}
+                >
+                  <IconButton
+                    variant="surface"
+                    id={BRUJULA_BUTTON_ID}
+                    aria-label={es.hud.brujula}
+                    aria-describedby={`${BRUJULA_BUTTON_ID}-what`}
+                    title={es.hud.brujula}
+                    onClick={() => {
+                      close()
+                      brujula.onOpen()
+                    }}
+                  >
+                    <Compass size={18} strokeWidth={2.5} aria-hidden />
+                  </IconButton>
+                </FanCard>
+              )}
               {closing && (
                 <FanCard description={es.hud.cards.closing} descriptionId="hud-closing-what">
                   <IconButton
@@ -357,7 +418,25 @@ export const StudentStage = ({
                   </IconButton>
                 </FanCard>
               )}
-              <FanCard description={es.hud.cards.settings}>
+              <FanCard
+                tour="replay"
+                description={es.tour.replayCard}
+                descriptionId="hud-replay-what"
+              >
+                <IconButton
+                  variant="surface"
+                  aria-label={es.tour.replayTitle}
+                  aria-describedby="hud-replay-what"
+                  title={es.tour.replayTitle}
+                  onClick={() => {
+                    close()
+                    requestTour()
+                  }}
+                >
+                  <CircleHelp size={18} strokeWidth={2.5} aria-hidden />
+                </IconButton>
+              </FanCard>
+              <FanCard tour="settings" description={es.hud.cards.settings}>
                 <SettingsPopover
                   onShowWelcome={
                     onShowWelcome
@@ -402,6 +481,7 @@ export const StudentStage = ({
           icon={<SlidersHorizontal size={18} strokeWidth={3} aria-hidden />}
           corner="bottom-right"
           edge="right"
+          tour="tools"
           panelWidth={metrics.fanWidth}
           panelMaxHeight={metrics.toolsMaxHeight}
           inert={sheetOpen}
@@ -411,7 +491,11 @@ export const StudentStage = ({
             <>
               {zoom && (
                 <>
-                  <FanCard description={es.hud.cards.zoomIn} descriptionId="hud-zoom-in-what">
+                  <FanCard
+                    tour="zoomIn"
+                    description={es.hud.cards.zoomIn}
+                    descriptionId="hud-zoom-in-what"
+                  >
                     <IconButton
                       variant="surface"
                       aria-label={es.canvas.zoomIn}
@@ -423,7 +507,11 @@ export const StudentStage = ({
                       <Plus size={18} strokeWidth={3} aria-hidden />
                     </IconButton>
                   </FanCard>
-                  <FanCard description={es.hud.cards.zoomOut} descriptionId="hud-zoom-out-what">
+                  <FanCard
+                    tour="zoomOut"
+                    description={es.hud.cards.zoomOut}
+                    descriptionId="hud-zoom-out-what"
+                  >
                     <IconButton
                       variant="surface"
                       aria-label={es.canvas.zoomOut}
@@ -439,6 +527,7 @@ export const StudentStage = ({
               )}
               {view && (
                 <FanCard
+                  tour="view"
                   description={view.value === '2d' ? es.hud.cards.view3d : es.hud.cards.view2d}
                   descriptionId="hud-view-what"
                 >
@@ -461,7 +550,11 @@ export const StudentStage = ({
                 </FanCard>
               )}
               {onEnterFullscreen && (
-                <FanCard description={es.hud.cards.fullscreen} descriptionId="hud-fullscreen-what">
+                <FanCard
+                  tour="fullscreen"
+                  description={es.hud.cards.fullscreen}
+                  descriptionId="hud-fullscreen-what"
+                >
                   <IconButton
                     variant="surface"
                     aria-label={es.embed.fullscreen}
@@ -477,7 +570,11 @@ export const StudentStage = ({
                 </FanCard>
               )}
               {/* The lowest card: the music control, which leaves no card when the track cannot play. */}
-              {audio && <FanCard description={es.hud.cards.music}>{audio}</FanCard>}
+              {audio && (
+                <FanCard tour="music" description={es.hud.cards.music}>
+                  {audio}
+                </FanCard>
+              )}
             </>
           )}
         </HudFan>
@@ -506,6 +603,7 @@ export const StudentStage = ({
             ) : (
               <Button
                 size="sm"
+                data-tour="next"
                 className="hud-dimmable pointer-events-auto max-w-full"
                 onClick={continueAction.onClick}
                 aria-label={
@@ -526,22 +624,32 @@ export const StudentStage = ({
             )}
           </div>
         )}
-        {coachMarks && curtain === null && (
-          <CoachMarks
-            hasAudio={audio !== null}
-            clusterWidth={metrics.rects.cluster.w}
-            stageWidth={width}
-            hidden={questsOpen}
-            touchGuard={embedded && isCoarsePointer()}
-            maxWidth={width - 2 * (metrics.rects.cluster.w + 2 * GUTTER)}
-          />
-        )}
         {questsPanel({
           compact: metrics.compact,
           // Clear of the bottom row (chip, Continuar, "Mover el mapa").
           bottomOffset: `calc(${inset('bottom')} + ${TOUCH_TARGET + 2 * GAP + (metrics.rects.guard ? TOUCH_TARGET + GAP : 0)}px)`,
         })}
       </div>
+      {curtain === null && (
+        <GuidedTour
+          eligible={tourEligible}
+          hidden={tourHidden || questsOpen}
+          memory={tourMemory}
+          reportDone={reportTourDone}
+          stageRef={stageRef}
+          controls={{
+            levels: Boolean(onOpenLevels),
+            trainer: trainer !== null,
+            tutor: tutor?.kind === 'ready',
+            brujula: brujula !== null,
+            zoom: zoom !== null && zoom !== undefined,
+            view: view !== null && view !== undefined,
+            fullscreen: onEnterFullscreen !== null,
+            music: audio !== null,
+            continueButton: continueAction.kind === 'continue',
+          }}
+        />
+      )}
       {overlay}
     </div>
   )

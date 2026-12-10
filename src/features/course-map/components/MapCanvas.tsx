@@ -111,6 +111,7 @@ export const MapCanvas = ({
   focusBubbleId,
   onFocusHandled,
   onViewportChange,
+  onBubbleLayout,
   controlsRef,
   hideControls = false,
   compactGuard = false,
@@ -236,6 +237,50 @@ export const MapCanvas = ({
     })
     onViewportChange({ x: center.x, y: center.y, zoom: zoomFactor })
   }, [onViewportChange, stageX, stageY, scale, zoomFactor, size, designSize])
+
+  // Where each bubble is on screen, for the guided tour (see tour/bubbleLayout.ts).
+  useEffect(() => {
+    if (!onBubbleLayout) return
+    const container = containerRef.current
+    if (!container || scale <= 0 || designSize.width <= 0 || designSize.height <= 0) return
+    onBubbleLayout({
+      container,
+      spots: bubbles.map((bubble) => {
+        const at = toDesignSpace({ x: bubble.x, y: bubble.y }, designSize)
+        const skin = resolveSkin({
+          bubbleSkinId: bubble.skinId,
+          modname: getModnameForBubble?.(bubble),
+          skinRules,
+          defaultSkinId,
+          skins,
+        })
+        return {
+          id: bubble.id,
+          state: visualStateById.get(bubble.id) ?? 'locked',
+          x: stageX + at.x * scale,
+          y: stageY + at.y * scale,
+          r: (skin.size / 2) * scale,
+        }
+      }),
+    })
+  }, [
+    onBubbleLayout,
+    bubbles,
+    visualStateById,
+    stageX,
+    stageY,
+    scale,
+    size,
+    designSize,
+    skins,
+    skinRules,
+    defaultSkinId,
+    getModnameForBubble,
+  ])
+  useEffect(() => {
+    if (!onBubbleLayout) return
+    return () => onBubbleLayout({ container: null, spots: [] })
+  }, [onBubbleLayout])
 
   // The Stage node is attached once it mounts; content size and base scale
   // react to the design size (background aspect ratio) and fit mode.

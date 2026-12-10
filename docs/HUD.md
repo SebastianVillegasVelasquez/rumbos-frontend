@@ -71,8 +71,7 @@ offers "Empezar viaje" when it ends. "Video alojado en <proveedor>" is a small f
 Shown once per viewer, map and welcome settings (`first_visit`) or on every app start
 (`always`); re-openable from Ajustes ("Ver bienvenida"); shown with a visible skip in
 "Vista previa" and never to an editor editing. Order on a first visit: curtain, camera
-intro, content that auto-opens, coach marks (with a last step about the volume button
-when the map has music). The editor's "Bienvenida" tab in Apariencia has a live preview.
+intro, content that auto-opens, the guided tour (see `DECISIONS-hud.md`). The editor's "Bienvenida" tab in Apariencia has a live preview.
 
 ## 3D controls
 
@@ -114,7 +113,7 @@ These are static sizes. A throttled-4G run on a mid-range Android was not measur
 - 44 px targets and overlap-free layout: `metrics.test.ts`.
 - State never by color alone: shapes and icons (lock, check, pin, arrow, dashed circle,
   triangle), plus a text status on every row.
-- Reduced motion: no animation in coach marks; the quality store already honors it; the
+- Reduced motion: no animation in the guided tour; the quality store already honors it; the
   sheet and fades use `motion-safe`.
 - Live announcements: one persistent polite region (`LiveRegion`).
 - Focus: Misiones focuses its heading on open and returns to its button; the coach marks
