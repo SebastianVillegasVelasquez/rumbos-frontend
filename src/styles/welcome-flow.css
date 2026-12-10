@@ -1,10 +1,12 @@
 /* The welcome flow's stage and card. Colors, radii and spacing come from
    tokens.css; this file only arranges them.
-   - The stage fills the host box and centers one card in it.
-   - The card sizes to its content, never to the viewport: it grows up to the
-     stage's height and then scrolls inside (header and footer stay put), so the
-     primary action is always reachable.
-   - Text and HTML steps are 840 px wide, video, document and quiz steps 960 px. */
+   - The stage fills the host box and centers one card in it, leaving --win-gap
+     around it.
+   - A card with data-fill (the flow and the exam) takes the whole stage, up to
+     --win-max-w by --win-max-h. Without it (the trainer's short cards) it sizes
+     to its content, 960 px wide at most.
+   - Either way it scrolls inside (header and footer stay put), so the primary
+     action is always reachable. Reading content sits in a centered column. */
 
 .flow-stage {
   display: flex;
@@ -13,16 +15,17 @@
   min-height: 0;
   flex: 1 1 auto;
   box-sizing: border-box;
-  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
-    max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  padding: max(var(--win-gap), env(safe-area-inset-top, 0px))
+    max(var(--win-gap), env(safe-area-inset-right, 0px))
+    max(var(--win-gap), env(safe-area-inset-bottom, 0px))
+    max(var(--win-gap), env(safe-area-inset-left, 0px));
 }
 
 .flow-card {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(92vw, 840px);
-  max-width: 100%;
+  width: min(100%, 960px);
   max-height: 100%;
   overflow: hidden;
   border-radius: var(--radius-lg);
@@ -30,8 +33,9 @@
   color: var(--color-ink);
   box-shadow: var(--shadow-flow);
 }
-.flow-card[data-wide='true'] {
-  width: min(92vw, 960px);
+.flow-card[data-fill] {
+  width: min(100%, var(--win-max-w));
+  height: min(100%, var(--win-max-h));
 }
 
 /* Brand header zone: navy with a yellow edge, holding the progress. */
@@ -42,8 +46,9 @@
   background: var(--color-ink);
   color: var(--color-surface);
 }
-/* The host puts its exit in the top-right 64x64 corner of the window. */
-@media (max-width: 1100px) {
+/* The host puts its exit in the top-right 64x64 corner of the window: below this
+   width a filled card reaches under it (--win-max-w + 2 x 64). */
+@media (max-width: 1567.98px) {
   .flow-card-head {
     padding-right: max(var(--flow-pad), 64px);
   }
@@ -68,6 +73,15 @@
   background: var(--color-surface-muted);
 }
 
+/* The reading column: wide on a large card, never an endless line. */
+.flow-title-zone,
+.flow-pad {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--flow-column);
+  margin-inline: auto;
+}
+
 /* The title zone has no bottom padding: the body under it brings a smaller top. */
 .flow-title-zone {
   padding: var(--flow-pad) var(--flow-pad) 0;
@@ -82,10 +96,11 @@
   overflow-wrap: anywhere;
 }
 
-/* Reading text: 16 px at least, 1.6 line height, 65 characters per line. */
+/* Reading text: 16 px at least, growing with the window and with the reader's text
+   size, 1.6 line height, 75 characters per line. */
 .flow-prose {
-  max-width: 65ch;
-  font-size: max(1rem, 1.0625rem);
+  max-width: 75ch;
+  font-size: clamp(1rem, 0.85rem + 0.25vw, 1.25rem);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
