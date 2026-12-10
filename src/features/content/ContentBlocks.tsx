@@ -20,8 +20,7 @@ const VideoBlock = ({ block }: { block: Extract<Block, { type: 'video' }> }) => 
   const text = es.content.viewer
   const placeholder = videoPlaceholder(block)
   return (
-    // In a wide dialog a 16:9 box would be taller than the window: capped by its height too.
-    <figure className="border-soft mx-auto w-full max-w-[max(280px,calc((100dvh-14rem)*16/9))] overflow-hidden rounded-md bg-surface-muted">
+    <figure className="border-soft overflow-hidden rounded-md bg-surface-muted">
       {loaded ? (
         <VideoFrame
           src={src}

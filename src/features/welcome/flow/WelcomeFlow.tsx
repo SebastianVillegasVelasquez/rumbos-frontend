@@ -351,6 +351,12 @@ const WelcomeFlow = ({
   })()
 
   const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
+  const wide =
+    step.type === 'video' ||
+    step.type === 'quiz' ||
+    step.type === 'pdf' ||
+    step.type === 'moodle_activity' ||
+    step.type === 'assessment'
   // The first welcome step is a hero: centered, with one centered primary action.
   const hero = step.type === 'welcome' && state.index === 0
 
@@ -406,7 +412,7 @@ const WelcomeFlow = ({
         />
       ) : (
         <div className="flow-stage relative">
-          <div className="flow-card" data-fill>
+          <div className="flow-card" data-wide={wide}>
             <header className="flow-card-head">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <p className="text-sm font-bold">
@@ -460,11 +466,7 @@ const WelcomeFlow = ({
             )}
 
             <div className="flow-card-scroll">
-              <div
-                key={step.key}
-                data-hero={hero || undefined}
-                className={`flow-step flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}
-              >
+              <div key={step.key} className={`flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}>
                 <div className={`flow-title-zone ${hero ? 'text-center' : ''}`}>
                   {hero && (
                     <p className="mb-2 text-sm font-extrabold tracking-wide text-primary uppercase">

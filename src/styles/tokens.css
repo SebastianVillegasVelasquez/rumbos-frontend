@@ -106,12 +106,7 @@
   /* The one soft, layered shadow: hard ink shadows vanish on the dark stage. */
   --shadow-flow:
     0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35), 0 28px 60px rgb(0 0 0 / 0.3);
-  --flow-pad: clamp(16px, 2.5vw, 32px);
-  /* Windows over the map: the margin around them and how far they grow. */
-  --win-gap: clamp(8px, 2vmin, 32px);
-  --win-max-w: 1440px;
-  --win-max-h: 1000px;
-  --flow-column: 72rem;
+  --flow-pad: clamp(20px, 4vw, 40px);
 }
 
 @keyframes welcome-in {
