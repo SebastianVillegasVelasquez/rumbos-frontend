@@ -1,3 +1,4 @@
+import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
@@ -200,7 +201,9 @@ const AckFields = ({
 
 export const HtmlEditor = ({ step, onChange, problems }: EditorProps<WelcomeHtmlStep>) => {
   const ids = { template: useId(), html: useId(), css: useId() }
+  const theme = useHtmlTheme()
   const attributes = htmlStepFrameAttributes({
+    theme,
     html: step.html,
     css: step.css,
     origin: assetsOrigin(API_BASE_URL, window.location.origin),

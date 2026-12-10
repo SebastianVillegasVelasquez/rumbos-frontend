@@ -17,14 +17,15 @@ export { assetsOrigin }
 const SAFE_ORIGIN = /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/
 
 // Everything is blocked except inline style, data images and the assets origin.
-export const htmlStepCsp = (origin: string): string => {
+export const htmlStepCsp = (origin: string, fonts = false): string => {
   const assets = SAFE_ORIGIN.test(origin) ? ` ${origin}` : ''
   return [
     "default-src 'none'",
     "script-src 'none'",
     "style-src 'unsafe-inline'",
     `img-src data:${assets}`,
-    "font-src 'none'",
+    // Only a level with uploaded fonts lets the frame fetch from the assets origin.
+    `font-src ${fonts && assets ? assets.trim() : "'none'"}`,
     "connect-src 'none'",
     "frame-src 'none'",
     "object-src 'none'",
@@ -65,6 +66,8 @@ export interface HtmlStepDocumentInput {
   lang?: string
   // The origin Rumbos assets are served from.
   origin: string
+  // The level's theme (features/theme/htmlTheme.ts); none: the base defaults.
+  theme?: { css: string; loadsFonts: boolean }
 }
 
 // The complete srcdoc. The CSP meta is the first element of the document, so it
@@ -74,11 +77,13 @@ export const buildHtmlStepDocument = ({
   css,
   lang = 'es',
   origin,
+  theme,
 }: HtmlStepDocumentInput): string =>
   `<!doctype html><html lang="${lang === 'es' ? 'es' : 'en'}"><head>` +
-  `<meta http-equiv="Content-Security-Policy" content="${htmlStepCsp(origin).replace(/"/g, '&quot;')}">` +
+  `<meta http-equiv="Content-Security-Policy" content="${htmlStepCsp(origin, theme?.loadsFonts).replace(/"/g, '&quot;')}">` +
   `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
   `<style>${BASE_CSS}</style>` +
+  (theme?.css ? `<style>${escapeStyleEnd(theme.css)}</style>` : '') +
   (css ? `<style>${escapeStyleEnd(css)}</style>` : '') +
   `</head><body>${hardenLinks(html)}</body></html>`
 
@@ -95,5 +100,5 @@ export const htmlStepFrameAttributes = (input: HtmlStepDocumentInput): HtmlStepF
   sandbox: HTML_STEP_IFRAME_SANDBOX,
   srcDoc: buildHtmlStepDocument(input),
   referrerPolicy: 'no-referrer',
-  csp: htmlStepCsp(input.origin),
+  csp: htmlStepCsp(input.origin, input.theme?.loadsFonts),
 })
