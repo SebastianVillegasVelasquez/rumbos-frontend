@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, skipTour } from './support.ts'
 import { closingCard, closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The closing flow against the mock host: a student has no "Cierre" button and enters from the
@@ -48,7 +48,7 @@ const open = async (page: Page, query: string, status = closingStatus('required'
   const bubble = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
   await bubble.waitFor({ timeout: 8000 })
   await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
-  await app(page).getByRole('button', { name: 'Omitir' }).click()
+  await skipTour(page)
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 }
 
