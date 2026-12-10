@@ -172,7 +172,7 @@ export const StepHtml = ({ step, state, dispatch }: StepContext & { step: Welcom
     origin: assetsOrigin(API_BASE_URL, window.location.origin),
   })
   return (
-    <div className="flex flex-col gap-4 pt-4">
+    <div className="flow-doc flex flex-col gap-4 pt-4">
       <iframe
         title={text.html.frameTitle(step.title)}
         sandbox={attributes.sandbox}
@@ -228,7 +228,7 @@ export const StepPdf = ({
   const url = resolveImageUrl(doc.url)
   const inline = inlinePdfSupported()
   return (
-    <div className="flex flex-col gap-4 pt-4">
+    <div className="flow-doc flex flex-col gap-4 pt-4">
       <p className="px-[var(--flow-pad)] text-sm font-semibold text-ink-soft">
         {doc.title} · {text.pdf.pages(doc.pageCount)}
       </p>
