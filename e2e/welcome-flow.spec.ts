@@ -118,6 +118,53 @@ test.describe('welcome flow', () => {
       await expect(hostLog(page)).toContainText(`"stepKey":"${key}"`)
   })
 
+  // The welcome step may be anywhere: the order of the list is the order on screen, and
+  // "only the first time / every time" and mandatory steps work the same.
+  const welcomeStep = steps.steps[0]
+  const text = (key: string, title: string) => ({
+    type: 'html',
+    key,
+    title,
+    mandatory: true,
+    revision: 1,
+    html: `<p>${title}</p>`,
+    css: null,
+    ack: null,
+    minSeconds: 0,
+  })
+  const before = text('antes00001', 'Aviso previo')
+  const after = text('despues001', 'Cómo será tu recorrido')
+
+  for (const { name, list, show } of [
+    { name: 'after a text step', list: [before, welcomeStep, after], show: 'first_visit' },
+    { name: 'last', list: [before, after, welcomeStep], show: 'always' },
+  ]) {
+    test(`the welcome step ${name} (${show})`, async ({ page, context }) => {
+      await open(page, context, { ...steps, show, steps: list })
+      for (const [index, step] of list.entries()) {
+        await expect(dialog(page).getByRole('heading', { name: step.title })).toBeVisible()
+        await expect(dialog(page).getByText(`Paso ${index + 1} de 3:`)).toBeVisible()
+        // Only a welcome that opens the flow is drawn as the cover, without "Atrás".
+        if (index > 0)
+          await expect(dialog(page).getByRole('button', { name: 'Atrás' })).toBeEnabled()
+        await next(page).click()
+      }
+      await expect(dialog(page)).toHaveCount(0)
+      for (const step of list) await expect(hostLog(page)).toContainText(`"stepKey":"${step.key}"`)
+
+      await page.getByRole('button', { name: '(Re)load app' }).click()
+      await app(page)
+        .getByRole('button', { name: /^1/ })
+        .first()
+        .waitFor({ timeout: 5000 })
+        .then(() => app(page).getByRole('button', { name: /^1/ }).first().click())
+        .catch(() => undefined)
+      // The host's answer about the progress has to arrive before judging.
+      await page.waitForTimeout(3500)
+      await expect(dialog(page)).toHaveCount(show === 'always' ? 1 : 0)
+    })
+  }
+
   test('a viewer who finished does not see it again', async ({ page, context }) => {
     await open(page, context, steps)
     await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()

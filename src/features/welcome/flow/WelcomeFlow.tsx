@@ -42,7 +42,7 @@ import type { FlowSimulation } from './flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
 import { FlowStepper } from './FlowStepper.tsx'
-import { offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
+import { mayStartMusic, offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
 import { wantsFullStage } from './stagePolicy.ts'
 import { waitingText } from './waitingText.ts'
 import { isCertificateStep } from './certificate.ts'
@@ -161,11 +161,11 @@ const WelcomeFlow = ({
   )
   const beganRef = useRef(false)
   const beginMusic = useCallback(() => {
-    // The first primary button is the gesture that starts the music.
-    if (beganRef.current) return
+    // The first primary button, from the welcome on, is the gesture that starts the music.
+    if (beganRef.current || !mayStartMusic(steps, state.index)) return
     beganRef.current = true
     music.begin()
-  }, [music])
+  }, [music, steps, state.index])
   const hold = music.hold
 
   // The steps can change under an open flow: the state follows them, during render so that
@@ -263,7 +263,7 @@ const WelcomeFlow = ({
           <StepWelcome
             message={step.message}
             extra={
-              offersMusicChoice({ hasMusic, stepIndex: state.index }) ? (
+              offersMusicChoice({ hasMusic, stepType: step.type }) ? (
                 <FlowMusicChoice
                   on={preview ? previewOn : music.on}
                   track={track}

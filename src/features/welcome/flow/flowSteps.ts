@@ -234,15 +234,11 @@ export const validateFlow = (
     if (seen.has(step.key))
       problems.push({ path: `steps[${index}].key`, code: 'step_key_duplicate' })
     seen.add(step.key)
-    if (step.type === 'welcome' && index !== 0)
+    // Anywhere in the flow, but only one (the code keeps the backend's name).
+    if (step.type === 'welcome' && steps.findIndex((item) => item.type === 'welcome') !== index)
       problems.push({ path: `steps[${index}]`, code: 'welcome_step_position' })
     problems.push(...validateStep(step, index, context))
   })
-  if (
-    steps.filter((step) => step.type === 'welcome').length > 1 &&
-    !problems.some((p) => p.code === 'welcome_step_position')
-  )
-    problems.push({ path: 'steps', code: 'welcome_step_position' })
   if (steps.filter((step) => step.type === 'quiz').length > FLOW_LIMITS.quizMax)
     problems.push({ path: 'steps', code: 'quiz_too_many' })
   return problems

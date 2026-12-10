@@ -1188,7 +1188,7 @@ export const es = {
       refusals: {
         too_many: 'Un flujo puede tener hasta 12 pasos.',
         quiz_too_many: 'Un flujo puede tener hasta 3 evaluaciones.',
-        welcome_exists: 'Ya hay un mensaje de bienvenida; es el primer paso.',
+        welcome_exists: 'Ya hay un mensaje de bienvenida.',
         assessment_exists: 'Un flujo puede tener una sola evaluación.',
       },
       stepLabel: (n: number, type: string, title: string) => `Paso ${n}: ${type}, ${title}`,
@@ -1340,8 +1340,7 @@ export const es = {
         legacy_fields_with_steps: 'El formato anterior y los pasos no pueden usarse a la vez.',
         step_key_duplicate: 'Dos pasos comparten el mismo identificador.',
         step_type_invalid: 'El tipo de paso no es válido.',
-        welcome_step_position:
-          'El mensaje de bienvenida debe ser el primer paso y solo puede haber uno.',
+        welcome_step_position: 'Solo puede haber un mensaje de bienvenida.',
         html_forbidden_markup: 'El contenido tiene etiquetas o atributos que no se permiten.',
         css_forbidden:
           'El estilo tiene reglas que no se permiten (importaciones o recursos externos).',
