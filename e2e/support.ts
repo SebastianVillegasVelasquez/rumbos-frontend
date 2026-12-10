@@ -156,3 +156,13 @@ const unfold = async (button: ReturnType<typeof menuButton>) => {
 }
 export const openMenu = (page: Page) => unfold(menuButton(page))
 export const openTools = (page: Page) => unfold(toolsButton(page))
+
+// The guided tour starts by itself on a first visit, but waits while a card of the closing holds the
+// screen: skip it only when it shows up.
+export const skipTour = async (page: Page) => {
+  await page
+    .frameLocator('#frame-wrap iframe')
+    .getByRole('button', { name: 'Omitir' })
+    .click({ timeout: 3000 })
+    .catch(() => undefined)
+}

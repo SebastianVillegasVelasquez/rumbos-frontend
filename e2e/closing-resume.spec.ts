@@ -6,7 +6,7 @@ import {
   enterFromCard,
   serveClosingStatus,
 } from './closingStatus.ts'
-import { app, openMenu } from './support.ts'
+import { app, openMenu, skipTour } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // Where a student is on every load, one test per row of the states table
@@ -97,7 +97,7 @@ const closeIntro = async (page: Page) => {
   const note = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
   await note.waitFor({ timeout: 8000 })
   await note.getByRole('button', { name: 'Cerrar' }).first().click()
-  await app(page).getByRole('button', { name: 'Omitir' }).click()
+  await skipTour(page)
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 }
 
