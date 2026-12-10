@@ -62,6 +62,22 @@
   overscroll-behavior: contain;
 }
 
+/* In a filled card the step takes at least the whole body, so a document can
+   stretch down to the footer. */
+.flow-card[data-fill] .flow-card-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.flow-step {
+  flex: 1 0 auto;
+}
+.flow-step[data-hero] {
+  justify-content: center;
+}
+.flow-doc {
+  flex: 1 0 auto;
+}
+
 .flow-card-foot {
   flex: none;
   display: flex;
@@ -75,7 +91,8 @@
 
 /* The reading column: wide on a large card, never an endless line. */
 .flow-title-zone,
-.flow-pad {
+.flow-pad,
+.flow-doc {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--flow-column);
@@ -210,21 +227,18 @@
 }
 /* ---- embedded documents ------------------------------------------------------------ */
 
-/* The author's text and the PDF fill the card edge to edge: the card is the only
-   frame, so a step is never a card inside a card. A sandboxed frame without
-   scripts cannot report its content height, so the height comes from the room
-   the window leaves (never under 240 px; the frame scrolls its own content). */
+/* The author's text and the PDF fill the reading column down to the footer: the
+   card is the only frame, so a step is never a card inside a card. A sandboxed
+   frame without scripts cannot report its content height, so it takes the room
+   the card leaves (never under --flow-frame-min) and scrolls its own content:
+   the card around it does not scroll as well. */
 .flow-frame {
   display: block;
+  flex: 1 1 0;
   width: 100%;
+  min-height: var(--flow-frame-min, 200px);
   border: 0;
   background: #fff;
-  height: clamp(220px, calc(100vh - 480px), 640px);
-}
-@supports (height: 1dvh) {
-  .flow-frame {
-    height: clamp(220px, calc(100dvh - 480px), 640px);
-  }
 }
 
 /* ---- preferences ------------------------------------------------------------------- */
