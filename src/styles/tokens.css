@@ -237,7 +237,7 @@
 
   /* Focus is never removed: 3px primary outline, 3px offset */
   :focus-visible {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-focus, var(--color-primary));
     outline-offset: 3px;
   }
 }

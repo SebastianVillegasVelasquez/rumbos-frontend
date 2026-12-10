@@ -5,7 +5,7 @@ import { brandName, sharedTheme } from './brand.ts'
 import { fontVars } from './fonts.ts'
 import { htmlThemeCss } from './htmlTheme.ts'
 import { hexToOklch, oklchToHex } from './oklch.ts'
-import { AA_TEXT, AA_UI, COMPONENT_COLORS, deriveTheme, textOn } from './palette.ts'
+import { AA_TEXT, AA_UI, COMPONENT_COLORS, DARK_STAGE, deriveTheme, textOn } from './palette.ts'
 import type { LevelTheme } from './types.ts'
 
 const CHOICES = [
@@ -42,6 +42,9 @@ test('every derived pair meets AA, whatever color is chosen', () => {
         [vars['--color-on-header'], vars['--color-header'], AA_TEXT],
         [vars['--color-sun-dark'], vars['--color-sun-tint'], AA_TEXT],
         [vars['--color-line'], surface, AA_UI],
+        [vars['--color-focus'], surface, AA_UI],
+        [vars['--color-focus'], paper, AA_UI],
+        [vars['--color-focus'], DARK_STAGE, AA_UI],
       ]
       for (const [fg, bg, ratio] of pairs)
         assert.ok(
