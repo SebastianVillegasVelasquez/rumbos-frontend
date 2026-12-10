@@ -45,6 +45,21 @@ export function darkenUntil(color: string, backgrounds: string[], ratio: number)
   return hex
 }
 
+// The dark stage behind the welcome and the HUD (tokens.css scrims).
+export const DARK_STAGE = '#0a0f1e'
+
+// A focus ring is drawn over light cards and over the dark stage alike: one tone
+// of the hue that is seen on both (`line` already is on the light ones).
+function lightenUntil(color: string, background: string, ratio: number): string {
+  const base = hexToOklch(color)
+  let hex = color
+  for (let l = base.l; l < 1 && contrastRatio(hex, background) < ratio;) {
+    l += 0.01
+    hex = oklchToHex({ ...base, l: Math.min(1, l) })
+  }
+  return hex
+}
+
 // The more readable of ink and white on a fill. When neither reaches AA (a mid
 // tone) black does, since white did not.
 export function textOn(fill: string): string {
@@ -96,6 +111,7 @@ export function deriveTheme(theme: LevelTheme | null | undefined): DerivedTheme 
     '--color-sun-tint': tint(component, 0.93, 0.09),
     '--color-primary-tint': tint(primary, 0.95, 0.03),
     '--color-line': line,
+    '--color-focus': lightenUntil(line, DARK_STAGE, AA_UI),
     '--color-header': header,
     '--color-on-header': textOn(header),
     '--color-header-ghost': textOn(header),
