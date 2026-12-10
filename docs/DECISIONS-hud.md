@@ -674,7 +674,7 @@ picture-in-picture`: `encrypted-media` is gone (the embeds play without it, and 
 - **The welcome step has no "obligatorio" checkbox.** It is a message with one button; its
   completion is the press. Other steps start mandatory when the editor creates them.
 - **Duplicating resets the revision to 1** and gives a new key: a copy is a new step for
-  progress purposes. A welcome step is never duplicated (only one, only first).
+  progress purposes. A welcome step is never duplicated (only one; it may be anywhere in the flow).
 - **The secure-window warning is fixed text on every quiz step**, shown whether or not a
   quiz is linked (the editor cannot know the quiz setting).
 - **PDF picker lists the tenant's documents** and uploads through the generic asset

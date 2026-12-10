@@ -262,7 +262,7 @@ PDF page limit (200).
 The studio tab "Flujo de bienvenida" (replacing "Bienvenida" on a backend with flows):
 
 - Add, duplicate, delete and move steps with buttons (so the keyboard works). The
-  welcome step is always first and unique; at most 12 steps and 3 quizzes.
+  welcome step is unique and moves like any other; at most 12 steps and 3 quizzes.
 - A form per type. HTML has starter templates (Reglas, Acuerdo, Instrucciones) and a live
   preview in the same sandboxed frame students get. PDF needs the rights declaration and
   warns about confidentiality. The quiz picker lists the course quizzes, has a
