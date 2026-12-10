@@ -60,13 +60,14 @@ describe('adding steps', () => {
 })
 
 describe('moving, duplicating, deleting', () => {
-  it('moves a step by one and keeps the welcome step first', () => {
+  it('moves any step by one, the welcome step included', () => {
     const steps = flow('welcome', 'video', 'html')
     assert.deepEqual(types(moveStep(steps, 2, -1)), ['welcome', 'html', 'video'])
-    assert.equal(canMove(steps, 1, -1), false, 'nothing above the welcome step')
-    assert.equal(canMove(steps, 0, 1), false, 'the welcome step does not move')
+    assert.deepEqual(types(moveStep(steps, 1, -1)), ['video', 'welcome', 'html'])
+    assert.deepEqual(types(moveStep(steps, 0, 1)), ['video', 'welcome', 'html'])
+    assert.deepEqual(types(moveStep(moveStep(steps, 0, 1), 1, 1)), ['video', 'html', 'welcome'])
+    assert.equal(canMove(steps, 0, -1), false, 'not before the start')
     assert.equal(canMove(steps, 2, 1), false, 'not past the end')
-    assert.deepEqual(types(moveStep(steps, 1, -1)), ['welcome', 'video', 'html'])
   })
   it('duplicates with a new key, a copy title and revision 1', () => {
     const steps = updateStep(flow('html'), 0, { title: 'Reglas', revision: 4 })

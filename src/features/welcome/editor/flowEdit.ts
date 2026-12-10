@@ -10,7 +10,7 @@ import { newStepKey } from '../flow/flowSteps.ts'
 // The editor's operations on the list of steps, pure so they can be tested: add,
 // duplicate, delete, move, change, ask again. Every one returns a new list and
 // keeps the rules the backend enforces: at most 12 steps, at most 3 quizzes, a
-// single welcome step and only in the first place, unique keys.
+// single welcome step (anywhere in the flow), unique keys.
 
 export interface NewStepLabels {
   welcome: string
@@ -76,7 +76,7 @@ export const createStep = (
   }
 }
 
-// Insert a step: a welcome step always goes first, the others at the end.
+// Insert a step: a welcome step starts first (it can be moved), the others at the end.
 export const addStep = (steps: readonly WelcomeStep[], step: WelcomeStep): WelcomeStep[] =>
   step.type === 'welcome' ? [step, ...steps] : [...steps, step]
 
@@ -103,12 +103,9 @@ export const duplicateStep = (
 export const deleteStep = (steps: readonly WelcomeStep[], index: number): WelcomeStep[] =>
   steps.filter((_, position) => position !== index)
 
-// The welcome step stays first: it cannot move, and nothing moves above it.
 export const canMove = (steps: readonly WelcomeStep[], index: number, delta: -1 | 1): boolean => {
   const target = index + delta
-  if (target < 0 || target >= steps.length || index < 0) return false
-  if (steps[index].type === 'welcome' || steps[target].type === 'welcome') return false
-  return true
+  return index >= 0 && target >= 0 && target < steps.length
 }
 
 export const moveStep = (
