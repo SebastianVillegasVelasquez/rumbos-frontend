@@ -4,6 +4,7 @@
 // If-Match), an asset library. Contract v2: several maps ("levels") per course, map settings/appearance,
 // procedural and image skins, and an asset store for backgrounds/bubble art.
 
+import type { LevelTheme } from '../../theme/types.ts'
 import type { BubbleKind, Content } from '../../content/contentTypes.ts'
 
 export type BubbleStatus = 'locked' | 'no_complete' | 'in_progress' | 'complete'
@@ -63,6 +64,7 @@ export interface CourseMapSummary {
   bubbleCount: number
   completeCount: number
   publication: PublicationBadge
+  theme?: LevelTheme | null
   createdAt: string
   updatedAt: string
 }
@@ -120,6 +122,9 @@ export interface MapSettings {
   failure?: MapJourneyText | null
   exhausted?: MapJourneyText | null
   routeInstructions?: MapJourneyText | null
+  // The level's look and brand name. Null or absent: the original ones; a
+  // backend that predates themes never sends the key (the editor hides the tab).
+  theme?: LevelTheme | null
 }
 
 export type MapJourneyText = MapCongratulationsText
@@ -458,6 +463,7 @@ export interface CourseMapCreate {
   moodleCourseId: number
   imageUrl: string
   moodleSectionId?: number
+  theme?: LevelTheme
 }
 
 export type BubbleCreate =
@@ -592,7 +598,7 @@ export type ImageAssetKind = 'background' | 'bubble' | 'image'
 
 // Contract: audio assets (background music). Their `url` is "/assets/{id}" and
 // supports HTTP Range requests (iOS Safari will not play audio without them).
-export type AssetKind = ImageAssetKind | 'audio' | 'document'
+export type AssetKind = ImageAssetKind | 'audio' | 'document' | 'font'
 
 export type AudioMime = 'audio/mpeg' | 'audio/mp4'
 
@@ -747,6 +753,7 @@ export interface PublishedMapSummary {
   completeCount: number
   publicationNumber: number
   publishedAt: string
+  theme?: LevelTheme | null
 }
 
 export interface PublishedMapListParams {

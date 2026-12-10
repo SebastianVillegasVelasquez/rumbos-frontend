@@ -458,7 +458,7 @@ const ResultStep = ({
           ))}
         </ul>
       )}
-      <p className="border-strong rounded-md bg-accent p-3 text-sm font-bold text-ink">
+      <p className="border-strong rounded-md bg-accent p-3 text-sm font-bold text-on-accent">
         {text.result.reminder}
       </p>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
