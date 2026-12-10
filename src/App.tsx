@@ -1534,7 +1534,9 @@ export function AppShell() {
                   siblingLevels.length > 1 ? () => navigate({ name: 'home' }) : undefined
                 }
                 tourEligible={!exitPreview && !shownContentBubble && !stageTaken}
-                tourHidden={showClosingCard || journeyBlocked}
+                tourHidden={
+                  showClosingCard || journeyBlocked || stageTaken || Boolean(shownContentBubble)
+                }
                 tourMemory={{
                   hostRemembers: getHostTour().remembers,
                   hostDone: getHostTour().done,
