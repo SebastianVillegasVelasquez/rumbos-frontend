@@ -319,7 +319,7 @@ export const ExamRunner = ({
     <div className="flow-stage relative">
       <div
         className="flow-card"
-        data-wide="true"
+        data-fill
         role="group"
         aria-label={title}
         aria-busy={submitting || state.phase === 'starting'}
