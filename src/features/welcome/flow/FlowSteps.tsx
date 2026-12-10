@@ -1,3 +1,4 @@
+import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
 import {
   useCallback,
   useEffect,
@@ -166,7 +167,9 @@ export const AckCheckbox = ({
 }
 
 export const StepHtml = ({ step, state, dispatch }: StepContext & { step: WelcomeHtmlStep }) => {
+  const theme = useHtmlTheme()
   const attributes = htmlStepFrameAttributes({
+    theme,
     html: step.html,
     css: step.css,
     origin: assetsOrigin(API_BASE_URL, window.location.origin),
@@ -237,7 +240,7 @@ export const StepPdf = ({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border-strong bg-accent px-4 text-sm font-bold text-ink"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border-strong bg-accent px-4 text-sm font-bold text-on-accent"
         >
           <ExternalLink size={16} aria-hidden />
           {text.pdf.open}
