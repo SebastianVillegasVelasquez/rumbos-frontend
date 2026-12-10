@@ -237,9 +237,7 @@ const WelcomeCurtain = ({
         <div
           ref={columnRef}
           className={`m-auto flex w-full max-w-2xl flex-col items-center gap-5 px-4 text-center ${
-            inVideo
-              ? 'py-4'
-              : 'py-14 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:py-3'
+            inVideo ? 'py-4' : 'py-14'
           } ${dataSaver ? '' : 'welcome-in'}`}
         >
           {inVideo && src && video ? (
@@ -291,7 +289,7 @@ const WelcomeCurtain = ({
             <>
               <h1
                 id="welcome-title"
-                className="font-heading text-3xl font-extrabold text-balance break-words sm:text-5xl [@media(max-height:480px)]:text-2xl"
+                className="font-heading text-3xl font-extrabold text-balance break-words sm:text-5xl"
               >
                 {title}
               </h1>
@@ -303,7 +301,7 @@ const WelcomeCurtain = ({
                   {welcome.message}
                 </p>
               )}
-              <div className="flex flex-col items-center gap-3 pt-2 [@media(max-height:480px)]:gap-2 [@media(max-height:480px)]:pt-0">
+              <div className="flex flex-col items-center gap-3 pt-2">
                 <Button ref={primaryRef} variant="secondary" onClick={showPlay ? play : enter}>
                   {showPlay ? <Play size={18} strokeWidth={3} aria-hidden /> : null}
                   {labelOf('primary')}

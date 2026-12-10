@@ -1,12 +1,10 @@
 /* The welcome flow's stage and card. Colors, radii and spacing come from
    tokens.css; this file only arranges them.
-   - The stage fills the host box and centers one card in it, leaving --win-gap
-     around it.
-   - A card with data-fill (the flow and the exam) takes the whole stage, up to
-     --win-max-w by --win-max-h. Without it (the trainer's short cards) it sizes
-     to its content, 960 px wide at most.
-   - Either way it scrolls inside (header and footer stay put), so the primary
-     action is always reachable. Reading content sits in a centered column. */
+   - The stage fills the host box and centers one card in it.
+   - The card sizes to its content, never to the viewport: it grows up to the
+     stage's height and then scrolls inside (header and footer stay put), so the
+     primary action is always reachable.
+   - Text and HTML steps are 840 px wide, video, document and quiz steps 960 px. */
 
 .flow-stage {
   display: flex;
@@ -15,17 +13,16 @@
   min-height: 0;
   flex: 1 1 auto;
   box-sizing: border-box;
-  padding: max(var(--win-gap), env(safe-area-inset-top, 0px))
-    max(var(--win-gap), env(safe-area-inset-right, 0px))
-    max(var(--win-gap), env(safe-area-inset-bottom, 0px))
-    max(var(--win-gap), env(safe-area-inset-left, 0px));
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+    max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
 
 .flow-card {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(100%, 960px);
+  width: min(92vw, 840px);
+  max-width: 100%;
   max-height: 100%;
   overflow: hidden;
   border-radius: var(--radius-lg);
@@ -33,9 +30,8 @@
   color: var(--color-ink);
   box-shadow: var(--shadow-flow);
 }
-.flow-card[data-fill] {
-  width: min(100%, var(--win-max-w));
-  height: min(100%, var(--win-max-h));
+.flow-card[data-wide='true'] {
+  width: min(92vw, 960px);
 }
 
 /* Brand header zone: navy with a yellow edge, holding the progress. */
@@ -46,9 +42,8 @@
   background: var(--color-ink);
   color: var(--color-surface);
 }
-/* The host puts its exit in the top-right 64x64 corner of the window: below this
-   width a filled card reaches under it (--win-max-w + 2 x 64). */
-@media (max-width: 1567.98px) {
+/* The host puts its exit in the top-right 64x64 corner of the window. */
+@media (max-width: 1100px) {
   .flow-card-head {
     padding-right: max(var(--flow-pad), 64px);
   }
@@ -62,23 +57,6 @@
   overscroll-behavior: contain;
 }
 
-/* In a filled card the step takes at least the whole body, so a document can
-   stretch down to the footer. */
-.flow-card[data-fill] .flow-card-scroll {
-  display: flex;
-  flex-direction: column;
-  container-type: size; /* so a video can measure the room of the body (cqh) */
-}
-.flow-step {
-  flex: 1 0 auto;
-}
-.flow-step[data-hero] {
-  justify-content: center;
-}
-.flow-doc {
-  flex: 1 0 auto;
-}
-
 .flow-card-foot {
   flex: none;
   display: flex;
@@ -88,16 +66,6 @@
   padding: 14px var(--flow-pad);
   border-top: var(--bw-soft) solid var(--color-ink);
   background: var(--color-surface-muted);
-}
-
-/* The reading column: wide on a large card, never an endless line. */
-.flow-title-zone,
-.flow-pad,
-.flow-doc {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--flow-column);
-  margin-inline: auto;
 }
 
 /* The title zone has no bottom padding: the body under it brings a smaller top. */
@@ -114,11 +82,10 @@
   overflow-wrap: anywhere;
 }
 
-/* Reading text: 16 px at least, growing with the window and with the reader's text
-   size, 1.6 line height, 75 characters per line. */
+/* Reading text: 16 px at least, 1.6 line height, 65 characters per line. */
 .flow-prose {
-  max-width: 75ch;
-  font-size: clamp(1rem, 0.85rem + 0.25vw, 1.25rem);
+  max-width: 65ch;
+  font-size: max(1rem, 1.0625rem);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -187,24 +154,15 @@
 
 /* ---- video poster ------------------------------------------------------------------ */
 
-/* The video is as large as the card's body lets it be, in both directions, so a
-   laptop window shows it whole without scrolling. It has a floor: on a short window
-   (a course frame of 500 px) the card scrolls instead of shrinking the video to
-   about 400 px. --flow-video-reserve is what shares the body with it: the title,
-   the paddings and the captions line. Without container units it takes the width of
-   the column. The curtain keeps the shared rule. */
+/* The video is sized by WIDTH first: the card's content width, 16:9. The shared
+   .video-panel caps its width by the window height, which on a short window (a
+   laptop with the Moodle bars, a course frame of 500 px) shrank the video to about
+   400 px and left the card half empty. Here the card scrolls instead (its header
+   and footer stay put), so a short window costs a little scrolling, never the
+   size. The curtain keeps the shared rule. */
 .video-panel.flow-poster,
 .video-panel.flow-video-box {
   width: 100%;
-}
-@supports (height: 1cqh) {
-  .flow-card[data-fill] .video-panel.flow-poster,
-  .flow-card[data-fill] .video-panel.flow-video-box {
-    width: max(
-      min(100%, var(--flow-video-floor, 560px)),
-      min(100%, calc((100cqh - var(--flow-video-reserve, 8rem)) * 16 / 9))
-    );
-  }
 }
 
 .flow-poster {
@@ -237,92 +195,33 @@
 }
 /* ---- embedded documents ------------------------------------------------------------ */
 
-/* The author's text and the PDF fill the reading column down to the footer: the
-   card is the only frame, so a step is never a card inside a card. A sandboxed
-   frame without scripts cannot report its content height, so it takes the room
-   the card leaves (never under --flow-frame-min) and scrolls its own content:
-   the card around it does not scroll as well. */
+/* The author's text and the PDF fill the card edge to edge: the card is the only
+   frame, so a step is never a card inside a card. A sandboxed frame without
+   scripts cannot report its content height, so the height comes from the room
+   the window leaves (never under 240 px; the frame scrolls its own content). */
 .flow-frame {
   display: block;
-  flex: 1 1 0;
   width: 100%;
-  min-height: var(--flow-frame-min, 200px);
   border: 0;
   background: #fff;
+  height: clamp(220px, calc(100vh - 480px), 640px);
+}
+@supports (height: 1dvh) {
+  .flow-frame {
+    height: clamp(220px, calc(100dvh - 480px), 640px);
+  }
 }
 
 /* ---- preferences ------------------------------------------------------------------- */
 
-/* ---- short windows: the chrome gives its height to the content ------------------- */
-
-/* A laptop or less. The header stays tall enough to keep what is under it clear of
-   the host's 64 px exit corner; buttons keep their 44 px. */
-@media (max-height: 800px) {
-  .flow-card-head {
-    box-sizing: border-box;
-    min-height: calc(64px - var(--win-gap));
-    padding-top: 8px;
-    padding-bottom: 6px;
-  }
-  .flow-card-foot {
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-  .flow-title-zone {
-    padding-top: 16px;
-  }
-  .flow-title {
-    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  }
-  .flow-pad {
-    padding-top: 12px;
-    padding-bottom: 16px;
-  }
-  .flow-doc {
-    gap: 8px;
-    padding-top: 8px;
-  }
-  .flow-doc > div:last-child {
-    padding-bottom: 12px;
-  }
-}
-
-/* A phone in landscape: everything as small as it can be. */
 @media (max-height: 480px) {
-  .flow-card {
-    --flow-frame-min: 140px;
-    --flow-video-floor: 440px; /* 248 px tall: still whole in the body, after a scroll */
-    --flow-video-reserve: 6rem;
-  }
   .flow-card-head {
-    padding-top: 4px;
-    padding-bottom: 2px;
-    border-top-width: 4px;
-  }
-  .flow-card-foot {
-    padding-top: 6px;
+    padding-top: 8px;
     padding-bottom: 6px;
   }
-  .flow-title-zone {
+  .flow-card-foot {
     padding-top: 8px;
-  }
-  .flow-title {
-    font-size: 1.125rem;
-  }
-  .flow-doc > div:last-child {
     padding-bottom: 8px;
-  }
-}
-
-/* ---- a phone held upright: the window is the screen --------------------------------- */
-
-@media (max-width: 600px) and (orientation: portrait) {
-  .flow-stage:has(> .flow-card[data-fill]) {
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-  }
-  .flow-card[data-fill] {
-    border-radius: 0;
   }
 }
 

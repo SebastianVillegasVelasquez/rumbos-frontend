@@ -16,8 +16,8 @@ export const ActivityModal = ({ activity, onClose }: ActivityModalProps) => {
     <RadixDialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
-        <RadixDialog.Content className="fixed left-1/2 top-1/2 z-50 flex h-[calc(100dvh-2*var(--win-gap))] max-h-[var(--win-max-h)] w-[min(calc(100vw-2*var(--win-gap)),var(--win-max-w))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden border-strong rounded-lg bg-surface shadow-lg focus:outline-none max-sm:portrait:h-dvh max-sm:portrait:max-h-none max-sm:portrait:w-screen max-sm:portrait:rounded-none">
-          <div className="flex items-center justify-between gap-3 border-b-soft px-3 py-3 sm:px-4 [@media(max-height:480px)]:py-1">
+        <RadixDialog.Content className="fixed left-1/2 top-1/2 z-50 flex h-[calc(100dvh-2.5rem)] w-[min(calc(100vw-2.5rem),64rem)] sm:h-[80dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden border-strong rounded-lg bg-surface shadow-lg focus:outline-none">
+          <div className="flex items-center justify-between gap-3 border-b-soft px-3 py-3 sm:px-4">
             <RadixDialog.Title className="min-w-0 truncate font-heading font-extrabold text-ink">
               {activity?.name}
             </RadixDialog.Title>
