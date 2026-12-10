@@ -1,3 +1,6 @@
+import { useThemeSlot } from '../../theme/store.ts'
+import { ThemeTab } from '../../theme/editor/ThemeTab.tsx'
+import { themeEs } from '../../../i18n/theme.es.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Select } from '../../../components/ui/Select.tsx'
 import { ChevronUp, ChevronDown, Play, RotateCcw, Zap } from 'lucide-react'
@@ -42,6 +45,7 @@ import type {
 } from '../data/types.ts'
 
 const TABS: Tab[] = [
+  'theme',
   'bubbles',
   'map',
   'ambient',
@@ -55,6 +59,7 @@ const TABS: Tab[] = [
 ]
 
 type Tab =
+  | 'theme'
   | 'bubbles'
   | 'map'
   | 'ambient'
@@ -128,6 +133,14 @@ export const AppearanceStudio = ({
   // The trainer and the assessments exist only where the backend sends their keys.
   const trainingAvailable = trainingSupported(courseMap.settings)
 
+  // A backend that predates themes never sends the key.
+  const themeSupported = 'theme' in courseMap.settings
+  // Live preview: while the theme differs from the saved one, the app wears the draft.
+  const draftTheme = sameJson(settings.theme, courseMap.settings.theme)
+    ? undefined
+    : (settings.theme ?? null)
+  useThemeSlot('preview', draftTheme)
+
   // Re-sync the draft whenever a fresh save lands (new updatedAt), but
   // never while the panel is mid-edit otherwise - it would stomp on
   // whatever the user is typing.
@@ -196,12 +209,15 @@ export const AppearanceStudio = ({
     .filter((t) => t !== 'welcome' || welcomeSupported)
     .filter((t) => t !== 'closing' || closingSupported)
     .filter((t) => t !== 'training' || trainingAvailable)
+    .filter((t) => t !== 'theme' || themeSupported)
   const tabItems = visibleTabs.map((t) => ({
     id: t,
     label:
-      t === 'welcome' && courseMap.welcomeDocuments !== undefined
-        ? es.studio.flow.tab
-        : es.studio.tabs[t],
+      t === 'theme'
+        ? themeEs.tab
+        : t === 'welcome' && courseMap.welcomeDocuments !== undefined
+          ? es.studio.flow.tab
+          : es.studio.tabs[t],
   }))
 
   const footer = (
@@ -268,6 +284,12 @@ export const AppearanceStudio = ({
               skinRules={skinRules}
               onSetDefaultSkin={setDefaultSkinId}
               onSetTypeRule={setTypeRule}
+            />
+          )}
+          {tab === 'theme' && themeSupported && (
+            <ThemeTab
+              value={settings.theme ?? { preset: 'rumbos' }}
+              onChange={(theme) => setSettings({ ...settings, theme })}
             />
           )}
           {tab === 'map' && (
