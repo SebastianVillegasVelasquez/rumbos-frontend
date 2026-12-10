@@ -29,7 +29,7 @@ export const OverflowMenu = ({ label, items, className = '' }: OverflowMenuProps
         type="button"
         aria-label={label}
         title={label}
-        className={`border-soft inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface text-ink hover:bg-accent ${className}`}
+        className={`border-soft inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-surface text-ink hover:bg-accent hover:text-on-accent ${className}`}
       >
         <Ellipsis size={18} strokeWidth={3} aria-hidden />
       </button>

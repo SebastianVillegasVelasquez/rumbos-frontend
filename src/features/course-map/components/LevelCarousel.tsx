@@ -1,3 +1,4 @@
+import type { LevelTheme } from '../../theme/types.ts'
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { ChevronUp, ChevronDown, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Card, Badge } from '../../../components/ui/Card.tsx'
@@ -18,6 +19,7 @@ export interface LevelItem {
   bubbleCount: number
   completeCount: number
   publication?: PublicationBadge
+  theme?: LevelTheme | null
 }
 
 type BadgeTone = 'slate' | 'sun' | 'teal' | 'leaf'
