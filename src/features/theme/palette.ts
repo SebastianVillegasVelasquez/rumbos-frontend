@@ -98,6 +98,7 @@ export function deriveTheme(theme: LevelTheme | null | undefined): DerivedTheme 
     '--color-line': line,
     '--color-header': header,
     '--color-on-header': textOn(header),
+    '--color-header-ghost': textOn(header),
   }
   if (fontur) {
     vars['--color-surface'] = surface
