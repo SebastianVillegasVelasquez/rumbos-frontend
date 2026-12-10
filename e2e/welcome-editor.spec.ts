@@ -69,11 +69,17 @@ test.describe('welcome flow editor', () => {
     await expect(tab.getByText(/ventana segura/)).toBeVisible()
     await expect(tab.getByText(/Hay pasos de evaluación sin vincular/)).toBeVisible()
 
-    // Moving: the welcome step stays first.
-    await expect(tab.getByRole('button', { name: /^Subir paso: Bienvenida/ })).toBeDisabled()
+    // Moving: any step goes anywhere, the welcome step included.
     await tab.getByRole('button', { name: /^Subir paso: Evaluación/ }).click()
-    const titles = await tab.locator('ol[aria-label="Flujo de bienvenida"] > li').allInnerTexts()
-    expect(titles[1]).toContain('Evaluación')
+    const items = tab.locator('ol[aria-label="Flujo de bienvenida"] > li')
+    expect((await items.allInnerTexts())[1]).toContain('Evaluación')
+    await tab.getByRole('button', { name: /^Bajar paso: (Mensaje de b|B)ienvenida/ }).click()
+    expect((await items.allInnerTexts())[1]).toContain('ienvenida')
+    await tab
+      .getByRole('button', { name: /^Subir paso: Texto/ })
+      .first()
+      .click()
+    expect((await items.allInnerTexts())[2]).toContain('ienvenida')
   })
 
   test('an html step starts from a template, previews sandboxed, and passes validation', async ({

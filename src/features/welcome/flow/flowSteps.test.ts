@@ -138,14 +138,12 @@ describe('flow validation mirrors the backend codes', () => {
       { path: 'steps[1].key', code: 'step_key_duplicate' },
     ])
   })
-  it('a welcome step must be the only one and first', () => {
+  it('a welcome step may be anywhere, but there is only one', () => {
     assert.deepEqual(codes(flow([welcomeStep('welcome01'), html()])), [])
-    assert.deepEqual(codes(flow([html(), welcomeStep('welcome01')])), ['welcome_step_position'])
-    assert.ok(
-      codes(flow([welcomeStep('welcome01'), welcomeStep('welcome02')])).includes(
-        'welcome_step_position'
-      )
-    )
+    assert.deepEqual(codes(flow([html(), welcomeStep('welcome01')])), [])
+    assert.deepEqual(validateFlow(flow([welcomeStep('welcome01'), welcomeStep('welcome02')])), [
+      { path: 'steps[1]', code: 'welcome_step_position' },
+    ])
   })
   it('an unknown step type', () => {
     const odd = { ...html(), type: 'game' } as unknown as WelcomeStep

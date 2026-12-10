@@ -26,15 +26,21 @@ export const musicChoiceView = ({
   hint: text.hint,
 })
 
-// The control is offered only when the map has a track, and only on the first
-// step: the choice is made once, at the welcome.
+// The control is offered only when the map has a track, and only on the welcome
+// step, wherever it is: the choice is made once, at the welcome.
 export const offersMusicChoice = ({
   hasMusic,
-  stepIndex,
+  stepType,
 }: {
   hasMusic: boolean
-  stepIndex: number
-}): boolean => hasMusic && stepIndex === 0
+  stepType: string
+}): boolean => hasMusic && stepType === 'welcome'
+
+// Does a button of this step start the music? Not before the welcome has been
+// reached, so nothing sounds before the student was asked. A flow without a
+// welcome step, or that starts with it, starts it from the first button.
+export const mayStartMusic = (steps: readonly { type: string }[], index: number): boolean =>
+  index >= steps.findIndex((step) => step.type === 'welcome')
 
 // The editor's preview plays nothing and stores nothing, but its switch must still
 // answer. It keeps its own state in memory, starting where a student's switch
