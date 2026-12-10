@@ -52,6 +52,19 @@ const sameRect = (a: Rect | null, b: Rect | null) =>
     a.width === b.width &&
     a.height === b.height)
 
+// Where a button of the map is, relative to the stage; null while it is not on screen.
+const buttonRect = (root: HTMLElement, id: string): Rect | null => {
+  const rect = root.querySelector<HTMLElement>(`[data-tour="${id}"]`)?.getBoundingClientRect()
+  if (!rect || rect.width <= 0 || rect.height <= 0) return null
+  const box = root.getBoundingClientRect()
+  return {
+    left: rect.left - box.left,
+    top: rect.top - box.top,
+    width: rect.width,
+    height: rect.height,
+  }
+}
+
 // One of the states drawn as the map draws it, for a step that has no real bubble to point at.
 const Swatch = ({ state }: { state: 'locked' | 'inProgress' | 'complete' }) => (
   <svg
@@ -234,15 +247,7 @@ const TourCard = ({
         )
         let next: Rect | null = null
         if (step.part === 'buttons' || step.id === 'next') {
-          const element = root.querySelector<HTMLElement>(`[data-tour="${step.id}"]`)
-          const rect = element?.getBoundingClientRect()
-          if (rect && rect.width > 0 && rect.height > 0)
-            next = {
-              left: rect.left - box.left,
-              top: rect.top - box.top,
-              width: rect.width,
-              height: rect.height,
-            }
+          next = buttonRect(root, step.id)
         } else if (spot && layout.container) {
           const from = layout.container.getBoundingClientRect()
           next = {
@@ -265,9 +270,16 @@ const TourCard = ({
   const missing = (step.part === 'buttons' || step.id === 'next') && target === null
   useEffect(() => {
     if (!missing) return
-    const timer = window.setTimeout(() => (direction === 1 ? onNext() : onBack()), 400)
+    const timer = window.setTimeout(() => {
+      // Not measured yet is not the same as not there: a slow device may not have drawn a
+      // frame in this time, and the step must not be skipped for that.
+      const root = stageRef.current
+      if (root && buttonRect(root, step.id)) return
+      if (direction === 1) onNext()
+      else onBack()
+    }, 400)
     return () => window.clearTimeout(timer)
-  }, [missing, direction, onNext, onBack])
+  }, [missing, direction, onNext, onBack, step.id, stageRef])
 
   useEffect(() => {
     nextRef.current?.focus()
