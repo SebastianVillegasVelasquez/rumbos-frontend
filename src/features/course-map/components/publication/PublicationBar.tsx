@@ -55,7 +55,7 @@ const SaveStatus = ({
       role="status"
       aria-label={aria}
       title={label}
-      className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-ink"
+      className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-[color:var(--publication-ink,var(--color-ink))]"
     >
       <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} />
       <span className="max-w-[9.5rem] truncate max-[560px]:hidden">{label}</span>

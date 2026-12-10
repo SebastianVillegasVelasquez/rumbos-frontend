@@ -34,7 +34,7 @@ export const Drawer = ({ open, onOpenChange, title, description, children }: Dra
           </div>
           <RadixDialog.Close
             aria-label={es.app.close}
-            className="border-soft inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-surface text-ink hover:bg-accent"
+            className="border-soft inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-surface text-ink hover:bg-accent hover:text-on-accent"
           >
             <X size={20} strokeWidth={3} />
           </RadixDialog.Close>
