@@ -207,26 +207,43 @@ test.describe('guided tour', () => {
       await setUp(page, { frame })
       await load(page)
       await walk(page, async (n, name) => {
-        const spot = app(page).getByTestId('tour-spotlight')
-        const box = await spot.boundingBox()
-        const card = await tour(page).boundingBox()
-        expect(card, `card at ${n} ${name}`).not.toBeNull()
-        // A step that points at nothing dims everything: no hole to keep clear.
-        if (!box || !card) return
-        const stage = await app(page).locator('body').boundingBox()
-        if (stage && box.width >= stage.width - 1) return
-        const overlap =
-          card.x < box.x + box.width &&
-          card.x + card.width > box.x &&
-          card.y < box.y + box.height &&
-          card.y + card.height > box.y
-        expect(
-          overlap,
-          `step ${n} ${name}: card ${JSON.stringify(card)} hole ${JSON.stringify(box)}`
-        ).toBe(false)
+        // The highlight moves on the next frame: wait for it to settle on this step.
+        await expect
+          .poll(
+            async () => {
+              const box = await app(page).getByTestId('tour-spotlight').boundingBox()
+              const card = await tour(page).boundingBox()
+              if (!card) return 'no card'
+              // A step that points at nothing dims everything: no hole to keep clear.
+              const stage = await app(page).locator('body').boundingBox()
+              if (!box || (stage && box.width >= stage.width - 1)) return 'clear'
+              const overlap =
+                card.x < box.x + box.width &&
+                card.x + card.width > box.x &&
+                card.y < box.y + box.height &&
+                card.y + card.height > box.y
+              return overlap ? `card ${JSON.stringify(card)} hole ${JSON.stringify(box)}` : 'clear'
+            },
+            { message: `step ${n} ${name}` }
+          )
+          .toBe('clear')
       })
     })
   }
+
+  test('a slow device does not skip steps that are there', async ({ page }) => {
+    // Every frame arrives later than the wait for a missing button.
+    await page.addInitScript(() => {
+      window.requestAnimationFrame = (callback) =>
+        window.setTimeout(() => callback(performance.now()), 600)
+      window.cancelAnimationFrame = (handle) => window.clearTimeout(handle)
+    })
+    await setUp(page)
+    await load(page)
+    await expect(title(page)).toHaveText('Menú del mapa')
+    await page.waitForTimeout(1500)
+    await expect(title(page)).toHaveText('Menú del mapa')
+  })
 
   test('with reduced motion nothing is animated', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
