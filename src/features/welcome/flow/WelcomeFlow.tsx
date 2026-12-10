@@ -460,7 +460,11 @@ const WelcomeFlow = ({
             )}
 
             <div className="flow-card-scroll">
-              <div key={step.key} className={`flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}>
+              <div
+                key={step.key}
+                data-hero={hero || undefined}
+                className={`flow-step flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}
+              >
                 <div className={`flow-title-zone ${hero ? 'text-center' : ''}`}>
                   {hero && (
                     <p className="mb-2 text-sm font-extrabold tracking-wide text-primary uppercase">
