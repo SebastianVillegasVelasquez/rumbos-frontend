@@ -194,9 +194,17 @@ export const FanCard = ({
   live?: boolean
   children: ReactNode
 }) => (
+  // The whole card presses its control: a small icon is a hard target, and the text reads as
+  // part of the button. The keyboard goes to the control itself.
   <div
     data-tour={tour}
-    className="hud-fan-card border-soft flex min-h-[52px] items-center gap-3 rounded-lg bg-surface p-1.5 pr-3 shadow-sm"
+    className="hud-fan-card border-soft flex min-h-[52px] cursor-pointer items-center gap-3 rounded-lg bg-surface p-1.5 pr-3 shadow-sm"
+    onClick={(event) => {
+      const target = event.target as Element
+      // Not a press on the control, nor one from a popover it opened elsewhere in the page.
+      if (!event.currentTarget.contains(target) || target.closest('button, a, input')) return
+      event.currentTarget.querySelector('button')?.click()
+    }}
   >
     {children}
     <p

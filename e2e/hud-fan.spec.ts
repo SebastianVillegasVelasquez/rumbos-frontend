@@ -45,6 +45,16 @@ for (const [name, size] of sizes) {
       await expect(quests).toBeHidden()
     })
 
+    test('pressing the text of a card does what its button does', async ({ page }) => {
+      await ready(page, size)
+      await menuButton(page).click()
+      await app(page).getByText('Mira tu progreso y las actividades del nivel.').click()
+      await expect(app(page).locator('[aria-describedby="hud-quests-what"]')).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      )
+    })
+
     test('Escape folds it and gives the focus back to its button', async ({ page }) => {
       await ready(page, size)
       await menuButton(page).focus()

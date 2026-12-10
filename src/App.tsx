@@ -1535,7 +1535,11 @@ export function AppShell() {
                 }
                 tourEligible={!exitPreview && !shownContentBubble && !stageTaken}
                 tourHidden={
-                  showClosingCard || journeyBlocked || stageTaken || Boolean(shownContentBubble)
+                  showClosingCard ||
+                  showRouteCard ||
+                  journeyBlocked ||
+                  stageTaken ||
+                  Boolean(shownContentBubble)
                 }
                 tourMemory={{
                   hostRemembers: getHostTour().remembers,
