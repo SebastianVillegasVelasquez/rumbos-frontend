@@ -335,5 +335,6 @@
   --publication-ink: var(--color-on-header);
 }
 .app-header button.bg-transparent:not(:hover) {
-  color: var(--color-on-header);
+  /* Only a theme sets this; the original arrows keep their soft ink. */
+  color: var(--color-header-ghost, var(--color-ink-soft));
 }
