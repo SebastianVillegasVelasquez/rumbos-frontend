@@ -278,6 +278,10 @@
     padding-top: 12px;
     padding-bottom: 16px;
   }
+  .flow-doc {
+    gap: 8px;
+    padding-top: 8px;
+  }
   .flow-doc > div:last-child {
     padding-bottom: 12px;
   }
@@ -304,10 +308,6 @@
   }
   .flow-title {
     font-size: 1.125rem;
-  }
-  .flow-doc {
-    gap: 8px;
-    padding-top: 8px;
   }
   .flow-doc > div:last-child {
     padding-bottom: 8px;
