@@ -10,6 +10,11 @@ import type { LevelTheme } from './types.ts'
 
 const CHOICES = [
   ...COMPONENT_COLORS.map((c) => c.hex),
+  // The custom picker takes any color: other hues, light, mid and dark.
+  '#0093d0',
+  '#6cb33f',
+  '#e1134f',
+  '#a21984',
   '#000000',
   '#ffffff',
   '#808080',
@@ -60,6 +65,7 @@ test('gold gets dark text and a warning; its lines are darkened', () => {
   assert.equal(textOn('#ffc425'), '#12284a')
   assert.equal(vars['--color-accent'], '#ffc425')
   assert.equal(vars['--color-header'], '#962d46')
+  assert.equal(vars['--color-primary'], '#3c4797')
   assert.equal(warnings[0]?.code, 'component-low-contrast')
   assert.notEqual(vars['--color-line'], '#ffc425')
 })
@@ -80,7 +86,7 @@ test('an HTML step gets variables only from a theme', () => {
     { preset: 'fontur', fonts: { body: { kind: 'upload', regularAssetId: 'abc' } } },
     url
   )
-  assert.match(themed.css, /--rumbos-primary:#962d46/)
+  assert.match(themed.css, /--rumbos-primary:#3c4797/)
   assert.match(themed.css, /@font-face\{font-family:'rumbos-font-abc'/)
   assert.equal(themed.loadsFonts, true)
 })

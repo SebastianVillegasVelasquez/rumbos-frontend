@@ -10,11 +10,7 @@ export const themeEs = {
   presetColor: 'El del estilo',
   customColor: 'Otro color',
   colors: {
-    'azul-andino': 'Azul andino',
-    'verde-selva': 'Verde selva',
-    terracota: 'Terracota cálida',
     'dorado-solar': 'Dorado solar',
-    'magenta-enlace': 'Magenta enlace',
   },
   brandName: 'Nombre que ven los estudiantes',
   brandPlaceholder: 'Rumbos',

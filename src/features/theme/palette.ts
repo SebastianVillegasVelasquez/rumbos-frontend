@@ -9,13 +9,8 @@ const WHITE = '#ffffff'
 // The app's own ink (tokens.css --color-ink).
 const INK = '#12284a'
 
-export const COMPONENT_COLORS = [
-  { id: 'azul-andino', hex: '#0093d0' },
-  { id: 'verde-selva', hex: '#6cb33f' },
-  { id: 'terracota', hex: '#e1134f' },
-  { id: 'dorado-solar', hex: '#ffc425' },
-  { id: 'magenta-enlace', hex: '#a21984' },
-] as const
+// The institutional components on offer. Only English (component 4) is used.
+export const COMPONENT_COLORS = [{ id: 'dorado-solar', hex: '#ffc425' }] as const
 
 export const INSTITUTIONAL = {
   vinotinto: '#962d46',
@@ -96,8 +91,9 @@ export function deriveTheme(theme: LevelTheme | null | undefined): DerivedTheme 
   const paper = fontur ? INSTITUTIONAL.warmWhite : '#fff1d6'
   const surfaces = [surface, paper]
 
-  // Text and white-text buttons.
-  const primary = darkenUntil(fontur ? INSTITUTIONAL.vinotinto : component, surfaces, AA_TEXT)
+  // Text and white-text buttons. The guide: blue is the functional UI color; vinotinto
+  // is for the brand, headers and backgrounds.
+  const primary = darkenUntil(fontur ? INSTITUTIONAL.blue : component, surfaces, AA_TEXT)
   // Lines, rings and progress: the component's hue, dark enough to be seen.
   const line = darkenUntil(component, surfaces, AA_UI)
   const header = fontur ? INSTITUTIONAL.vinotinto : component
