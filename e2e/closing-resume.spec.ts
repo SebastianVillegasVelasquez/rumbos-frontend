@@ -146,6 +146,8 @@ test.describe('observe: the card waits for the content', () => {
     const route = app(page).getByTestId('route-card')
     await expect(route).toContainText('Completa el mapa antes del examen.')
     await expect(route).toContainText('Tu camino')
+    // The guided tour waits for this notice to be closed.
+    await expect(app(page).getByTestId('guided-tour')).toHaveCount(0)
     await page.waitForTimeout(2500)
     await expect(closingCard(page)).toHaveCount(0)
     await expect(dialog(page)).toHaveCount(0)
