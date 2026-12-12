@@ -34,7 +34,7 @@ test('hex survives the trip through OKLCH', () => {
 })
 
 test('every derived pair meets AA, whatever color is chosen', () => {
-  for (const preset of ['rumbos', 'fontur'] as const) {
+  for (const preset of ['rumbos', 'fontur', 'academia'] as const) {
     for (const componentColor of CHOICES) {
       const { vars } = deriveTheme({ preset, componentColor })
       const surface = vars['--color-surface'] ?? '#ffffff'
@@ -68,6 +68,20 @@ test('gold gets dark text and a warning; its lines are darkened', () => {
   assert.equal(vars['--color-primary'], '#3c4797')
   assert.equal(warnings[0]?.code, 'component-low-contrast')
   assert.notEqual(vars['--color-line'], '#ffc425')
+})
+
+test('the academia preset wears the platform: vinotinto buttons, gold accent, soft shadows', () => {
+  const { vars } = deriveTheme({ preset: 'academia' })
+  assert.equal(vars['--color-primary'], '#8b1e3f')
+  assert.equal(vars['--color-on-primary'], '#ffffff')
+  assert.equal(vars['--color-header'], '#8b1e3f')
+  assert.equal(vars['--color-accent'], '#ffc425')
+  assert.equal(vars['--color-ink'], '#1a202c')
+  assert.equal(vars['--color-paper'], '#f5f2ee')
+  assert.equal(vars['--bw-strong'], '2px')
+  assert.match(vars['--shadow-md'], /rgb\(26 32 44/)
+  assert.ok(contrastRatio(vars['--color-ink'], vars['--color-paper']) >= AA_TEXT)
+  assert.ok(contrastRatio(vars['--color-ink-soft'], vars['--color-paper']) >= AA_TEXT)
 })
 
 test('brand name and the shared course theme', () => {

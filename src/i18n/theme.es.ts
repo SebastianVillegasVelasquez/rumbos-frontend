@@ -5,6 +5,7 @@ export const themeEs = {
   presets: {
     rumbos: 'Rumbos (original)',
     fontur: 'Institucional Fontur · Región de los Encuentros',
+    academia: 'Academia de Turismo · igual que la plataforma',
   },
   componentColor: 'Color del componente',
   presetColor: 'El del estilo',

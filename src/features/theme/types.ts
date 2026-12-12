@@ -1,5 +1,5 @@
 // A level's theme: what the editor chose. Colors are derived (palette.ts), never stored.
-export type ThemePreset = 'rumbos' | 'fontur'
+export type ThemePreset = 'rumbos' | 'fontur' | 'academia'
 
 export type BuiltinFontId = 'rumbos' | 'nunito-sans' | 'verdana'
 

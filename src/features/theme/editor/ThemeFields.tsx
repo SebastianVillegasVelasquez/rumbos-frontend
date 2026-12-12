@@ -30,6 +30,7 @@ export const ThemeFields = ({
         >
           <option value="rumbos">{themeEs.presets.rumbos}</option>
           <option value="fontur">{themeEs.presets.fontur}</option>
+          <option value="academia">{themeEs.presets.academia}</option>
         </select>
       </label>
       <fieldset className="space-y-1.5">
