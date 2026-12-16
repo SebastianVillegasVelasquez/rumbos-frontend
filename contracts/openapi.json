@@ -4088,7 +4088,7 @@
             "title": "Updatedat"
           },
           "settings": {
-            "$ref": "#/components/schemas/MapSettings"
+            "$ref": "#/components/schemas/MapSettings-Output"
           },
           "defaultSkinId": {
             "anyOf": [
@@ -4177,7 +4177,7 @@
       "AppearanceUpdate": {
         "properties": {
           "settings": {
-            "$ref": "#/components/schemas/MapSettings"
+            "$ref": "#/components/schemas/MapSettings-Input"
           },
           "defaultSkinId": {
             "anyOf": [
@@ -6094,7 +6094,7 @@
         "title": "ClosingEligibility",
         "description": "Whether to offer the student the closing flow now (\"Continuar al cierre\").\n\nDerived on every call from Moodle completion, read server-side with the\nservice account, and from the student's exam attempts; nothing is stored, so\nasking twice gives the same answer and a student who finished the content\nbefore the closing existed is `eligible` too.\n\nShow the card while `state` is `eligible` or `in_progress`; never open the\nclosing over the map by itself. `content_incomplete` carries how many\nrequired activities remain, never which. `unknown` means Moodle could not be\nread: do not prompt and ask again later (it is neither \"not eligible\" nor\n\"eligible\"). `evaluated_at` is when this answer was computed; the Moodle read\nbehind it may be up to `CLOSING_COMPLETION_TTL_SECONDS` older.\n\n`fresh=true` asks for a new Moodle read (use it once when the student comes\nback from an activity). It is rate limited per student: asked too soon, the\nlast snapshot answers, never an error."
       },
-      "ClosingFlow": {
+      "ClosingFlow-Input": {
         "properties": {
           "enabled": {
             "type": "boolean",
@@ -6107,7 +6107,10 @@
                 "items": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/VideoStep"
+                      "$ref": "#/components/schemas/WelcomeStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/VideoStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/HtmlStep"
@@ -6134,6 +6137,12 @@
                         }
                       },
                       "description": "In a closing flow the purpose is `final`."
+                    },
+                    {
+                      "$ref": "#/components/schemas/RouteStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StampStep"
                     }
                   ],
                   "discriminator": {
@@ -6144,7 +6153,8 @@
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "video": "#/components/schemas/VideoStep"
+                      "stamp": "#/components/schemas/StampStep",
+                      "video": "#/components/schemas/VideoStep-Input"
                     }
                   }
                 },
@@ -6156,7 +6166,7 @@
               }
             ],
             "title": "Steps",
-            "description": "Allowed here: video, html, pdf, quiz, moodle_activity and one assessment step of purpose `final`. The `welcome` greeting is welcome-only."
+            "description": "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and one assessment step of purpose `final`. The `welcome` greeting and `route` are welcome-only."
           },
           "title": {
             "anyOf": [
@@ -6215,7 +6225,140 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ClosingFlow",
-        "description": "The closing flow: the welcome flow's twin, shown when the level is\nfinished. Same fields and same checks; what differs is what `steps` may\nhold. Allowed: `video`, `html`, `pdf`, `quiz`, `moodle_activity` and one\n`assessment` step of purpose `final`. Refused with 422 `welcome_invalid` (problem\n`step_type_not_allowed` or `assessment_purpose`): the `welcome` greeting.\nA closing flow needs at least one step, and step keys are unique across\nboth flows. The student's progress through it is kept in Moodle, not here."
+        "description": "The closing flow: the welcome flow's twin, shown when the level is\nfinished. Same fields and same checks; what differs is what `steps` may\nhold. Allowed: `video`, `html`, `pdf`, `quiz`, `moodle_activity`, `stamp` and one\n`assessment` step of purpose `final`. Refused with 422 `welcome_invalid` (problem\n`step_type_not_allowed` or `assessment_purpose`): the `welcome` greeting.\nA closing flow needs at least one step, and step keys are unique across\nboth flows. The student's progress through it is kept in Moodle, not here."
+      },
+      "ClosingFlow-Output": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WelcomeStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/VideoStep-Output"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HtmlStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PdfStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QuizStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoodleActivityStep"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AssessmentStep"
+                        }
+                      ],
+                      "properties": {
+                        "purpose": {
+                          "type": "string",
+                          "const": "final"
+                        }
+                      },
+                      "description": "In a closing flow the purpose is `final`."
+                    },
+                    {
+                      "$ref": "#/components/schemas/RouteStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StampStep"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "assessment": "#/components/schemas/AssessmentStep",
+                      "html": "#/components/schemas/HtmlStep",
+                      "moodle_activity": "#/components/schemas/MoodleActivityStep",
+                      "pdf": "#/components/schemas/PdfStep",
+                      "quiz": "#/components/schemas/QuizStep",
+                      "stamp": "#/components/schemas/StampStep",
+                      "video": "#/components/schemas/VideoStep-Output"
+                    }
+                  }
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps",
+            "description": "Allowed here: video, html, pdf, quiz, moodle_activity, stamp and one assessment step of purpose `final`. The `welcome` greeting and `route` are welcome-only."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WelcomeVideo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playOnEnter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Playonenter",
+            "default": true
+          },
+          "show": {
+            "type": "string",
+            "enum": ["first_visit", "always"],
+            "title": "Show",
+            "default": "first_visit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClosingFlow",
+        "description": "The closing flow: the welcome flow's twin, shown when the level is\nfinished. Same fields and same checks; what differs is what `steps` may\nhold. Allowed: `video`, `html`, `pdf`, `quiz`, `moodle_activity`, `stamp` and one\n`assessment` step of purpose `final`. Refused with 422 `welcome_invalid` (problem\n`step_type_not_allowed` or `assessment_purpose`): the `welcome` greeting.\nA closing flow needs at least one step, and step keys are unique across\nboth flows. The student's progress through it is kept in Moodle, not here."
       },
       "ClosingOutcome": {
         "properties": {
@@ -6539,7 +6682,7 @@
             "title": "Updatedat"
           },
           "settings": {
-            "$ref": "#/components/schemas/MapSettings"
+            "$ref": "#/components/schemas/MapSettings-Output"
           },
           "defaultSkinId": {
             "anyOf": [
@@ -7462,7 +7605,7 @@
         "title": "MapAudio",
         "description": "The map's background music: an `audio` asset (the tenant's own or the\nlibrary's) and how the player should play it."
       },
-      "MapSettings": {
+      "MapSettings-Input": {
         "properties": {
           "schemaVersion": {
             "type": "integer",
@@ -7515,12 +7658,131 @@
             ]
           },
           "welcome": {
-            "$ref": "#/components/schemas/Welcome"
+            "$ref": "#/components/schemas/Welcome-Input"
           },
           "closing": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ClosingFlow"
+                "$ref": "#/components/schemas/ClosingFlow-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trainer": {
+            "$ref": "#/components/schemas/TrainerSettings"
+          },
+          "assessments": {
+            "$ref": "#/components/schemas/AssessmentSettings"
+          },
+          "congratulations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Congratulations"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JourneyText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown after a failed attempt. Plain text; may contain {attempt}, {attempts_max}, {attempts_left} and {threshold}."
+          },
+          "exhausted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JourneyText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown when every attempt at the final is used without passing. Plain text; no placeholders."
+          },
+          "routeInstructions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JourneyText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown on the map after a failed check-in. Plain text; no placeholders."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MapSettings"
+      },
+      "MapSettings-Output": {
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion",
+            "default": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["explorative", "guided"],
+            "title": "Mode",
+            "default": "explorative"
+          },
+          "fit": {
+            "type": "string",
+            "enum": ["original", "fit-width", "fit-height", "contain"],
+            "title": "Fit",
+            "default": "fit-width"
+          },
+          "initialView": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InitialView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "$ref": "#/components/schemas/PathSettings"
+          },
+          "ambient": {
+            "$ref": "#/components/schemas/AmbientSettings"
+          },
+          "intro": {
+            "type": "string",
+            "enum": ["none", "flyin"],
+            "title": "Intro",
+            "default": "none"
+          },
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MapAudio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "welcome": {
+            "$ref": "#/components/schemas/Welcome-Output"
+          },
+          "closing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClosingFlow-Output"
               },
               {
                 "type": "null"
@@ -8329,7 +8591,7 @@
             "title": "Imageurl"
           },
           "settings": {
-            "$ref": "#/components/schemas/MapSettings"
+            "$ref": "#/components/schemas/MapSettings-Output"
           },
           "defaultSkinId": {
             "anyOf": [
@@ -8910,6 +9172,89 @@
         "enum": ["editor", "student"],
         "title": "Role",
         "description": "What a bearer token may do (see `app.auth.principal`)."
+      },
+      "RouteStep": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{6,16}$",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory",
+            "default": true
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "default": 1
+          },
+          "type": {
+            "type": "string",
+            "const": "route",
+            "title": "Type"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStop"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Stops"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["key", "title", "type", "stops"],
+        "title": "RouteStep",
+        "description": "A short route of stops, each with one question. Write questions that do\nnot repeat the diagnostic's."
+      },
+      "RouteStop": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "options": {
+            "items": {
+              "type": "string",
+              "maxLength": 160,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 2,
+            "title": "Options"
+          },
+          "correct": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Correct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["title", "question", "options", "correct"],
+        "title": "RouteStop"
       },
       "SaveAck": {
         "properties": {
@@ -9556,6 +9901,43 @@
         "title": "SkinUpdate",
         "description": "Partial update: only fields present in the request are applied."
       },
+      "StampStep": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{6,16}$",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory",
+            "default": true
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "default": 1
+          },
+          "type": {
+            "type": "string",
+            "const": "stamp",
+            "title": "Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["key", "title", "type"],
+        "title": "StampStep",
+        "description": "The passport stamp of a closing flow. The frontend stamps what really\nhappened; there is nothing to configure beyond the title."
+      },
       "StateColors": {
         "properties": {
           "fill": {
@@ -9680,7 +10062,7 @@
         "required": ["type", "provider", "videoId", "title"],
         "title": "VideoBlock"
       },
-      "VideoStep": {
+      "VideoStep-Input": {
         "properties": {
           "key": {
             "type": "string",
@@ -9717,12 +10099,49 @@
             "type": "boolean",
             "title": "Allowfallback",
             "default": true
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VideoWord"
+                },
+                "type": "array",
+                "maxItems": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": ["key", "title", "type", "video"],
         "title": "VideoStep"
+      },
+      "VideoStep-Output": {},
+      "VideoWord": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "atSeconds": {
+            "type": "integer",
+            "maximum": 14400.0,
+            "minimum": 0.0,
+            "title": "Atseconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["text", "atSeconds"],
+        "title": "VideoWord",
+        "description": "A word that shows up at a second of the video for the student to take.\nIt never gates the step."
       },
       "View3d": {
         "properties": {
@@ -9875,7 +10294,7 @@
         "required": ["entry_id", "word", "translation", "lesson_id", "saved"],
         "title": "VocabEntry"
       },
-      "Welcome": {
+      "Welcome-Input": {
         "properties": {
           "enabled": {
             "type": "boolean",
@@ -9891,7 +10310,7 @@
                       "$ref": "#/components/schemas/WelcomeStep"
                     },
                     {
-                      "$ref": "#/components/schemas/VideoStep"
+                      "$ref": "#/components/schemas/VideoStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/HtmlStep"
@@ -9907,6 +10326,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/AssessmentStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RouteStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StampStep"
                     }
                   ],
                   "discriminator": {
@@ -9917,7 +10342,179 @@
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "video": "#/components/schemas/VideoStep",
+                      "route": "#/components/schemas/RouteStep",
+                      "stamp": "#/components/schemas/StampStep",
+                      "video": "#/components/schemas/VideoStep-Input",
+                      "welcome": "#/components/schemas/WelcomeStep"
+                    }
+                  }
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WelcomeVideo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playOnEnter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Playonenter",
+            "default": true
+          },
+          "show": {
+            "type": "string",
+            "enum": ["first_visit", "always"],
+            "title": "Show",
+            "default": "first_visit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Welcome",
+        "description": "Defaults describe a curtain nobody configured: shown, with the default\ntitle, no video, on the first visit only.\n\n`steps` null or absent: the legacy fields define the curtain. `steps`\npresent: it defines the flow, and `title`, `message`, `video` and\n`playOnEnter` are null (`play_on_enter` reads as None then). `show` applies\nto both.",
+        "examples": [
+          {
+            "show": "first_visit",
+            "steps": [
+              {
+                "buttonLabel": "Empezar",
+                "key": "bienvenida",
+                "message": "Hola, te damos la bienvenida a {curso}",
+                "title": "Bienvenida",
+                "type": "welcome"
+              },
+              {
+                "ack": {
+                  "label": "Lo he leido"
+                },
+                "css": "h2 { color: #036 }",
+                "html": "<h2>Antes de empezar</h2><p>Lee con calma.</p>",
+                "key": "lectura01",
+                "minSeconds": 20,
+                "title": "Lectura inicial",
+                "type": "html"
+              },
+              {
+                "ack": {
+                  "label": "Acepto el reglamento"
+                },
+                "assetId": "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+                "key": "reglamento",
+                "minSeconds": 30,
+                "title": "Reglamento",
+                "type": "pdf"
+              },
+              {
+                "cmid": 77,
+                "key": "cuestionario",
+                "title": "Cuestionario de entrada",
+                "type": "quiz"
+              },
+              {
+                "cmid": 42,
+                "key": "actividad1",
+                "title": "Guia de estudio",
+                "type": "moodle_activity"
+              }
+            ]
+          }
+        ]
+      },
+      "Welcome-Output": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WelcomeStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/VideoStep-Output"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HtmlStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PdfStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QuizStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoodleActivityStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AssessmentStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RouteStep"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StampStep"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "assessment": "#/components/schemas/AssessmentStep",
+                      "html": "#/components/schemas/HtmlStep",
+                      "moodle_activity": "#/components/schemas/MoodleActivityStep",
+                      "pdf": "#/components/schemas/PdfStep",
+                      "quiz": "#/components/schemas/QuizStep",
+                      "route": "#/components/schemas/RouteStep",
+                      "stamp": "#/components/schemas/StampStep",
+                      "video": "#/components/schemas/VideoStep-Output",
                       "welcome": "#/components/schemas/WelcomeStep"
                     }
                   }
