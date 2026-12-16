@@ -823,11 +823,11 @@ export const MapCanvas = ({
           lessons={lessons}
           open={suitcaseOpen}
           onOpenChange={setSuitcaseOpen}
-          // Above the touch guard's button when there is one.
+          // Above the level pill, and above the touch guard's button when there is one.
           className={
             guardsTouch
-              ? 'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+3.25rem)]'
-              : 'bottom-[max(0.5rem,env(safe-area-inset-bottom))]'
+              ? 'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+7.75rem)]'
+              : 'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+4.5rem)]'
           }
         />
       )}
