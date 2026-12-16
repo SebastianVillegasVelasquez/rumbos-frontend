@@ -82,14 +82,16 @@ const Scene = ({ lessons, total }: { lessons: Lesson[]; total: number }) => {
           <p className="text-sm opacity-85">{es.suitcase.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div
-            className="grid size-16 shrink-0 place-items-center rounded-full"
-            style={{ background: `conic-gradient(#ffc425 ${share}%, #ffffff26 0)` }}
-          >
-            <b className="grid size-12 place-items-center rounded-full bg-ink">
-              {lessons.length}/{total}
-            </b>
-          </div>
+          {total > 0 && (
+            <div
+              className="grid size-16 shrink-0 place-items-center rounded-full"
+              style={{ background: `conic-gradient(#ffc425 ${share}%, #ffffff26 0)` }}
+            >
+              <b className="grid size-12 place-items-center rounded-full bg-ink">
+                {lessons.length}/{total}
+              </b>
+            </div>
+          )}
           <RadixDialog.Close
             aria-label={es.suitcase.close}
             className="inline-flex size-11 items-center justify-center rounded-md bg-surface text-ink"

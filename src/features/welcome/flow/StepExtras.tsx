@@ -171,7 +171,7 @@ export const StepRoute = ({
           ))}
         </ul>
       </GameHud>
-      <div className="relative mt-4 h-52">
+      <div className="relative mt-6 h-36">
         <svg
           className="absolute inset-0 size-full"
           viewBox="0 0 800 250"
