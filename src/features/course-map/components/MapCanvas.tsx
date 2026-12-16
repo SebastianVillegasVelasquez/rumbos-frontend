@@ -821,6 +821,7 @@ export const MapCanvas = ({
       {studentMap && (
         <Suitcase
           lessons={lessons}
+          total={sortedBubbles.filter((bubble) => bubble.lessonText).length}
           open={suitcaseOpen}
           onOpenChange={setSuitcaseOpen}
           // Above the level pill, and above the touch guard's button when there is one.

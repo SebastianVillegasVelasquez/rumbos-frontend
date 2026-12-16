@@ -34,13 +34,6 @@
   width: min(94vw, 1180px);
 }
 
-@keyframes stamp-in {
-  from {
-    opacity: 0;
-    scale: 2.4;
-  }
-}
-
 /* Brand header zone: navy with a yellow edge, holding the progress. */
 .flow-card-head {
   flex: none;

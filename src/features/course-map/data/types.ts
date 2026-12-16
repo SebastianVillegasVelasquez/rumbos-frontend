@@ -239,6 +239,13 @@ export interface WelcomeVideoStep extends StepCommon {
   allowFallback: boolean
   // Words that show up at a second of the video, to be taken. Absent: none.
   words?: VideoWord[] | null
+  // A preference asked beside the video; never gates.
+  question?: VideoQuestion | null
+}
+
+export interface VideoQuestion {
+  prompt: string
+  choices: string[]
 }
 
 export interface VideoWord {
@@ -262,6 +269,8 @@ export interface WelcomeRouteStep extends StepCommon {
 // Closing flow only: the passport stamp.
 export interface WelcomeStampStep extends StepCommon {
   type: 'stamp'
+  // Printed on the stamp above the outcome.
+  label?: string | null
 }
 
 export interface WelcomeHtmlStep extends StepCommon {
@@ -303,6 +312,9 @@ export interface WelcomeAssessmentStep extends StepCommon {
   type: 'assessment'
   // The welcome flow only carries the check-in; the closing flow only the final exam.
   purpose: 'check_in' | 'final'
+  // What the boarding pass reads; unset: the default words.
+  passFrom?: string | null
+  passTo?: string | null
 }
 
 // The two guided flows built from the same steps and the same editor.
