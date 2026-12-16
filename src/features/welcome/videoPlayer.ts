@@ -35,6 +35,13 @@ export const secondsOf = (provider: VideoProvider, data: unknown): number | null
   return typeof at === 'number' ? at : null
 }
 
+// The length of the video, from the same messages, or null.
+export const durationOf = (data: unknown): number | null => {
+  const message = asObject(data)
+  const info = message && asObject(message.data ?? message.info)
+  return info && typeof info.duration === 'number' && info.duration > 0 ? info.duration : null
+}
+
 // What to post to the frame once it loads, to be told when the video ends.
 export const subscribeMessages = (provider: VideoProvider): string[] =>
   provider === 'youtube'

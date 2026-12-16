@@ -21,6 +21,7 @@ import {
   type WelcomeVideoStep,
   type RouteStop,
   type VideoWord,
+  type VideoQuestion,
   type WelcomeRouteStep,
 } from '../../course-map/data/types.ts'
 import { API_BASE_URL } from '../../course-map/data/client.ts'
@@ -139,6 +140,10 @@ export const VideoEditor = ({ step, onChange, problems }: EditorProps<WelcomeVid
         </p>
       </Field>
       <WordsFields words={step.words ?? []} onChange={(words) => onChange({ words })} />
+      <QuestionFields
+        question={step.question ?? null}
+        onChange={(question) => onChange({ question })}
+      />
     </>
   )
 }
@@ -192,6 +197,91 @@ const WordsFields = ({
         </Button>
       )}
     </fieldset>
+  )
+}
+
+const QuestionFields = ({
+  question,
+  onChange,
+}: {
+  question: VideoQuestion | null
+  onChange: (question: VideoQuestion | null) => void
+}) => {
+  const fields = text.question
+  if (!question)
+    return (
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => onChange({ prompt: '', choices: ['', ''] })}
+      >
+        {fields.add}
+      </Button>
+    )
+  return (
+    <fieldset className="border-soft space-y-2 rounded-md p-2">
+      <legend className="text-xs font-bold text-ink">{fields.label}</legend>
+      <Input
+        density="compact"
+        aria-label={fields.prompt}
+        placeholder={fields.prompt}
+        maxLength={300}
+        value={question.prompt}
+        onChange={(event) => onChange({ ...question, prompt: event.target.value })}
+      />
+      {question.choices.map((choice, i) => (
+        <Input
+          key={i}
+          density="compact"
+          aria-label={fields.choice(i + 1)}
+          placeholder={fields.choice(i + 1)}
+          maxLength={160}
+          value={choice}
+          onChange={(event) =>
+            onChange({
+              ...question,
+              choices: question.choices.map((c, j) => (j === i ? event.target.value : c)),
+            })
+          }
+        />
+      ))}
+      {question.choices.length < 4 && (
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => onChange({ ...question, choices: [...question.choices, ''] })}
+        >
+          {fields.addChoice}
+        </Button>
+      )}
+      <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
+        {fields.remove}
+      </Button>
+    </fieldset>
+  )
+}
+
+// A short optional text of a step: the boarding pass and the stamp.
+export const ShortTextField = ({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string | null | undefined
+  onChange: (value: string | null) => void
+}) => {
+  const id = useId()
+  return (
+    <Field label={label} htmlFor={id}>
+      <Input
+        id={id}
+        density="compact"
+        maxLength={20}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value || null)}
+      />
+    </Field>
   )
 }
 

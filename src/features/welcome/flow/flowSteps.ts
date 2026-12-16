@@ -176,6 +176,11 @@ const validateStep = (
         step.words?.some((w) => !w.text.trim() || !Number.isInteger(w.atSeconds) || w.atSeconds < 0)
       )
         add('words', 'step_field_invalid')
+      if (
+        step.question &&
+        (!step.question.prompt.trim() || step.question.choices.some((c) => !c.trim()))
+      )
+        add('question', 'step_field_invalid')
       break
     case 'html': {
       if (byteLength(step.html) > FLOW_LIMITS.htmlMaxBytes) add('html', 'flow_too_large')

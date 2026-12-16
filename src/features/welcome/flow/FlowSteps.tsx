@@ -35,12 +35,14 @@ import {
   playerOrigin,
   playerUrl,
   playbackOf,
+  durationOf,
   secondsOf,
   subscribeMessages,
   TIME_SUBSCRIPTION,
 } from '../videoPlayer.ts'
 import { quizOf, type FlowEvent, type FlowState } from './flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
+import { VideoGame } from './VideoGame.tsx'
 import { assetsOrigin, htmlStepFrameAttributes } from './htmlStepDocument.ts'
 import { CHECK_TIMEOUT_MS, checkinReducer, createCheckin, escapeDueAt } from './quizCheckin.ts'
 import { classifyQuiz } from './quizOutcome.ts'
@@ -82,7 +84,7 @@ export const StepVideo = ({
   const [started, setStarted] = useState(false)
   // The furthest second reached: a word stays on offer from then until taken.
   const [reached, setReached] = useState(-1)
-  const [taken, setTaken] = useState<number[]>([])
+  const [duration, setDuration] = useState<number | null>(null)
   const words = step.words ?? []
   const frameRef = useRef<HTMLIFrameElement>(null)
   // Nothing of the provider loads before the click.
@@ -98,6 +100,8 @@ export const StepVideo = ({
       if (event.source === null || event.source !== frameRef.current?.contentWindow) return
       const at = secondsOf(step.video.provider, event.data)
       if (at !== null) setReached((current) => Math.max(current, Math.floor(at)))
+      const length = durationOf(event.data)
+      if (length !== null) setDuration(length)
       const playback = playbackOf(step.video.provider, event.data)
       if (playback === 'playing') onHold(true)
       else if (playback === 'paused' || playback === 'ended') onHold(false)
@@ -109,8 +113,14 @@ export const StepVideo = ({
   // Leaving the step lets the music go back.
   useEffect(() => () => onHold(false), [onHold])
 
+  const framed = (player: ReactNode) => (
+    <VideoGame step={step} reached={reached} duration={duration}>
+      {player}
+    </VideoGame>
+  )
+
   if (!started || !src) {
-    return (
+    return framed(
       <div className="flow-pad flex flex-col items-center gap-3">
         {/* The poster has the size the player will have, so nothing jumps on play.
             Nothing of the provider loads before the click: it is a dark frame
@@ -135,7 +145,7 @@ export const StepVideo = ({
       </div>
     )
   }
-  return (
+  return framed(
     <div className="flow-pad flex flex-col items-center gap-3">
       <VideoFrame
         src={src}
@@ -149,28 +159,6 @@ export const StepVideo = ({
             frameRef.current?.contentWindow?.postMessage(message, playerOrigin(step.video.provider))
         }}
       />
-      {words.length > 0 && (
-        <>
-          <p className="text-sm text-ink-soft">{text.words.hint(taken.length, words.length)}</p>
-          <ul className="flex flex-wrap justify-center gap-2" aria-live="polite">
-            {words.map((word, i) =>
-              word.atSeconds > reached ? null : (
-                <li key={i}>
-                  <Button
-                    variant="surface"
-                    dense
-                    aria-pressed={taken.includes(i)}
-                    onClick={() => setTaken((list) => (list.includes(i) ? list : [...list, i]))}
-                  >
-                    {taken.includes(i) ? '✓ ' : ''}
-                    {word.text}
-                  </Button>
-                </li>
-              )
-            )}
-          </ul>
-        </>
-      )}
     </div>
   )
 }

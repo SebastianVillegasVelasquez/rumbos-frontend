@@ -65,6 +65,7 @@ import {
   QuizEditor,
   ActivityEditor,
   RouteEditor,
+  ShortTextField,
   VideoEditor,
   WelcomeEditor,
 } from './StepEditors.tsx'
@@ -651,11 +652,32 @@ const StepCard = ({
           {step.type === 'html' && <HtmlEditor step={step} onChange={patch} problems={problems} />}
           {step.type === 'pdf' && <PdfEditor step={step} onChange={patch} problems={problems} />}
           {step.type === 'assessment' && <AssessmentEditor {...assessment} />}
+          {step.type === 'assessment' && step.purpose === 'check_in' && (
+            <>
+              <ShortTextField
+                label={es.studio.flow.passFrom}
+                value={step.passFrom}
+                onChange={(passFrom) => patch({ passFrom })}
+              />
+              <ShortTextField
+                label={es.studio.flow.passTo}
+                value={step.passTo}
+                onChange={(passTo) => patch({ passTo })}
+              />
+            </>
+          )}
           {step.type === 'route' && (
             <RouteEditor step={step} onChange={patch} problems={problems} />
           )}
           {step.type === 'stamp' && (
-            <p className="text-sm font-semibold text-ink">{es.studio.flow.stampHint}</p>
+            <>
+              <p className="text-sm font-semibold text-ink">{es.studio.flow.stampHint}</p>
+              <ShortTextField
+                label={es.studio.flow.stampLabel}
+                value={step.label}
+                onChange={(label) => patch({ label })}
+              />
+            </>
           )}
           {step.type === 'moodle_activity' && (
             <ActivityEditor step={step} onChange={patch} problems={problems} />

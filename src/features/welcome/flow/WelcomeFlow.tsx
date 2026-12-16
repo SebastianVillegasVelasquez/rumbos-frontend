@@ -37,6 +37,7 @@ import { simLastFailure } from '../../assessment/journeySimulation.ts'
 import { failureText, type JourneySettings } from '../../assessment/journeyTexts.ts'
 import { StepAssessment, type Launch } from './StepAssessment.tsx'
 import { StepPreviewExam } from './StepPreviewExam.tsx'
+import { FlowGameProvider } from './GameHud.tsx'
 import { BoardingPass, StepRoute, StepStamp } from './StepExtras.tsx'
 import { StepSimulatedExam } from './StepSimulatedExam.tsx'
 import type { FlowSimulation } from './flowSimulation.ts'
@@ -305,7 +306,9 @@ const WelcomeFlow = ({
         // A preview never reaches the exam itself: no list, no "Empezar", no attempt.
         // The boarding pass leads to the diagnostic; torn once per visit.
         if (step.purpose === 'check_in' && !boarded && !state.assessment[step.key])
-          return <BoardingPass title={step.title} onBoard={() => setBoarded(true)} />
+          return (
+            <BoardingPass step={step} courseName={courseName} onBoard={() => setBoarded(true)} />
+          )
         if (mode === 'preview') return <StepPreviewExam key={step.key} />
         return (
           <StepAssessment
@@ -321,11 +324,19 @@ const WelcomeFlow = ({
           <StepRoute
             key={step.key}
             step={step}
+            completed={state.acked[step.key] === true}
             onComplete={() => dispatch({ type: 'ack', checked: true })}
           />
         )
       case 'stamp':
-        return <StepStamp key={step.key} live={mode !== 'preview' && !simulation} />
+        return (
+          <StepStamp
+            key={step.key}
+            label={step.label}
+            courseName={courseName}
+            live={mode !== 'preview' && !simulation}
+          />
+        )
       case 'quiz':
         return <StepQuiz key={step.key} step={step} state={state} dispatch={dispatch} />
       case 'moodle_activity':
@@ -502,7 +513,7 @@ const WelcomeFlow = ({
                     )}
                   </h1>
                 </div>
-                {body}
+                <FlowGameProvider>{body}</FlowGameProvider>
               </div>
             </div>
 
