@@ -24,9 +24,11 @@ class SharedTicker {
   // A host overlay (an activity popup) is open above the app: stand still. The
   // callbacks stay subscribed, so everything resumes where it was on close.
   private covered = isHostOverlayOpen()
+  // Other reasons to stand still: the map scrolled out of view, the suitcase open.
+  private holds = new Set<string>()
 
   private get idle() {
-    return this.hidden || this.covered
+    return this.hidden || this.covered || this.holds.size > 0
   }
 
   private ensureAnim(stage: Konva.Stage) {
@@ -47,6 +49,12 @@ class SharedTicker {
       this.covered = isHostOverlayOpen()
       this.sync()
     })
+  }
+
+  setHold(reason: string, held: boolean) {
+    if (held) this.holds.add(reason)
+    else this.holds.delete(reason)
+    this.sync()
   }
 
   private sync() {
