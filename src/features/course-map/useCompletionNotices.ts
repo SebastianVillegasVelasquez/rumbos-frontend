@@ -15,20 +15,30 @@ interface Options {
   // The activity's name, or null when the person must not be told it (hidden).
   nameOf: (bubble: RenderableBubble) => string | null
   enabled: boolean
+  onCompleted?: (cmids: number[]) => void
 }
 
 // Tells the student, once, about each activity they just completed: a toast for
 // the eyes and a polite announcement for screen readers. The first state of a
 // level only sets the baseline.
-export const useCompletionNotices = ({ levelKey, ready, bubbles, nameOf, enabled }: Options) => {
+export const useCompletionNotices = ({
+  levelKey,
+  ready,
+  bubbles,
+  nameOf,
+  enabled,
+  onCompleted,
+}: Options) => {
   const toast = useToast()
   const baseline = useRef<{ key: string | null; snapshot: CompletionSnapshot | null }>({
     key: null,
     snapshot: null,
   })
   const nameRef = useRef(nameOf)
+  const completedRef = useRef(onCompleted)
   useEffect(() => {
     nameRef.current = nameOf
+    completedRef.current = onCompleted
   })
 
   useEffect(() => {
@@ -37,6 +47,7 @@ export const useCompletionNotices = ({ levelKey, ready, bubbles, nameOf, enabled
     const current = snapshotOf(bubbles)
     const done = newlyCompleted(baseline.current.snapshot, current)
     baseline.current.snapshot = current
+    if (done.length > 0) completedRef.current?.(done)
     for (const cmid of done) {
       const bubble = bubbles.find((item) => item.activityId === cmid)
       const name = bubble ? nameRef.current(bubble) : null
