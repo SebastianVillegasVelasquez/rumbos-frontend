@@ -117,7 +117,6 @@ export const StepStamp = ({ live }: { live: boolean }) => {
               passed ? 'border-leaf-dark text-leaf-dark' : 'border-coral-dark text-coral-dark'
             }`}
           >
-            A1
             <span>{passed ? text.stamp.passed : text.stamp.visited}</span>
           </p>
         )}

@@ -412,7 +412,7 @@ export const es = {
     pass: {
       heading: 'Pase de abordar',
       from: 'HOY',
-      to: 'A1',
+      to: 'TU RUTA',
       board: 'Hacer check-in',
     },
     route: {
