@@ -2543,11 +2543,62 @@
         "operationId": "closing_status_api_v1_trainer_closing_get",
         "parameters": [
           {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosingStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainer/closing/eligibility": {
+      "get": {
+        "tags": ["trainer"],
+        "summary": "Closing Eligibility",
+        "description": "Whether to offer the student the closing flow now. Derived on every call\n(see `ClosingEligibility`), whatever `CLOSING_GATE_MODE` is, and read-only.\nIt is a separate route from `/closing` because it asks Moodle, which the\n`observe` and `off` answers of `/closing` must never do. Never cached by\nthe browser.",
+        "operationId": "closing_eligibility_api_v1_trainer_closing_eligibility_get",
+        "parameters": [
+          {
             "name": "fresh",
             "in": "query",
             "required": false,
-            "description": "PROPOSED (C6). 1 skips the backend's short cache and re-reads Moodle completion. Used only after an activity closes.",
-            "schema": { "type": "boolean", "default": false, "title": "Fresh" }
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Fresh"
+            }
           },
           {
             "name": "authorization",
@@ -2572,7 +2623,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ClosingStatus"
+                  "$ref": "#/components/schemas/ClosingEligibility"
                 }
               }
             }
@@ -5477,6 +5528,18 @@
           "status": {
             "$ref": "#/components/schemas/BubbleStatus",
             "default": "locked"
+          },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
           }
         },
         "type": "object",
@@ -5614,6 +5677,17 @@
             ],
             "title": "Content"
           },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
+          },
           "version": {
             "type": "integer",
             "title": "Version",
@@ -5722,6 +5796,18 @@
               }
             ],
             "title": "Content"
+          },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
           }
         },
         "type": "object",
@@ -5971,6 +6057,43 @@
         "required": ["id", "audio"],
         "title": "Clip"
       },
+      "ClosingEligibility": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_configured",
+              "content_incomplete",
+              "eligible",
+              "in_progress",
+              "finished",
+              "exhausted",
+              "unknown"
+            ],
+            "title": "State"
+          },
+          "remaining_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Count"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          }
+        },
+        "type": "object",
+        "required": ["state", "remaining_count", "evaluated_at"],
+        "title": "ClosingEligibility",
+        "description": "Whether to offer the student the closing flow now (\"Continuar al cierre\").\n\nDerived on every call from Moodle completion, read server-side with the\nservice account, and from the student's exam attempts; nothing is stored, so\nasking twice gives the same answer and a student who finished the content\nbefore the closing existed is `eligible` too.\n\nShow the card while `state` is `eligible` or `in_progress`; never open the\nclosing over the map by itself. `content_incomplete` carries how many\nrequired activities remain, never which. `unknown` means Moodle could not be\nread: do not prompt and ask again later (it is neither \"not eligible\" nor\n\"eligible\"). `evaluated_at` is when this answer was computed; the Moodle read\nbehind it may be up to `CLOSING_COMPLETION_TTL_SECONDS` older.\n\n`fresh=true` asks for a new Moodle read (use it once when the student comes\nback from an activity). It is rate limited per student: asked too soon, the\nlast snapshot answers, never an error."
+      },
       "ClosingFlow": {
         "properties": {
           "enabled": {
@@ -6134,36 +6257,6 @@
         "title": "ClosingProgress",
         "description": "How much of the map's required SCORM content the student has finished.\nCounts only: which activities is not told."
       },
-      "ClosingEligibility": {
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "not_configured",
-              "content_incomplete",
-              "eligible",
-              "in_progress",
-              "finished",
-              "exhausted"
-            ],
-            "title": "State"
-          },
-          "remaining_count": {
-            "type": "integer",
-            "minimum": 0,
-            "title": "Remaining Count"
-          },
-          "evaluated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Evaluated At"
-          }
-        },
-        "type": "object",
-        "required": ["state", "remaining_count", "evaluated_at"],
-        "title": "ClosingEligibility",
-        "description": "PROPOSED (contract C6). `eligible` = every required, visible, non-closing activity is complete AND the course has a closing step AND the student has not finished the closing flow. Counts only: the per-activity list is for server logs and operators."
-      },
       "ClosingStatus": {
         "properties": {
           "enforced": {
@@ -6229,17 +6322,6 @@
                 "type": "null"
               }
             ]
-          },
-          "eligibility": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ClosingEligibility"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "PROPOSED (contract C6), not yet confirmed by the backend. Derived state, recomputed on demand from Moodle completion: never a stored event."
           }
         },
         "type": "object",
@@ -8169,6 +8251,17 @@
           },
           "status": {
             "$ref": "#/components/schemas/BubbleStatus"
+          },
+          "lessonText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessontext"
           }
         },
         "type": "object",
@@ -10036,7 +10129,7 @@
         "type": "object",
         "required": ["key", "title", "type"],
         "title": "WelcomeStep",
-        "description": "The greeting. At most one, anywhere in the flow."
+        "description": "The greeting. At most one, and only as the first step."
       },
       "WelcomeVideo": {
         "properties": {
