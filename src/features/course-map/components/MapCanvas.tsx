@@ -27,6 +27,9 @@ import { IconButton } from '../../../components/ui/Button.tsx'
 import { useAnimationQuality } from '../../../fx/quality.ts'
 import { useDataSaver } from '../../../fx/dataSaverStore.ts'
 import { AmbientLayer } from '../../../fx/AmbientLayer.tsx'
+import { SkyLayer } from '../../../fx/SkyLayer.tsx'
+import { Suitcase } from './Suitcase.tsx'
+import { walkedTrail } from '../trail.ts'
 import { isSegmentComplete, travelerTargetT } from '../../../fx/path.ts'
 import { pointAtT } from '../../../fx/math/pointAtT.ts'
 import { COMPLETION, PATH, TRANSITIONS } from '../../../fx/constants.ts'
@@ -118,6 +121,8 @@ export const MapCanvas = ({
   homeView = null,
   onConfigureCompletion,
   heat,
+  studentMap = false,
+  celebrate = null,
 }: MapCanvasProps) => {
   // Embedded on a touch screen the page keeps one-finger scrolling until the
   // person opts in to moving the map (see touchGuard).
@@ -192,12 +197,20 @@ export const MapCanvas = ({
       ),
     [sortedBubbles, mapMode, getAvailability, view, nextSequence]
   )
+  // A guided student map shows the walked trail and the next stop, nothing beyond.
+  const shownBubbles = useMemo(() => {
+    if (!studentMap || mapMode !== 'guided') return sortedBubbles
+    const stateOf = new Map(sortedBubbles.map((bubble, i) => [bubble.id, sortedVisualStates[i]]))
+    return walkedTrail(sortedBubbles, (bubble) => stateOf.get(bubble.id) ?? 'locked')
+  }, [studentMap, mapMode, sortedBubbles, sortedVisualStates])
   // The path joins activities in order; content bubbles are information and sit
   // beside it.
-  const pathIndexes = useMemo(
-    () => sortedBubbles.flatMap((bubble, i) => (isContentBubble(bubble) ? [] : [i])),
-    [sortedBubbles]
-  )
+  const pathIndexes = useMemo(() => {
+    const shown = new Set(shownBubbles.map((bubble) => bubble.id))
+    return sortedBubbles.flatMap((bubble, i) =>
+      isContentBubble(bubble) || !shown.has(bubble.id) ? [] : [i]
+    )
+  }, [sortedBubbles, shownBubbles])
   const pathVisualStates = useMemo(
     () => pathIndexes.map((i) => sortedVisualStates[i]),
     [pathIndexes, sortedVisualStates]
@@ -245,7 +258,7 @@ export const MapCanvas = ({
     if (!container || scale <= 0 || designSize.width <= 0 || designSize.height <= 0) return
     onBubbleLayout({
       container,
-      spots: bubbles.map((bubble) => {
+      spots: shownBubbles.map((bubble) => {
         const at = toDesignSpace({ x: bubble.x, y: bubble.y }, designSize)
         const skin = resolveSkin({
           bubbleSkinId: bubble.skinId,
@@ -265,7 +278,7 @@ export const MapCanvas = ({
     })
   }, [
     onBubbleLayout,
-    bubbles,
+    shownBubbles,
     visualStateById,
     stageX,
     stageY,
@@ -405,6 +418,57 @@ export const MapCanvas = ({
     return () => window.clearTimeout(hideTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bubbles, tier, overlayOpen])
+
+  // Stand still while nobody can see the map move.
+  const [suitcaseOpen, setSuitcaseOpen] = useState(false)
+  useEffect(() => {
+    sharedTicker.setHold('suitcase', suitcaseOpen)
+    return () => sharedTicker.setHold('suitcase', false)
+  }, [suitcaseOpen])
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) =>
+      sharedTicker.setHold('offscreen', !entry.isIntersecting)
+    )
+    observer.observe(container)
+    return () => {
+      observer.disconnect()
+      sharedTicker.setHold('offscreen', false)
+    }
+  }, [])
+
+  // A burst at each stop just completed, once the activity popup is gone.
+  const celebratedRef = useRef(0)
+  useEffect(() => {
+    if (!celebrate || celebrate.key === celebratedRef.current || overlayOpen) return
+    celebratedRef.current = celebrate.key
+    const layer = burstLayerRef.current
+    if (!layer || tier === 'off' || prefersReducedMotion()) return
+    for (const bubble of bubbles) {
+      if (bubble.activityId === null || !celebrate.cmids.includes(bubble.activityId)) continue
+      const at = toDesignSpace({ x: bubble.x, y: bubble.y }, designSize)
+      for (let i = 0; i < 18; i++) {
+        const angle = (i / 18) * Math.PI * 2
+        const particle = new Konva.Circle({
+          ...at,
+          radius: 4,
+          fill: ['#ffc425', '#1f6b4f', '#ffffff'][i % 3],
+          listening: false,
+        })
+        layer.add(particle)
+        new Konva.Tween({
+          node: particle,
+          x: at.x + Math.cos(angle) * 80,
+          y: at.y + Math.sin(angle) * 80,
+          opacity: 0,
+          duration: TRANSITIONS.burstDurationS,
+          easing: Konva.Easings.EaseOut,
+          onFinish: () => particle.destroy(),
+        }).play()
+      }
+    }
+  }, [celebrate, overlayOpen, bubbles, designSize, tier])
 
   // Connector path ("camino") animation: a slow "energy flow" dash offset
   // on the whole path (faster/brighter on completed segments, via the
@@ -738,8 +802,35 @@ export const MapCanvas = ({
     },
   }))
 
+  const lessons = studentMap
+    ? sortedBubbles.flatMap((bubble, i) =>
+        sortedVisualStates[i] === 'complete' && bubble.lessonText
+          ? [
+              {
+                id: bubble.id,
+                name: getResolvedActivity?.(bubble)?.name ?? null,
+                text: bubble.lessonText,
+              },
+            ]
+          : []
+      )
+    : []
+
   return (
     <div className="relative h-full w-full">
+      {studentMap && (
+        <Suitcase
+          lessons={lessons}
+          open={suitcaseOpen}
+          onOpenChange={setSuitcaseOpen}
+          // Above the touch guard's button when there is one.
+          className={
+            guardsTouch
+              ? 'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+3.25rem)]'
+              : 'bottom-[max(0.5rem,env(safe-area-inset-bottom))]'
+          }
+        />
+      )}
       {guardsTouch && (
         <button
           type="button"
@@ -798,6 +889,7 @@ export const MapCanvas = ({
               height={designSize.height}
             />
           </Layer>
+          {studentMap && <SkyLayer designSize={designSize} tier={dataSaver ? 'off' : tier} />}
           <AmbientLayer
             kind={dataSaver ? 'none' : ambient.kind}
             intensity={ambient.intensity}
@@ -847,7 +939,7 @@ export const MapCanvas = ({
             )}
           </Layer>
           <Layer>
-            {bubbles.map((bubble) => {
+            {shownBubbles.map((bubble) => {
               const modname = getModnameForBubble?.(bubble)
               const visualState = visualStateById.get(bubble.id) ?? 'locked'
               const skin = resolveSkin({
@@ -955,6 +1047,10 @@ export const MapCanvas = ({
             }
             currentIcon={iconPickerBubble.icon ?? undefined}
             currentStatus={iconPickerBubble.status}
+            lessonText={iconPickerBubble.lessonText}
+            onLessonTextChange={(lessonText) =>
+              onBubbleUpdate?.(iconPickerBubble.id, { lessonText })
+            }
             availability={getAvailability?.(iconPickerBubble)}
             resolvedActivity={getResolvedActivity?.(iconPickerBubble) ?? null}
             onSelect={(icon) => handleIconSelect(iconPickerBubble.id, icon)}

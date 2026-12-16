@@ -26,6 +26,8 @@ export interface Bubble {
   status: BubbleStatus
   skinId: string | null
   sequence: number
+  // What the student takes from this stop; absent on an older backend.
+  lessonText?: string | null
   // Optimistic-concurrency counter; bumped by every content edit (not by
   // status-only updates, which are live demo data).
   version: number
@@ -38,7 +40,17 @@ export interface Bubble {
 // renderer serve editors and students.
 export type RenderableBubble = Pick<
   Bubble,
-  'id' | 'kind' | 'activityId' | 'content' | 'x' | 'y' | 'icon' | 'skinId' | 'sequence' | 'status'
+  | 'id'
+  | 'kind'
+  | 'activityId'
+  | 'content'
+  | 'x'
+  | 'y'
+  | 'icon'
+  | 'skinId'
+  | 'sequence'
+  | 'status'
+  | 'lessonText'
 > & {
   // False when Moodle does not track the activity's completion (embed mode,
   // completion "none"): it can never become complete, so it is neither "next"
@@ -480,6 +492,7 @@ export type BubbleUpdate =
   | { skinId: string | null }
   // Content bubbles only; guarded like every other content edit.
   | { content: Content }
+  | { lessonText: string | null }
 
 export interface ReorderBubblesInput {
   bubbleIds: string[]
@@ -787,6 +800,7 @@ export interface PublishedBubble {
   sequence: number
   // Always live, not part of a publication.
   status: BubbleStatus
+  lessonText?: string | null
 }
 
 export interface PublishedMapRead {

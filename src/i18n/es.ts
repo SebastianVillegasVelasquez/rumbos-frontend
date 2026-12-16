@@ -249,6 +249,12 @@ export const es = {
     cached: 'Mostrando datos de Moodle en caché.',
     retry: 'Reintentar',
   },
+  suitcase: {
+    title: 'Tu maleta de viaje',
+    open: (count: number) => `Abrir la maleta: ${count} lecciones`,
+    empty: 'Completa una parada para empacar su lección.',
+    lessonLabel: 'Lección de esta parada (va a la maleta)',
+  },
   canvas: {
     zoomOut: 'Alejar',
     zoomIn: 'Acercar',

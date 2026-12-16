@@ -722,7 +722,9 @@ export function AppShell() {
     isContentBubble(bubble) || simCompleted
       ? 'available'
       : resolvedByBubbleId.get(bubble.id)?.availability
+  const [celebrate, setCelebrate] = useState<{ key: number; cmids: number[] } | null>(null)
   useCompletionNotices({
+    onCompleted: (cmids) => setCelebrate({ key: Date.now(), cmids }),
     levelKey: courseMapId,
     ready: !moodle.resolvedPending && !moodle.resolvedError,
     bubbles,
@@ -1260,6 +1262,8 @@ export function AppShell() {
           }
           bubbles={bubbles}
           editable={isEditor}
+          studentMap={!isEditor}
+          celebrate={celebrate}
           touchGuard={Boolean(embed)}
           controlsRef={mapControlsRef}
           onConfigureCompletion={
