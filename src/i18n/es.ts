@@ -409,6 +409,27 @@ export const es = {
     announce: (current: number, total: number, title: string) =>
       `Paso ${current} de ${total}: ${title}`,
     progress: 'Pasos de la bienvenida',
+    pass: {
+      heading: 'Pase de abordar',
+      from: 'HOY',
+      to: 'A1',
+      board: 'Hacer check-in',
+    },
+    route: {
+      stops: 'Paradas de la ruta',
+      retry: 'Casi. Prueba con otra opción.',
+      complete: '¡Ruta completa!',
+      waiting: 'Responde todas las paradas para continuar.',
+    },
+    stamp: {
+      passport: 'Tu pasaporte',
+      action: 'Sellar mi pasaporte',
+      passed: 'APROBADO',
+      visited: 'VISITADO',
+    },
+    words: {
+      hint: (taken: number, total: number) => `Palabras atrapadas: ${taken} de ${total}`,
+    },
     // One name per kind of step for the progress line ("Paso 2 de 5 · Video").
     stepKinds: {
       welcome: 'Bienvenida',
@@ -418,6 +439,8 @@ export const es = {
       quiz: 'Evaluación',
       assessment: 'Evaluación',
       moodle_activity: 'Actividad',
+      route: 'Ruta',
+      stamp: 'Sello',
     },
     stepLine: (current: number, total: number, kind: string) =>
       `Paso ${current} de ${total} · ${kind}`,
@@ -1180,6 +1203,8 @@ export const es = {
         quiz: 'Evaluación de Moodle',
         assessment: 'Evaluación de Rumbos (check-in)',
         moodle_activity: 'Actividad de Moodle',
+        route: 'Ruta de viaje',
+        stamp: 'Sello de pasaporte',
       },
       newTitles: {
         welcome: 'Bienvenida',
@@ -1189,8 +1214,30 @@ export const es = {
         quiz: 'Evaluación',
         assessment: 'Evaluación de entrada',
         moodle_activity: 'Actividad',
+        route: 'Ruta de viaje',
+        stamp: 'Sello del pasaporte',
       },
       copySuffix: '(copia)',
+      words: {
+        label: 'Palabras del video (opcional)',
+        word: 'Palabra',
+        second: 'Segundo',
+        add: 'Agregar palabra',
+        remove: 'Quitar',
+      },
+      routeFields: {
+        hint: 'No repitas preguntas del diagnóstico. Fallar permite reintentar.',
+        stop: (n: number) => `Parada ${n}`,
+        title: 'Nombre de la parada',
+        question: 'Pregunta',
+        option: (n: number) => `Opción ${n}`,
+        correct: 'Correcta',
+        addOption: 'Agregar opción',
+        addStop: 'Agregar parada',
+        remove: 'Quitar parada',
+        invalid: 'Completa todos los campos de cada parada.',
+      },
+      stampHint: 'El sello refleja el resultado real: aprobado o visitado.',
       refusals: {
         too_many: 'Un flujo puede tener hasta 12 pasos.',
         quiz_too_many: 'Un flujo puede tener hasta 3 evaluaciones.',

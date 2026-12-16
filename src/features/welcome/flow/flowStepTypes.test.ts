@@ -82,8 +82,10 @@ describe('the step types of both flows', () => {
       assert.ok(STEP_TYPES_BY_FLOW.closing.includes(type), type)
     }
     assert.deepEqual(
-      STEP_TYPES_BY_FLOW.closing,
-      STEP_TYPES_BY_FLOW.welcome.filter((type) => type !== 'welcome' && type !== 'quiz')
+      STEP_TYPES_BY_FLOW.closing.filter((type) => type !== 'stamp'),
+      STEP_TYPES_BY_FLOW.welcome.filter(
+        (type) => type !== 'welcome' && type !== 'quiz' && type !== 'route'
+      )
     )
   })
 

@@ -9,6 +9,8 @@ export const waitingText = (state: FlowState, certificate = false): string | nul
   // A step that can be left (done, optional or in review) explains nothing.
   if (gate.canContinue) return null
   switch (gate.waitingFor) {
+    case 'route':
+      return es.flow.route.waiting
     case 'time':
       return text.waiting.time(gate.secondsLeft)
     case 'ack':

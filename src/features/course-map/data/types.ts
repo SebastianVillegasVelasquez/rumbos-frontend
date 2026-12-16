@@ -201,7 +201,15 @@ export const WELCOME_LIMITS = { titleMax: 120, messageMax: 300 } as const
 // ---- Welcome flow steps -----------------------------------------------------
 
 export type WelcomeStepType =
-  'welcome' | 'video' | 'html' | 'pdf' | 'quiz' | 'assessment' | 'moodle_activity'
+  | 'welcome'
+  | 'video'
+  | 'html'
+  | 'pdf'
+  | 'quiz'
+  | 'assessment'
+  | 'moodle_activity'
+  | 'route'
+  | 'stamp'
 
 // "I have read it": a checkbox with its label. Null: no acknowledgement.
 export interface StepAck {
@@ -229,6 +237,31 @@ export interface WelcomeVideoStep extends StepCommon {
   // Still on the wire (the backend schema keeps it) but no longer read: a video never
   // gates the step, so there is no way out to offer.
   allowFallback: boolean
+  // Words that show up at a second of the video, to be taken. Absent: none.
+  words?: VideoWord[] | null
+}
+
+export interface VideoWord {
+  text: string
+  atSeconds: number
+}
+
+export interface RouteStop {
+  title: string
+  question: string
+  options: string[]
+  correct: number
+}
+
+// Welcome flow only: stops with one question each.
+export interface WelcomeRouteStep extends StepCommon {
+  type: 'route'
+  stops: RouteStop[]
+}
+
+// Closing flow only: the passport stamp.
+export interface WelcomeStampStep extends StepCommon {
+  type: 'stamp'
 }
 
 export interface WelcomeHtmlStep extends StepCommon {
@@ -290,6 +323,8 @@ export type WelcomeStep =
   | WelcomeQuizStep
   | WelcomeAssessmentStep
   | WelcomeMoodleActivityStep
+  | WelcomeRouteStep
+  | WelcomeStampStep
 
 export const FLOW_LIMITS = {
   stepsMax: 12,

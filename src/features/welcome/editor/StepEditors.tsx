@@ -19,6 +19,9 @@ import {
   type WelcomeStep,
   type WelcomeMessageStep,
   type WelcomeVideoStep,
+  type RouteStop,
+  type VideoWord,
+  type WelcomeRouteStep,
 } from '../../course-map/data/types.ts'
 import { API_BASE_URL } from '../../course-map/data/client.ts'
 import { CERTIFICATE_MODNAME, isCertificateStep } from '../flow/certificate.ts'
@@ -28,7 +31,7 @@ import { useActivityList } from '../../embed/hostActivities.ts'
 import { useHostActivitiesListable } from '../../embed/hostCapabilities.ts'
 import { assetsOrigin, htmlStepFrameAttributes } from '../flow/htmlStepDocument.ts'
 import { documentErrorKey, documentTitle, type DocumentErrorKey } from './documentErrors.ts'
-import { applyTemplate, type TemplateId } from './flowEdit.ts'
+import { applyTemplate, newRouteStop, type TemplateId } from './flowEdit.ts'
 
 const text = es.studio.flow
 const labelClass = 'text-xs font-bold uppercase tracking-wide text-ink-soft'
@@ -135,7 +138,149 @@ export const VideoEditor = ({ step, onChange, problems }: EditorProps<WelcomeVid
               : text.video.hint}
         </p>
       </Field>
+      <WordsFields words={step.words ?? []} onChange={(words) => onChange({ words })} />
     </>
+  )
+}
+
+const WordsFields = ({
+  words,
+  onChange,
+}: {
+  words: VideoWord[]
+  onChange: (words: VideoWord[]) => void
+}) => {
+  const patch = (index: number, change: Partial<VideoWord>) =>
+    onChange(words.map((word, i) => (i === index ? { ...word, ...change } : word)))
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-xs font-bold text-ink-soft uppercase">{text.words.label}</legend>
+      {words.map((word, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <Input
+            density="compact"
+            aria-label={text.words.word}
+            placeholder={text.words.word}
+            maxLength={40}
+            value={word.text}
+            onChange={(event) => patch(i, { text: event.target.value })}
+          />
+          <Input
+            density="compact"
+            type="number"
+            min={0}
+            aria-label={text.words.second}
+            value={String(word.atSeconds)}
+            onChange={(event) => patch(i, { atSeconds: Math.floor(Number(event.target.value)) })}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onChange(words.filter((_, j) => j !== i))}
+          >
+            {text.words.remove}
+          </Button>
+        </div>
+      ))}
+      {words.length < 8 && (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => onChange([...words, { text: '', atSeconds: 0 }])}
+        >
+          {text.words.add}
+        </Button>
+      )}
+    </fieldset>
+  )
+}
+
+export const RouteEditor = ({ step, onChange, problems }: EditorProps<WelcomeRouteStep>) => {
+  const fields = text.routeFields
+  const patch = (index: number, change: Partial<RouteStop>) =>
+    onChange({ stops: step.stops.map((stop, i) => (i === index ? { ...stop, ...change } : stop)) })
+  return (
+    <div className="space-y-3">
+      <p className={hintClass}>{fields.hint}</p>
+      {step.stops.map((stop, i) => (
+        <fieldset key={i} className="border-soft space-y-2 rounded-md p-2">
+          <legend className="text-xs font-bold text-ink">{fields.stop(i + 1)}</legend>
+          <Input
+            density="compact"
+            aria-label={fields.title}
+            placeholder={fields.title}
+            maxLength={120}
+            value={stop.title}
+            onChange={(event) => patch(i, { title: event.target.value })}
+          />
+          <Input
+            density="compact"
+            aria-label={fields.question}
+            placeholder={fields.question}
+            maxLength={300}
+            value={stop.question}
+            onChange={(event) => patch(i, { question: event.target.value })}
+          />
+          {stop.options.map((option, j) => (
+            <div key={j} className="flex items-center gap-2">
+              <Input
+                density="compact"
+                aria-label={fields.option(j + 1)}
+                placeholder={fields.option(j + 1)}
+                maxLength={160}
+                value={option}
+                onChange={(event) =>
+                  patch(i, {
+                    options: stop.options.map((o, k) => (k === j ? event.target.value : o)),
+                  })
+                }
+              />
+              <label className="flex min-h-[44px] items-center gap-1 text-xs font-bold text-ink">
+                <input
+                  type="radio"
+                  name={`${step.key}-${i}`}
+                  checked={stop.correct === j}
+                  onChange={() => patch(i, { correct: j })}
+                />
+                {fields.correct}
+              </label>
+            </div>
+          ))}
+          {stop.options.length < 4 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => patch(i, { options: [...stop.options, ''] })}
+            >
+              {fields.addOption}
+            </Button>
+          )}
+          {step.stops.length > 1 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onChange({ stops: step.stops.filter((_, k) => k !== i) })}
+            >
+              {fields.remove}
+            </Button>
+          )}
+        </fieldset>
+      ))}
+      {step.stops.length < 6 && (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => onChange({ stops: [...step.stops, newRouteStop()] })}
+        >
+          {fields.addStop}
+        </Button>
+      )}
+      {problems.has('stops') && (
+        <p role="alert" className="text-xs font-bold text-danger">
+          {fields.invalid}
+        </p>
+      )}
+    </div>
   )
 }
 

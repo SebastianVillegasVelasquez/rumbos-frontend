@@ -31,7 +31,14 @@ import {
 } from '../../embed/hostFlow.ts'
 import { isHostOverlayOpen, subscribeHostOverlay } from '../../embed/hostOverlay.ts'
 import { subscribeHostStateReceived, useHostState } from '../../embed/hostState.ts'
-import { playerOrigin, playerUrl, playbackOf, subscribeMessages } from '../videoPlayer.ts'
+import {
+  playerOrigin,
+  playerUrl,
+  playbackOf,
+  secondsOf,
+  subscribeMessages,
+  TIME_SUBSCRIPTION,
+} from '../videoPlayer.ts'
 import { quizOf, type FlowEvent, type FlowState } from './flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
 import { assetsOrigin, htmlStepFrameAttributes } from './htmlStepDocument.ts'
@@ -73,6 +80,10 @@ export const StepVideo = ({
 }) => {
   // The video never gates the step: this only tells whether the viewer pressed play.
   const [started, setStarted] = useState(false)
+  // The furthest second reached: a word stays on offer from then until taken.
+  const [reached, setReached] = useState(-1)
+  const [taken, setTaken] = useState<number[]>([])
+  const words = step.words ?? []
   const frameRef = useRef<HTMLIFrameElement>(null)
   // Nothing of the provider loads before the click.
   const src = started ? playerUrl(step.video.provider, step.video.videoId) : null
@@ -85,6 +96,8 @@ export const StepVideo = ({
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin) return
       if (event.source === null || event.source !== frameRef.current?.contentWindow) return
+      const at = secondsOf(step.video.provider, event.data)
+      if (at !== null) setReached((current) => Math.max(current, Math.floor(at)))
       const playback = playbackOf(step.video.provider, event.data)
       if (playback === 'playing') onHold(true)
       else if (playback === 'paused' || playback === 'ended') onHold(false)
@@ -130,10 +143,34 @@ export const StepVideo = ({
         frameRef={frameRef}
         frameClassName="video-panel flow-video-box"
         onLoad={() => {
-          for (const message of subscribeMessages(step.video.provider))
+          const messages = subscribeMessages(step.video.provider)
+          if (words.length > 0 && step.video.provider === 'vimeo') messages.push(TIME_SUBSCRIPTION)
+          for (const message of messages)
             frameRef.current?.contentWindow?.postMessage(message, playerOrigin(step.video.provider))
         }}
       />
+      {words.length > 0 && (
+        <>
+          <p className="text-sm text-ink-soft">{text.words.hint(taken.length, words.length)}</p>
+          <ul className="flex flex-wrap justify-center gap-2" aria-live="polite">
+            {words.map((word, i) =>
+              word.atSeconds > reached ? null : (
+                <li key={i}>
+                  <Button
+                    variant="surface"
+                    dense
+                    aria-pressed={taken.includes(i)}
+                    onClick={() => setTaken((list) => (list.includes(i) ? list : [...list, i]))}
+                  >
+                    {taken.includes(i) ? '✓ ' : ''}
+                    {word.text}
+                  </Button>
+                </li>
+              )
+            )}
+          </ul>
+        </>
+      )}
     </div>
   )
 }

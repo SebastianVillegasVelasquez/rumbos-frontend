@@ -64,6 +64,7 @@ import {
   PdfEditor,
   QuizEditor,
   ActivityEditor,
+  RouteEditor,
   VideoEditor,
   WelcomeEditor,
 } from './StepEditors.tsx'
@@ -650,6 +651,12 @@ const StepCard = ({
           {step.type === 'html' && <HtmlEditor step={step} onChange={patch} problems={problems} />}
           {step.type === 'pdf' && <PdfEditor step={step} onChange={patch} problems={problems} />}
           {step.type === 'assessment' && <AssessmentEditor {...assessment} />}
+          {step.type === 'route' && (
+            <RouteEditor step={step} onChange={patch} problems={problems} />
+          )}
+          {step.type === 'stamp' && (
+            <p className="text-sm font-semibold text-ink">{es.studio.flow.stampHint}</p>
+          )}
           {step.type === 'moodle_activity' && (
             <ActivityEditor step={step} onChange={patch} problems={problems} />
           )}
