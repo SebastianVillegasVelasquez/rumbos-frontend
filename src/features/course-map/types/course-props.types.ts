@@ -54,6 +54,10 @@ export interface MapCanvasControls {
 }
 
 export interface MapCanvasProps {
+  // The map as a student walks it: trail, sky and suitcase.
+  studentMap?: boolean
+  // Activities just completed; a new `key` celebrates them once.
+  celebrate?: { key: number; cmids: number[] } | null
   backgroundUrl: string
   bubbles: RenderableBubble[]
   editable: boolean

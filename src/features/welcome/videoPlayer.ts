@@ -21,6 +21,27 @@ export const playerUrl = (provider: VideoProvider, videoId: string): string | nu
     : `${ORIGIN.vimeo}/video/${videoId}?dnt=1&autoplay=1&playsinline=1`
 }
 
+// The playback position a message reports, in seconds, or null. Vimeo sends it
+// in `timeupdate` (ask with TIME_SUBSCRIPTION); YouTube in `infoDelivery`.
+export const TIME_SUBSCRIPTION = JSON.stringify({ method: 'addEventListener', value: 'timeupdate' })
+
+export const secondsOf = (provider: VideoProvider, data: unknown): number | null => {
+  const message = asObject(data)
+  if (!message) return null
+  const info = asObject(provider === 'vimeo' ? message.data : message.info)
+  const expected = provider === 'vimeo' ? 'timeupdate' : 'infoDelivery'
+  if (message.event !== expected || !info) return null
+  const at = provider === 'vimeo' ? info.seconds : info.currentTime
+  return typeof at === 'number' ? at : null
+}
+
+// The length of the video, from the same messages, or null.
+export const durationOf = (data: unknown): number | null => {
+  const message = asObject(data)
+  const info = message && asObject(message.data ?? message.info)
+  return info && typeof info.duration === 'number' && info.duration > 0 ? info.duration : null
+}
+
 // What to post to the frame once it loads, to be told when the video ends.
 export const subscribeMessages = (provider: VideoProvider): string[] =>
   provider === 'youtube'

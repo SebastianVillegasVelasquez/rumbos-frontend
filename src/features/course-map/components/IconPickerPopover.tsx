@@ -32,6 +32,8 @@ interface IconPickerPopoverProps {
   onConfigureCompletion?: () => void
   // A content bubble: edited here, and no Moodle completion or status to set.
   onEditContent?: () => void
+  lessonText?: string | null
+  onLessonTextChange?: (text: string | null) => void
 }
 
 const STATUS_OPTIONS: { value: BubbleStatus; label: string }[] = [
@@ -61,6 +63,8 @@ export const IconPickerPopover = ({
   untracked = false,
   onConfigureCompletion,
   onEditContent,
+  lessonText,
+  onLessonTextChange,
 }: IconPickerPopoverProps) => {
   const embed = useEmbed()
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -104,6 +108,24 @@ export const IconPickerPopover = ({
           <Pencil size={16} strokeWidth={2.5} aria-hidden />
           {es.content.editor.edit}
         </Button>
+      )}
+      {onLessonTextChange && !onEditContent && (
+        <label className="block space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+            {es.suitcase.lessonLabel}
+          </span>
+          <textarea
+            defaultValue={lessonText ?? ''}
+            maxLength={600}
+            rows={3}
+            // Saved on leaving the field, so typing does not send a write per key.
+            onBlur={(e) => {
+              const next = e.target.value.trim() || null
+              if (next !== (lessonText ?? null)) onLessonTextChange(next)
+            }}
+            className="border-soft w-full rounded-md bg-surface p-2 text-sm text-ink"
+          />
+        </label>
       )}
       {untracked && !onEditContent && (
         <div className="border-hair space-y-1 rounded-md bg-sun-tint p-2">

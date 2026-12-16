@@ -20,6 +20,8 @@ export interface NewStepLabels {
   quiz: string
   assessment: string
   moodle_activity: string
+  route?: string
+  stamp?: string
 }
 
 export type AddRefusal = 'too_many' | 'quiz_too_many' | 'welcome_exists' | 'assessment_exists'
@@ -35,6 +37,8 @@ export const canAdd = (steps: readonly WelcomeStep[], type: WelcomeStepType): Ad
   return null
 }
 
+export const newRouteStop = () => ({ title: '', question: '', options: ['', ''], correct: 0 })
+
 // A new step. Only steps the editor creates start mandatory.
 export const createStep = (
   type: WelcomeStepType,
@@ -48,7 +52,7 @@ export const createStep = (
       steps.map((step) => step.key),
       random
     ),
-    title: labels[type],
+    title: labels[type] ?? (type === 'route' ? 'Ruta' : 'Sello'),
     mandatory: true,
     revision: 1,
   }
@@ -71,6 +75,10 @@ export const createStep = (
     case 'moodle_activity':
       // No activity chosen yet: 0 is refused by the validation until the editor picks one.
       return { ...common, type, cmid: 0 }
+    case 'route':
+      return { ...common, type, stops: [newRouteStop()] }
+    case 'stamp':
+      return { ...common, type }
     case 'quiz':
       return { ...common, type, cmid: null, intro: null, outcomeAbove: null, outcomeBelow: null }
   }

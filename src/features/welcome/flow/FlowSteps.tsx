@@ -1,3 +1,4 @@
+import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
 import {
   useCallback,
   useEffect,
@@ -30,9 +31,18 @@ import {
 } from '../../embed/hostFlow.ts'
 import { isHostOverlayOpen, subscribeHostOverlay } from '../../embed/hostOverlay.ts'
 import { subscribeHostStateReceived, useHostState } from '../../embed/hostState.ts'
-import { playerOrigin, playerUrl, playbackOf, subscribeMessages } from '../videoPlayer.ts'
+import {
+  playerOrigin,
+  playerUrl,
+  playbackOf,
+  durationOf,
+  secondsOf,
+  subscribeMessages,
+  TIME_SUBSCRIPTION,
+} from '../videoPlayer.ts'
 import { quizOf, type FlowEvent, type FlowState } from './flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
+import { VideoGame } from './VideoGame.tsx'
 import { assetsOrigin, htmlStepFrameAttributes } from './htmlStepDocument.ts'
 import { CHECK_TIMEOUT_MS, checkinReducer, createCheckin, escapeDueAt } from './quizCheckin.ts'
 import { classifyQuiz } from './quizOutcome.ts'
@@ -72,6 +82,10 @@ export const StepVideo = ({
 }) => {
   // The video never gates the step: this only tells whether the viewer pressed play.
   const [started, setStarted] = useState(false)
+  // The furthest second reached: a word stays on offer from then until taken.
+  const [reached, setReached] = useState(-1)
+  const [duration, setDuration] = useState<number | null>(null)
+  const words = step.words ?? []
   const frameRef = useRef<HTMLIFrameElement>(null)
   // Nothing of the provider loads before the click.
   const src = started ? playerUrl(step.video.provider, step.video.videoId) : null
@@ -84,6 +98,10 @@ export const StepVideo = ({
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin) return
       if (event.source === null || event.source !== frameRef.current?.contentWindow) return
+      const at = secondsOf(step.video.provider, event.data)
+      if (at !== null) setReached((current) => Math.max(current, Math.floor(at)))
+      const length = durationOf(event.data)
+      if (length !== null) setDuration(length)
       const playback = playbackOf(step.video.provider, event.data)
       if (playback === 'playing') onHold(true)
       else if (playback === 'paused' || playback === 'ended') onHold(false)
@@ -95,8 +113,14 @@ export const StepVideo = ({
   // Leaving the step lets the music go back.
   useEffect(() => () => onHold(false), [onHold])
 
+  const framed = (player: ReactNode) => (
+    <VideoGame step={step} reached={reached} duration={duration}>
+      {player}
+    </VideoGame>
+  )
+
   if (!started || !src) {
-    return (
+    return framed(
       <div className="flow-pad flex flex-col items-center gap-3">
         {/* The poster has the size the player will have, so nothing jumps on play.
             Nothing of the provider loads before the click: it is a dark frame
@@ -121,7 +145,7 @@ export const StepVideo = ({
       </div>
     )
   }
-  return (
+  return framed(
     <div className="flow-pad flex flex-col items-center gap-3">
       <VideoFrame
         src={src}
@@ -129,7 +153,9 @@ export const StepVideo = ({
         frameRef={frameRef}
         frameClassName="video-panel flow-video-box"
         onLoad={() => {
-          for (const message of subscribeMessages(step.video.provider))
+          const messages = subscribeMessages(step.video.provider)
+          if (words.length > 0 && step.video.provider === 'vimeo') messages.push(TIME_SUBSCRIPTION)
+          for (const message of messages)
             frameRef.current?.contentWindow?.postMessage(message, playerOrigin(step.video.provider))
         }}
       />
@@ -166,7 +192,9 @@ export const AckCheckbox = ({
 }
 
 export const StepHtml = ({ step, state, dispatch }: StepContext & { step: WelcomeHtmlStep }) => {
+  const theme = useHtmlTheme()
   const attributes = htmlStepFrameAttributes({
+    theme,
     html: step.html,
     css: step.css,
     origin: assetsOrigin(API_BASE_URL, window.location.origin),
@@ -237,7 +265,7 @@ export const StepPdf = ({
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border-strong bg-accent px-4 text-sm font-bold text-ink"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border-strong bg-accent px-4 text-sm font-bold text-on-accent"
         >
           <ExternalLink size={16} aria-hidden />
           {text.pdf.open}

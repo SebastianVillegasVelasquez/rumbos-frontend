@@ -37,6 +37,8 @@ import { simLastFailure } from '../../assessment/journeySimulation.ts'
 import { failureText, type JourneySettings } from '../../assessment/journeyTexts.ts'
 import { StepAssessment, type Launch } from './StepAssessment.tsx'
 import { StepPreviewExam } from './StepPreviewExam.tsx'
+import { FlowGameProvider } from './GameHud.tsx'
+import { BoardingPass, StepRoute, StepStamp } from './StepExtras.tsx'
 import { StepSimulatedExam } from './StepSimulatedExam.tsx'
 import type { FlowSimulation } from './flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
@@ -141,6 +143,7 @@ const WelcomeFlow = ({
   }, [fullStage])
   // The native check-in runs in this same stage once the student starts it.
   const [launch, setLaunch] = useState<Launch | null>(null)
+  const [boarded, setBoarded] = useState(false)
 
   const rootRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -301,6 +304,11 @@ const WelcomeFlow = ({
             />
           )
         // A preview never reaches the exam itself: no list, no "Empezar", no attempt.
+        // The boarding pass leads to the diagnostic; torn once per visit.
+        if (step.purpose === 'check_in' && !boarded && !state.assessment[step.key])
+          return (
+            <BoardingPass step={step} courseName={courseName} onBoard={() => setBoarded(true)} />
+          )
         if (mode === 'preview') return <StepPreviewExam key={step.key} />
         return (
           <StepAssessment
@@ -309,6 +317,24 @@ const WelcomeFlow = ({
             state={state}
             dispatch={dispatch}
             onLaunch={setLaunch}
+          />
+        )
+      case 'route':
+        return (
+          <StepRoute
+            key={step.key}
+            step={step}
+            completed={state.acked[step.key] === true}
+            onComplete={() => dispatch({ type: 'ack', checked: true })}
+          />
+        )
+      case 'stamp':
+        return (
+          <StepStamp
+            key={step.key}
+            label={step.label}
+            courseName={courseName}
+            live={mode !== 'preview' && !simulation}
           />
         )
       case 'quiz':
@@ -356,7 +382,8 @@ const WelcomeFlow = ({
     step.type === 'quiz' ||
     step.type === 'pdf' ||
     step.type === 'moodle_activity' ||
-    step.type === 'assessment'
+    step.type === 'assessment' ||
+    step.type === 'route'
   // The first welcome step is a hero: centered, with one centered primary action.
   const hero = step.type === 'welcome' && state.index === 0
 
@@ -486,7 +513,7 @@ const WelcomeFlow = ({
                     )}
                   </h1>
                 </div>
-                {body}
+                <FlowGameProvider>{body}</FlowGameProvider>
               </div>
             </div>
 

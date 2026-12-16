@@ -18,7 +18,7 @@ const raised =
 
 const variants: Record<Variant, string> = {
   primary: `${raised} bg-primary text-white`,
-  secondary: `${raised} bg-accent text-ink`,
+  secondary: `${raised} bg-accent text-on-accent`,
   // White raised button, for use on accent-colored bars (the app header).
   surface: `${raised} bg-surface text-ink`,
   danger: `${raised} bg-danger text-white`,
@@ -31,8 +31,8 @@ const variants: Record<Variant, string> = {
 // no shadow, background-only feedback.
 const iconVariants: Record<Variant, string> = {
   primary: 'border-soft bg-primary text-white hover:bg-ink',
-  secondary: 'border-soft bg-surface text-ink hover:bg-accent',
-  surface: 'border-soft bg-surface text-ink hover:bg-accent',
+  secondary: 'border-soft bg-surface text-ink hover:bg-accent hover:text-on-accent',
+  surface: 'border-soft bg-surface text-ink hover:bg-accent hover:text-on-accent',
   danger: 'border-soft bg-danger text-white hover:bg-ink',
   dangerGhost: 'border-soft bg-surface text-danger hover:bg-danger-tint',
   ghost: 'bg-transparent text-ink-soft hover:bg-primary-tint hover:text-ink',

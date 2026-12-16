@@ -1,3 +1,9 @@
+import { ThemeFields } from '../../theme/editor/ThemeFields.tsx'
+import { themeEs } from '../../../i18n/theme.es.ts'
+import type { LevelTheme } from '../../theme/types.ts'
+import { sameJson } from '../data/canonicalJson.ts'
+import { useThemeSlot } from '../../theme/store.ts'
+import { sharedTheme } from '../../theme/brand.ts'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import { LevelCarousel, LevelCarouselEmpty, type LevelItem } from './LevelCarousel.tsx'
@@ -56,6 +62,12 @@ export const CourseLevels = ({
     () => (showPublished ? (publishedQuery.data ?? []) : draftLevels),
     [showPublished, publishedQuery.data, draftLevels]
   )
+  // The level list wears the theme its levels share.
+  const courseTheme = useMemo(
+    () => (!embedded && levels.length > 0 ? sharedTheme(levels) : undefined),
+    [embedded, levels]
+  )
+  useThemeSlot('course', courseTheme)
   const [createOpen, setCreateOpen] = useState(false)
   const [renameTarget, setRenameTarget] = useState<CourseMapSummary | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<CourseMapSummary | null>(null)
@@ -143,6 +155,8 @@ const describeCreateError = (error: unknown): 'conflict' | 'unreachable' | 'gene
   return 'generic'
 }
 
+const ORIGINAL_THEME: LevelTheme = { preset: 'rumbos', componentColor: null, brandName: null }
+
 const CreateLevelDialog = ({
   open,
   onOpenChange,
@@ -159,6 +173,7 @@ const CreateLevelDialog = ({
   const [title, setTitle] = useState('')
   const [background, setBackground] = useState<BackgroundChoice | null>(DEFAULT_BACKGROUND_CHOICE)
   const [sectionId, setSectionId] = useState<string>('')
+  const [theme, setTheme] = useState<LevelTheme>(ORIGINAL_THEME)
   const createMap = useCreateCourseMap()
   // Sections come from any existing level's activity list (modname/section
   // data is shared across the whole course, not per-level) - unavailable
@@ -180,6 +195,7 @@ const CreateLevelDialog = ({
       setTitle('')
       setBackground(DEFAULT_BACKGROUND_CHOICE)
       setSectionId('')
+      setTheme(ORIGINAL_THEME)
       createMap.reset()
     }
     onOpenChange(next)
@@ -197,6 +213,8 @@ const CreateLevelDialog = ({
         moodleCourseId,
         imageUrl: background.imageUrl,
         moodleSectionId: sectionId ? Number(sectionId) : undefined,
+        // The original look is not sent: an older backend would refuse the field.
+        theme: sameJson(theme, ORIGINAL_THEME) ? undefined : theme,
       },
       { onSuccess: (map) => onCreated(map.id) }
     )
@@ -245,6 +263,12 @@ const CreateLevelDialog = ({
           </span>
           <BackgroundField value={background} onChange={setBackground} />
         </div>
+        <details className="space-y-3">
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-xs font-bold uppercase tracking-wide text-ink">
+            {themeEs.tab}
+          </summary>
+          <ThemeFields value={theme} onChange={setTheme} />
+        </details>
 
         {errorKind === 'conflict' && (
           <p role="alert" className="text-sm font-semibold text-danger">

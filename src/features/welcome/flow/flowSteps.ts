@@ -125,8 +125,8 @@ export const SHARED_STEP_TYPES = [
 
 // What each flow may contain, in the order the add-step menu lists it.
 export const STEP_TYPES_BY_FLOW: Record<FlowKey, readonly WelcomeStepType[]> = {
-  welcome: ['welcome', ...SHARED_STEP_TYPES, 'quiz', 'assessment'],
-  closing: [...SHARED_STEP_TYPES, 'assessment'],
+  welcome: ['welcome', ...SHARED_STEP_TYPES, 'quiz', 'assessment', 'route'],
+  closing: [...SHARED_STEP_TYPES, 'assessment', 'stamp'],
 }
 export const PURPOSE_BY_FLOW: Record<FlowKey, 'check_in' | 'final'> = {
   welcome: 'check_in',
@@ -172,6 +172,15 @@ const validateStep = (
       break
     case 'video':
       if (!isVideoId(step.video.provider, step.video.videoId)) add('video', 'video_invalid')
+      if (
+        step.words?.some((w) => !w.text.trim() || !Number.isInteger(w.atSeconds) || w.atSeconds < 0)
+      )
+        add('words', 'step_field_invalid')
+      if (
+        step.question &&
+        (!step.question.prompt.trim() || step.question.choices.some((c) => !c.trim()))
+      )
+        add('question', 'step_field_invalid')
       break
     case 'html': {
       if (byteLength(step.html) > FLOW_LIMITS.htmlMaxBytes) add('html', 'flow_too_large')
@@ -192,6 +201,19 @@ const validateStep = (
     case 'assessment':
       // The welcome flow carries the check-in, the closing flow the final exam.
       if (step.purpose !== PURPOSE_BY_FLOW[flowKey]) add('purpose', 'step_field_invalid')
+      break
+    case 'route':
+      if (
+        step.stops.length < 1 ||
+        step.stops.some(
+          (stop) =>
+            !stop.title.trim() ||
+            !stop.question.trim() ||
+            stop.options.some((option) => !option.trim()) ||
+            stop.correct >= stop.options.length
+        )
+      )
+        add('stops', 'step_field_invalid')
       break
     case 'moodle_activity':
       // The backend takes any integer above zero and cannot know whether it exists.

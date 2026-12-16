@@ -22,6 +22,11 @@
   --color-primary: #0b7377;
   --color-accent: #ffb703;
   --color-pop: #ff8fa3;
+  /* What sits on the accent and the page header. A level theme overrides these
+     together with the colors above (features/theme/palette.ts). */
+  --color-on-accent: var(--color-ink);
+  --color-header: var(--color-accent);
+  --color-on-header: var(--color-ink);
 
   /* Derived text/surface tones (all measured above) */
   --color-ink-soft: #3b4e70;
@@ -227,7 +232,7 @@
 
   /* Focus is never removed: 3px primary outline, 3px offset */
   :focus-visible {
-    outline: 3px solid var(--color-primary);
+    outline: 3px solid var(--color-focus, var(--color-primary));
     outline-offset: 3px;
   }
 }
@@ -317,4 +322,14 @@
   .pill-in {
     animation: pill-in 200ms ease-out both;
   }
+}
+
+/* On the page header, what has no surface of its own (status text, the level
+   arrows) takes the header's text color: ink is unreadable on a dark one. */
+.app-header {
+  --publication-ink: var(--color-on-header);
+}
+.app-header button.bg-transparent:not(:hover) {
+  /* Only a theme sets this; the original arrows keep their soft ink. */
+  color: var(--color-header-ghost, var(--color-ink-soft));
 }

@@ -1,3 +1,6 @@
+import { useActiveTheme, useBrandName, useThemeSlot } from './features/theme/store.ts'
+import { themePath as themedPath, themeSkins } from './features/theme/skins.ts'
+import { deriveTheme } from './features/theme/palette.ts'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Suspense,
@@ -462,15 +465,22 @@ export function AppShell() {
       ? siblingLevels[currentLevelIndex + 1]
       : null
 
+  // The open level's look; without one the level list (if any) decides.
+  useThemeSlot('level', renderable ? (renderable.settings.theme ?? null) : undefined)
+  const brand = useBrandName()
+  const theme = useActiveTheme()
+  const themedSkins = useMemo(
+    () => themeSkins(renderable?.skins ?? [], deriveTheme(theme).vars),
+    [renderable?.skins, theme]
+  )
+
   useEffect(() => {
     if (draftQuery.data && !embed) rememberCourseMap(draftQuery.data)
   }, [draftQuery.data, embed])
 
   useEffect(() => {
-    document.title = renderable
-      ? `${renderable.title} — ${es.app.wordmark}`
-      : `${es.app.wordmark} — ${es.home.title}`
-  }, [renderable])
+    document.title = renderable ? `${renderable.title} — ${brand}` : `${brand} — ${es.home.title}`
+  }, [renderable, brand])
 
   const resolvedBubbles = moodle.resolved?.bubbles
   const activities = moodle.activities
@@ -712,7 +722,9 @@ export function AppShell() {
     isContentBubble(bubble) || simCompleted
       ? 'available'
       : resolvedByBubbleId.get(bubble.id)?.availability
+  const [celebrate, setCelebrate] = useState<{ key: number; cmids: number[] } | null>(null)
   useCompletionNotices({
+    onCompleted: (cmids) => setCelebrate({ key: Date.now(), cmids }),
     levelKey: courseMapId,
     ready: !moodle.resolvedPending && !moodle.resolvedError,
     bubbles,
@@ -1250,6 +1262,8 @@ export function AppShell() {
           }
           bubbles={bubbles}
           editable={isEditor}
+          studentMap={!isEditor}
+          celebrate={celebrate}
           touchGuard={Boolean(embed)}
           controlsRef={mapControlsRef}
           onConfigureCompletion={
@@ -1268,14 +1282,14 @@ export function AppShell() {
           initialView={savedView ?? renderable.settings.initialView}
           homeView={renderable.settings.initialView}
           intro={savedView ? 'none' : renderable.settings.intro}
-          pathSettings={renderable.settings.path}
+          pathSettings={themedPath(renderable.settings.path, theme)}
           ambient={renderable.settings.ambient}
           onBubbleLayout={immersive && !isEditor ? publishBubbleLayout : undefined}
           onViewportChange={(view) => {
             latestViewportRef.current = view
             resumeViewRef.current = { mapId: renderable.id, view }
           }}
-          skins={renderable.skins}
+          skins={themedSkins}
           defaultSkinId={renderable.defaultSkinId}
           skinRules={renderable.skinRules}
           onBubbleMove={(bubbleId, x, y) => updateBubble.mutate({ bubbleId, input: { x, y } })}
@@ -1959,9 +1973,10 @@ const AppHeader = ({
   // the app, so nothing of ours may be placed there.
   reserveCorner?: boolean
 }) => {
+  const brand = useBrandName()
   return (
     <header
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-strong bg-accent px-2 py-1 sm:px-3"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 app-header border-b-strong bg-header px-2 py-1 sm:px-3"
       style={
         reserveCorner
           ? { paddingRight: RESERVED_CORNER_PX, minHeight: RESERVED_CORNER_PX }
@@ -1973,7 +1988,7 @@ const AppHeader = ({
           <button
             type="button"
             onClick={onHome}
-            aria-label={es.app.wordmark}
+            aria-label={brand}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-md"
           >
             <Wordmark collapsible={Boolean(mapTitle)} />
@@ -1985,8 +2000,8 @@ const AppHeader = ({
         )}
         {mapTitle && (
           <>
-            <span className="shrink-0 text-ink">/</span>
-            <span className="min-w-0 truncate text-sm font-bold text-ink" title={mapTitle}>
+            <span className="shrink-0 text-on-header">/</span>
+            <span className="min-w-0 truncate text-sm font-bold text-on-header" title={mapTitle}>
               {mapTitle}
             </span>
           </>
@@ -2018,7 +2033,7 @@ const AppHeader = ({
       </div>
       <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
         {isSaving !== undefined && (
-          <span className="text-xs font-bold text-ink">
+          <span className="text-xs font-bold text-on-header">
             {isSaving ? es.app.saving : es.app.saved}
           </span>
         )}

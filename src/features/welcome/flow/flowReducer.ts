@@ -43,7 +43,9 @@ export const toStepInfo = (
   mandatory: step.mandatory,
   revision: step.revision,
   minSeconds: step.type === 'html' || step.type === 'pdf' ? step.minSeconds : 0,
-  needsAck: (step.type === 'html' || step.type === 'pdf') && step.ack !== null,
+  // A route is "acknowledged" by walking it to the end.
+  needsAck:
+    step.type === 'route' || ((step.type === 'html' || step.type === 'pdf') && step.ack !== null),
   ...(certificates && isCertificateStep(step, certificates) && { certificate: true }),
 })
 
@@ -162,7 +164,8 @@ export const createFlowState = (
 
 // ---- Gating -------------------------------------------------------------------
 
-export type WaitingFor = 'time' | 'ack' | 'quiz' | 'assessment' | 'activity' | 'time-and-ack'
+export type WaitingFor =
+  'route' | 'time' | 'ack' | 'quiz' | 'assessment' | 'activity' | 'time-and-ack'
 
 export interface Gate {
   // The step's own condition is met (or it needs none).
@@ -192,6 +195,11 @@ export const gateOf = (state: FlowState, index: number = state.index): Gate => {
     // A video never holds the viewer: it is watched if wanted, not waited for.
     case 'welcome':
     case 'video':
+    case 'stamp':
+      break
+    case 'route':
+      satisfied = state.acked[step.key] === true
+      if (!satisfied) waitingFor = 'route'
       break
     case 'html':
     case 'pdf': {

@@ -4,6 +4,7 @@
 // If-Match), an asset library. Contract v2: several maps ("levels") per course, map settings/appearance,
 // procedural and image skins, and an asset store for backgrounds/bubble art.
 
+import type { LevelTheme } from '../../theme/types.ts'
 import type { BubbleKind, Content } from '../../content/contentTypes.ts'
 
 export type BubbleStatus = 'locked' | 'no_complete' | 'in_progress' | 'complete'
@@ -25,6 +26,8 @@ export interface Bubble {
   status: BubbleStatus
   skinId: string | null
   sequence: number
+  // What the student takes from this stop; absent on an older backend.
+  lessonText?: string | null
   // Optimistic-concurrency counter; bumped by every content edit (not by
   // status-only updates, which are live demo data).
   version: number
@@ -37,7 +40,17 @@ export interface Bubble {
 // renderer serve editors and students.
 export type RenderableBubble = Pick<
   Bubble,
-  'id' | 'kind' | 'activityId' | 'content' | 'x' | 'y' | 'icon' | 'skinId' | 'sequence' | 'status'
+  | 'id'
+  | 'kind'
+  | 'activityId'
+  | 'content'
+  | 'x'
+  | 'y'
+  | 'icon'
+  | 'skinId'
+  | 'sequence'
+  | 'status'
+  | 'lessonText'
 > & {
   // False when Moodle does not track the activity's completion (embed mode,
   // completion "none"): it can never become complete, so it is neither "next"
@@ -63,6 +76,7 @@ export interface CourseMapSummary {
   bubbleCount: number
   completeCount: number
   publication: PublicationBadge
+  theme?: LevelTheme | null
   createdAt: string
   updatedAt: string
 }
@@ -120,6 +134,9 @@ export interface MapSettings {
   failure?: MapJourneyText | null
   exhausted?: MapJourneyText | null
   routeInstructions?: MapJourneyText | null
+  // The level's look and brand name. Null or absent: the original ones; a
+  // backend that predates themes never sends the key (the editor hides the tab).
+  theme?: LevelTheme | null
 }
 
 export type MapJourneyText = MapCongratulationsText
@@ -184,7 +201,15 @@ export const WELCOME_LIMITS = { titleMax: 120, messageMax: 300 } as const
 // ---- Welcome flow steps -----------------------------------------------------
 
 export type WelcomeStepType =
-  'welcome' | 'video' | 'html' | 'pdf' | 'quiz' | 'assessment' | 'moodle_activity'
+  | 'welcome'
+  | 'video'
+  | 'html'
+  | 'pdf'
+  | 'quiz'
+  | 'assessment'
+  | 'moodle_activity'
+  | 'route'
+  | 'stamp'
 
 // "I have read it": a checkbox with its label. Null: no acknowledgement.
 export interface StepAck {
@@ -212,6 +237,40 @@ export interface WelcomeVideoStep extends StepCommon {
   // Still on the wire (the backend schema keeps it) but no longer read: a video never
   // gates the step, so there is no way out to offer.
   allowFallback: boolean
+  // Words that show up at a second of the video, to be taken. Absent: none.
+  words?: VideoWord[] | null
+  // A preference asked beside the video; never gates.
+  question?: VideoQuestion | null
+}
+
+export interface VideoQuestion {
+  prompt: string
+  choices: string[]
+}
+
+export interface VideoWord {
+  text: string
+  atSeconds: number
+}
+
+export interface RouteStop {
+  title: string
+  question: string
+  options: string[]
+  correct: number
+}
+
+// Welcome flow only: stops with one question each.
+export interface WelcomeRouteStep extends StepCommon {
+  type: 'route'
+  stops: RouteStop[]
+}
+
+// Closing flow only: the passport stamp.
+export interface WelcomeStampStep extends StepCommon {
+  type: 'stamp'
+  // Printed on the stamp above the outcome.
+  label?: string | null
 }
 
 export interface WelcomeHtmlStep extends StepCommon {
@@ -253,6 +312,9 @@ export interface WelcomeAssessmentStep extends StepCommon {
   type: 'assessment'
   // The welcome flow only carries the check-in; the closing flow only the final exam.
   purpose: 'check_in' | 'final'
+  // What the boarding pass reads; unset: the default words.
+  passFrom?: string | null
+  passTo?: string | null
 }
 
 // The two guided flows built from the same steps and the same editor.
@@ -273,6 +335,8 @@ export type WelcomeStep =
   | WelcomeQuizStep
   | WelcomeAssessmentStep
   | WelcomeMoodleActivityStep
+  | WelcomeRouteStep
+  | WelcomeStampStep
 
 export const FLOW_LIMITS = {
   stepsMax: 12,
@@ -458,6 +522,7 @@ export interface CourseMapCreate {
   moodleCourseId: number
   imageUrl: string
   moodleSectionId?: number
+  theme?: LevelTheme
 }
 
 export type BubbleCreate =
@@ -474,6 +539,7 @@ export type BubbleUpdate =
   | { skinId: string | null }
   // Content bubbles only; guarded like every other content edit.
   | { content: Content }
+  | { lessonText: string | null }
 
 export interface ReorderBubblesInput {
   bubbleIds: string[]
@@ -592,7 +658,7 @@ export type ImageAssetKind = 'background' | 'bubble' | 'image'
 
 // Contract: audio assets (background music). Their `url` is "/assets/{id}" and
 // supports HTTP Range requests (iOS Safari will not play audio without them).
-export type AssetKind = ImageAssetKind | 'audio' | 'document'
+export type AssetKind = ImageAssetKind | 'audio' | 'document' | 'font'
 
 export type AudioMime = 'audio/mpeg' | 'audio/mp4'
 
@@ -747,6 +813,7 @@ export interface PublishedMapSummary {
   completeCount: number
   publicationNumber: number
   publishedAt: string
+  theme?: LevelTheme | null
 }
 
 export interface PublishedMapListParams {
@@ -780,6 +847,7 @@ export interface PublishedBubble {
   sequence: number
   // Always live, not part of a publication.
   status: BubbleStatus
+  lessonText?: string | null
 }
 
 export interface PublishedMapRead {
