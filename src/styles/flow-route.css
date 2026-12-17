@@ -1,0 +1,276 @@
+/* The "Ruta" step as a landscape: a sky that changes along the way, a road, and
+   the stops on it. Everything here is presentation. */
+.flow-world .flow-card[data-step='route'] {
+  --sky-top: #9fd4f5;
+  --sky-low: #fff0d2;
+  --sun-lift: 0px;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 75%);
+}
+.flow-world .flow-card[data-step='route']::before {
+  display: none;
+}
+.flow-world .flow-card:has(.route-scene[data-stage='1']) {
+  --sky-top: #86c9f5;
+  --sky-low: #fdf3da;
+  --sun-lift: -40px;
+}
+.flow-world .flow-card:has(.route-scene[data-stage='2']) {
+  --sky-top: #6fbdf2;
+  --sky-low: #e9f6ff;
+  --sun-lift: -75px;
+}
+.flow-world .flow-card:has(.route-scene[data-stage='3']) {
+  --sky-top: #8fb3e8;
+  --sky-low: #ffe0b0;
+  --sun-lift: -40px;
+}
+.flow-world .flow-card:has(.route-scene[data-stage='4']) {
+  --sky-top: #8c9ad6;
+  --sky-low: #ffc98a;
+  --sun-lift: 30px;
+}
+
+/* ---- layout: the road takes the height the text leaves ---- */
+.flow-world .flow-card[data-step='route'] .flow-scene-body {
+  flex: 1 0 auto;
+  margin-block: 0;
+  max-width: 77.5rem;
+}
+.flow-world .route-scene {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 18px);
+  text-align: center;
+}
+.route-card {
+  width: min(100%, clamp(20rem, 56vw, 47.5rem));
+  border: 2px solid var(--color-ink);
+  border-radius: 24px;
+  padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2vw, 28px);
+  background: var(--color-surface);
+  box-shadow: 0 7px 0 var(--color-ink);
+}
+.route-card .route-title {
+  background: none;
+  font-size: clamp(1.4rem, 4vh, 2.2rem);
+}
+.route-card .route-count {
+  padding: 0;
+  background: none;
+  color: #b5432f;
+}
+.flow-world .route-card .route-body {
+  margin-top: 4px;
+}
+
+.route-road {
+  position: relative;
+  flex: 1 1 150px;
+  width: 100%;
+  min-height: 130px;
+  max-height: 24rem;
+  margin: 40px 0 44px;
+}
+.route-road svg.route-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.route-road .route-edge,
+.route-road .route-dirt,
+.route-road .route-walked {
+  fill: none;
+  stroke-linecap: round;
+}
+.route-road .route-edge {
+  stroke: #b9895a;
+  stroke-width: 26;
+}
+.route-road .route-dirt {
+  stroke: #f3dcae;
+  stroke-width: 17;
+}
+.route-road .route-walked {
+  stroke: var(--color-accent);
+  stroke-width: 11;
+}
+
+/* ---- the stops ---- */
+.route-road .route-node {
+  --node: min(clamp(2.5rem, 5vw, 4.25rem), calc(72vw / var(--stops)));
+  display: grid;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  margin: calc(var(--node) / -2);
+  border-width: 3px;
+  box-shadow: 0 6px 0 var(--color-ink);
+}
+.route-road .route-node > svg {
+  width: 52%;
+  height: 52%;
+}
+.route-road .route-node:disabled {
+  opacity: 1;
+  background: #e6e2da;
+  color: #5b6478;
+}
+.route-road .route-node.is-won {
+  background: var(--color-leaf-dark);
+  color: #fff;
+}
+.route-road .route-node.is-current {
+  outline: 5px solid #fff;
+}
+.route-road .route-me {
+  width: calc(min(clamp(2.5rem, 5vw, 4.25rem), calc(72vw / var(--stops))) * 0.85);
+  height: auto;
+  aspect-ratio: 50 / 66;
+  margin: 0;
+  translate: -50% calc(-100% - 20px);
+  filter: drop-shadow(0 6px 4px #0004);
+}
+.scene-hiker {
+  width: 100%;
+  animation: hiker-step 0.22s ease-in-out 4 alternate;
+}
+@keyframes hiker-step {
+  to {
+    translate: 0 -7px;
+    rotate: 6deg;
+  }
+}
+
+/* ---- the landscape, behind everything ---- */
+.route-scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene-land {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 62%;
+}
+.scene-mountains {
+  fill: #a9c3d9;
+}
+.scene-snow {
+  fill: #fff;
+}
+.scene-hill-far {
+  fill: #7fb98a;
+}
+.scene-hill {
+  fill: #5fa873;
+}
+.scene-ground {
+  fill: #3f8a5c;
+}
+.scene-sun {
+  position: absolute;
+  left: 7%;
+  top: 40%;
+  width: clamp(2.75rem, 7vw, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 14px #ffc42540;
+  translate: 0 var(--sun-lift);
+  transition: translate 1.2s ease-in-out;
+}
+.scene-cloud {
+  position: absolute;
+  top: 17%;
+  left: -160px;
+  width: 140px;
+  height: 36px;
+  border-radius: 99px;
+  background: #fffd;
+  animation: cloud-drift 60s linear infinite;
+}
+.scene-cloud::before {
+  content: '';
+  position: absolute;
+  left: 30px;
+  bottom: 12px;
+  width: 64px;
+  height: 48px;
+  border-radius: 50%;
+  background: inherit;
+}
+.scene-cloud.is-far {
+  top: 34%;
+  scale: 0.7;
+  opacity: 0.8;
+  animation-duration: 85s;
+  animation-delay: -50s;
+}
+@keyframes cloud-drift {
+  to {
+    left: 100%;
+  }
+}
+.scene-birds {
+  position: absolute;
+  top: 26%;
+  left: -80px;
+  display: flex;
+  gap: 8px;
+  animation: cloud-drift 22s linear infinite;
+}
+.scene-wing {
+  width: 28px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  animation: wing-flap 0.5s ease-in-out infinite alternate;
+}
+@keyframes wing-flap {
+  to {
+    scale: 1 -0.4;
+  }
+}
+.scene-tree {
+  position: absolute;
+  width: clamp(1.6rem, 4vw, 4.5rem);
+  fill: #276b47;
+  transform-origin: 50% 100%;
+  animation: tree-sway 4s ease-in-out infinite alternate;
+}
+.scene-tree.is-dark {
+  fill: #2f7a50;
+}
+@keyframes tree-sway {
+  from {
+    rotate: -2.5deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}
+
+@media (max-width: 480px) {
+  .route-road {
+    margin: 34px 0 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-scenery *,
+  .route-scenery *::before,
+  .route-road *,
+  .route-road *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .scene-birds {
+    display: none;
+  }
+}

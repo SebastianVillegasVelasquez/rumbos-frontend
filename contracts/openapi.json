@@ -9751,6 +9751,18 @@
               }
             ],
             "title": "Passto"
+          },
+          "passBrand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passbrand"
           }
         },
         "additionalProperties": false,
@@ -9805,7 +9817,7 @@
                       "description": "In a closing flow the purpose is `final`."
                     },
                     {
-                      "$ref": "#/components/schemas/RouteStep"
+                      "$ref": "#/components/schemas/RouteStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Input"
@@ -9938,7 +9950,7 @@
                       "description": "In a closing flow the purpose is `final`."
                     },
                     {
-                      "$ref": "#/components/schemas/RouteStep"
+                      "$ref": "#/components/schemas/RouteStep-Output"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Output"
@@ -10284,89 +10296,6 @@
         "type": "object",
         "title": "MapSettings"
       },
-      "RouteStep": {
-        "properties": {
-          "key": {
-            "type": "string",
-            "pattern": "^[a-z0-9]{6,16}$",
-            "title": "Key"
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Title"
-          },
-          "mandatory": {
-            "type": "boolean",
-            "title": "Mandatory",
-            "default": true
-          },
-          "revision": {
-            "type": "integer",
-            "maximum": 9999.0,
-            "minimum": 1.0,
-            "title": "Revision",
-            "default": 1
-          },
-          "type": {
-            "type": "string",
-            "const": "route",
-            "title": "Type"
-          },
-          "stops": {
-            "items": {
-              "$ref": "#/components/schemas/RouteStop"
-            },
-            "type": "array",
-            "maxItems": 6,
-            "minItems": 1,
-            "title": "Stops"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": ["key", "title", "type", "stops"],
-        "title": "RouteStep",
-        "description": "A short route of stops, each with one question. Write questions that do\nnot repeat the diagnostic's."
-      },
-      "RouteStop": {
-        "properties": {
-          "title": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Title"
-          },
-          "question": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 1,
-            "title": "Question"
-          },
-          "options": {
-            "items": {
-              "type": "string",
-              "maxLength": 160,
-              "minLength": 1
-            },
-            "type": "array",
-            "maxItems": 4,
-            "minItems": 2,
-            "title": "Options"
-          },
-          "correct": {
-            "type": "integer",
-            "maximum": 3.0,
-            "minimum": 0.0,
-            "title": "Correct"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": ["title", "question", "options", "correct"],
-        "title": "RouteStop"
-      },
       "StampStep-Input": {
         "properties": {
           "key": {
@@ -10568,7 +10497,7 @@
                       "$ref": "#/components/schemas/AssessmentStep-Input"
                     },
                     {
-                      "$ref": "#/components/schemas/RouteStep"
+                      "$ref": "#/components/schemas/RouteStep-Input"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Input"
@@ -10582,7 +10511,7 @@
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "route": "#/components/schemas/RouteStep",
+                      "route": "#/components/schemas/RouteStep-Input",
                       "stamp": "#/components/schemas/StampStep-Input",
                       "video": "#/components/schemas/VideoStep-Input",
                       "welcome": "#/components/schemas/WelcomeStep"
@@ -10738,7 +10667,7 @@
                       "$ref": "#/components/schemas/AssessmentStep-Output"
                     },
                     {
-                      "$ref": "#/components/schemas/RouteStep"
+                      "$ref": "#/components/schemas/RouteStep-Output"
                     },
                     {
                       "$ref": "#/components/schemas/StampStep-Output"
@@ -10752,7 +10681,7 @@
                       "moodle_activity": "#/components/schemas/MoodleActivityStep",
                       "pdf": "#/components/schemas/PdfStep",
                       "quiz": "#/components/schemas/QuizStep",
-                      "route": "#/components/schemas/RouteStep",
+                      "route": "#/components/schemas/RouteStep-Output",
                       "stamp": "#/components/schemas/StampStep-Output",
                       "video": "#/components/schemas/VideoStep-Output",
                       "welcome": "#/components/schemas/WelcomeStep"
@@ -10873,7 +10802,136 @@
             ]
           }
         ]
-      }
+      },
+      "RouteStep-Input": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{6,16}$",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory",
+            "default": true
+          },
+          "revision": {
+            "type": "integer",
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Revision",
+            "default": 1
+          },
+          "type": {
+            "type": "string",
+            "const": "route",
+            "title": "Type"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStop-Input"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Stops"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["key", "title", "type", "stops"],
+        "title": "RouteStep",
+        "description": "How the student will go through the course: an introduction and its stops."
+      },
+      "RouteStep-Output": {},
+      "RouteStop-Input": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 160,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["title"],
+        "title": "RouteStop",
+        "description": "One point of the step by step explanation."
+      },
+      "RouteStop-Output": {}
     }
   }
 }

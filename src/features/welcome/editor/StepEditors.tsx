@@ -266,10 +266,12 @@ export const ShortTextField = ({
   label,
   value,
   onChange,
+  maxLength = 20,
 }: {
   label: string
   value: string | null | undefined
   onChange: (value: string | null) => void
+  maxLength?: number
 }) => {
   const id = useId()
   return (
@@ -277,7 +279,7 @@ export const ShortTextField = ({
       <Input
         id={id}
         density="compact"
-        maxLength={20}
+        maxLength={maxLength}
         value={value ?? ''}
         onChange={(event) => onChange(event.target.value || null)}
       />
@@ -292,6 +294,15 @@ export const RouteEditor = ({ step, onChange, problems }: EditorProps<WelcomeRou
   return (
     <div className="space-y-3">
       <p className={hintClass}>{fields.hint}</p>
+      <textarea
+        className={areaClass}
+        aria-label={fields.intro}
+        placeholder={fields.intro}
+        rows={3}
+        maxLength={600}
+        value={step.intro ?? ''}
+        onChange={(event) => onChange({ intro: event.target.value || null })}
+      />
       {step.stops.map((stop, i) => (
         <fieldset key={i} className="border-soft space-y-2 rounded-md p-2">
           <legend className="text-xs font-bold text-ink">{fields.stop(i + 1)}</legend>
@@ -303,48 +314,15 @@ export const RouteEditor = ({ step, onChange, problems }: EditorProps<WelcomeRou
             value={stop.title}
             onChange={(event) => patch(i, { title: event.target.value })}
           />
-          <Input
-            density="compact"
-            aria-label={fields.question}
-            placeholder={fields.question}
-            maxLength={300}
-            value={stop.question}
-            onChange={(event) => patch(i, { question: event.target.value })}
+          <textarea
+            className={areaClass}
+            aria-label={fields.text}
+            placeholder={fields.text}
+            rows={3}
+            maxLength={600}
+            value={stop.text ?? ''}
+            onChange={(event) => patch(i, { text: event.target.value })}
           />
-          {stop.options.map((option, j) => (
-            <div key={j} className="flex items-center gap-2">
-              <Input
-                density="compact"
-                aria-label={fields.option(j + 1)}
-                placeholder={fields.option(j + 1)}
-                maxLength={160}
-                value={option}
-                onChange={(event) =>
-                  patch(i, {
-                    options: stop.options.map((o, k) => (k === j ? event.target.value : o)),
-                  })
-                }
-              />
-              <label className="flex min-h-[44px] items-center gap-1 text-xs font-bold text-ink">
-                <input
-                  type="radio"
-                  name={`${step.key}-${i}`}
-                  checked={stop.correct === j}
-                  onChange={() => patch(i, { correct: j })}
-                />
-                {fields.correct}
-              </label>
-            </div>
-          ))}
-          {stop.options.length < 4 && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => patch(i, { options: [...stop.options, ''] })}
-            >
-              {fields.addOption}
-            </Button>
-          )}
           {step.stops.length > 1 && (
             <Button
               size="sm"

@@ -408,6 +408,7 @@ export const es = {
   flow: {
     dialog: 'Bienvenida',
     closingDialog: 'Cierre',
+    goal: 'Meta',
     closingProgress: 'Pasos del cierre',
     stepOf: (current: number, total: number) => `Paso ${current} de ${total}`,
     announce: (current: number, total: number, title: string) =>
@@ -418,6 +419,7 @@ export const es = {
     },
     pass: {
       heading: 'Pase de abordar',
+      brand: 'Región de los encuentros',
       ready: 'Tu boleto está listo',
       welcome: '¡Bienvenido a bordo!',
       fromLabel: 'DESDE',
@@ -434,11 +436,9 @@ export const es = {
     },
     route: {
       stop: (n: number, title: string) => `Parada ${n}: ${title}`,
-      stamps: (got: number, total: number) => `Sellos: ${got} de ${total}`,
-      got: 'Sello conseguido.',
-      retry: 'Casi. Prueba con otra opción.',
-      complete: '¡Ruta completa! Tienes todos los sellos.',
-      waiting: 'Responde todas las paradas para continuar.',
+      tap: 'Toca aquí',
+      count: (n: number, total: number) => `Parada ${n} de ${total}`,
+      waiting: 'Recorre todas las paradas para seguir.',
     },
     stamp: {
       passport: 'Tu pasaporte',
@@ -542,6 +542,8 @@ export const es = {
     video: {
       play: 'Reproducir video',
       frameTitle: 'Video del paso',
+      enlarge: 'Agrandar video',
+      shrink: 'Cerrar',
       captions: 'Activa los subtítulos en el reproductor si los necesitas.',
     },
     html: { frameTitle: (title: string) => `Contenido: ${title}` },
@@ -1246,6 +1248,7 @@ export const es = {
         add: 'Agregar palabra',
         remove: 'Quitar',
       },
+      passBrand: 'Pase de abordar: nombre impreso',
       passFrom: 'Pase de abordar: desde',
       passTo: 'Pase de abordar: hacia (por ejemplo, el nivel)',
       stampLabel: 'Texto del sello (por ejemplo, el nivel)',
@@ -1258,16 +1261,14 @@ export const es = {
         remove: 'Quitar pregunta',
       },
       routeFields: {
-        hint: 'No repitas preguntas del diagnóstico. Fallar permite reintentar.',
+        hint: 'Explica paso a paso cómo se recorre el curso: una parada por punto.',
+        intro: 'Introducción (opcional)',
         stop: (n: number) => `Parada ${n}`,
         title: 'Nombre de la parada',
-        question: 'Pregunta',
-        option: (n: number) => `Opción ${n}`,
-        correct: 'Correcta',
-        addOption: 'Agregar opción',
+        text: 'Explicación',
         addStop: 'Agregar parada',
         remove: 'Quitar parada',
-        invalid: 'Completa todos los campos de cada parada.',
+        invalid: 'Cada parada necesita nombre y explicación.',
       },
       stampHint: 'El sello refleja el resultado real: aprobado o visitado.',
       refusals: {

@@ -655,6 +655,12 @@ const StepCard = ({
           {step.type === 'assessment' && step.purpose === 'check_in' && (
             <>
               <ShortTextField
+                label={es.studio.flow.passBrand}
+                value={step.passBrand}
+                maxLength={40}
+                onChange={(passBrand) => patch({ passBrand })}
+              />
+              <ShortTextField
                 label={es.studio.flow.passFrom}
                 value={step.passFrom}
                 onChange={(passFrom) => patch({ passFrom })}

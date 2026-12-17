@@ -266,6 +266,42 @@
   rotate: -12deg;
 }
 
+.route-strip {
+  flex: none;
+  padding: 34px var(--flow-pad) 10px;
+  background: var(--color-surface-muted);
+}
+.route-strip-map {
+  position: relative;
+  height: 4.5rem;
+}
+/* A 44 px target; many steps on a phone shrink it rather than overlap. */
+.route-strip .route-node {
+  --node: min(2.75rem, calc(82vw / var(--nodes, 1)));
+  width: var(--node);
+  height: var(--node);
+  margin: calc(var(--node) / -2);
+}
+.route-strip .route-me {
+  width: 30px;
+  height: 35px;
+  margin: -52px 0 0 -15px;
+}
+@media (max-height: 620px), (max-width: 480px) {
+  .route-strip {
+    padding-top: 16px;
+  }
+  .route-strip-map {
+    height: 44px;
+  }
+  .route-strip .route-node {
+    font-size: 0.8rem;
+  }
+  .route-strip .route-me {
+    display: none;
+  }
+}
+
 .passport-page {
   display: flex;
   flex-direction: column;

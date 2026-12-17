@@ -21,24 +21,31 @@ export const FlowGameProvider = ({ children }: { children: ReactNode }) => {
   return <FlowGameContext value={{ xp, sound, toggleSound, reward }}>{children}</FlowGameContext>
 }
 
-// The navy bar of a playful step: points, whatever the step counts, and sound.
-export const GameHud = ({ children }: { children?: ReactNode }) => {
+// Points and sound, for the flow's header.
+export const GameControls = () => {
   const { xp, sound, toggleSound } = useFlowGame()
   return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg bg-ink px-4 py-2 font-extrabold text-white">
-      <span key={xp} className="game-pop text-xl text-accent">
+    <>
+      <span key={xp} className="game-pop text-lg font-extrabold text-accent">
         {xp} XP
       </span>
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
       <button
         type="button"
         aria-pressed={sound}
+        aria-label={es.flow.game.sound(sound)}
+        title={es.flow.game.sound(sound)}
         onClick={toggleSound}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-surface px-3 text-sm font-bold text-ink"
+        className="inline-flex size-11 items-center justify-center rounded-md bg-surface text-ink"
       >
         {sound ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />}
-        {es.flow.game.sound(sound)}
       </button>
-    </div>
+    </>
   )
 }
+
+// The navy bar of a playful step: whatever the step counts.
+export const GameHud = ({ children }: { children: ReactNode }) => (
+  <div className="flex w-full flex-wrap items-center justify-center gap-3 rounded-lg bg-ink px-4 py-2 font-extrabold text-white">
+    {children}
+  </div>
+)
