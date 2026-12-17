@@ -107,6 +107,10 @@ const toFinalStep = async (page: Page, enter = enterFromCard) => {
 }
 
 const answerVisible = async (frame: FrameLocator | Locator) => {
+  // count() does not wait: the questions arrive after the section's title.
+  await expect(
+    frame.getByRole('radiogroup').or(frame.locator('textarea, input, .exam-pick')).first()
+  ).toBeVisible()
   const groups = frame.getByRole('radiogroup')
   for (let i = 0; i < (await groups.count()); i++)
     await groups.nth(i).getByRole('radio').first().click({ force: true })

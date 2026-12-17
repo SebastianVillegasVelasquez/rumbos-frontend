@@ -99,7 +99,10 @@ test.describe('activity step: the student', () => {
   }) => {
     await page.goto('/mock-host/index.html')
     await scenario(page, 'no answer')
-    await studentAtActivity(page)
+    // A mandatory step has no way past it, so the recorded way out needs an optional one.
+    await studentAtActivity(page, [{ ...activityStep, mandatory: false }, textStep])
+    // The flow opens on the first step still owed; the optional one is behind it.
+    await dialog(page).getByRole('button', { name: 'Atrás', exact: true }).click()
     await expect(card(page)).toHaveAttribute('aria-busy', 'false')
     await openButton(page).click()
     await expect(card(page)).toHaveAttribute('aria-busy', 'true')

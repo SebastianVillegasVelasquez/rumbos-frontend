@@ -234,7 +234,7 @@ test('check-in failed: route, all done, three failed finals, reset, then a pass'
   await openMenu(page)
   await app(page).getByRole('button', { name: 'Misiones', exact: true }).click()
   await app(page)
-    .getByRole('button', { name: /^Abrir / })
+    .getByRole('button', { name: /^Abrir (?!la maleta)/ })
     .first()
     .click()
   const notice = app(page).getByRole('alertdialog')
