@@ -141,7 +141,7 @@ import {
 } from './features/assessment/journeySimulation.ts'
 import { esCongratulations } from './i18n/congratulations.es.ts'
 import type { FlowSimulation } from './features/welcome/flow/flowSimulation.ts'
-import { ClosingCard, JourneyOverlay, RouteCard } from './features/assessment/JourneyOverlay.tsx'
+import { ClosingCard, JourneyOverlay, RouteCard } from './features/assessment/LazyJourney.tsx'
 import { failureText, routeInstructionsText } from './features/assessment/journeyTexts.ts'
 import {
   markScreenSeen,

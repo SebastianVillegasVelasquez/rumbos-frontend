@@ -5,6 +5,9 @@ import type {
   MapTrainer,
   TrainerLevel,
 } from '../../course-map/data/types.ts'
+import { assessmentsOf, defaultAssessments, NO_FORM } from '../assessmentDefaults.ts'
+
+export { assessmentsOf, defaultAssessments, NO_FORM }
 
 // The editor's model of "Entrenamiento y evaluación": defaults, the limits the
 // inputs clamp to, and pure updates of the settings. Pure so the rules are tested.
@@ -26,20 +29,7 @@ export const LIMITS = {
   formIdMax: 64,
 } as const
 
-// No form is chosen for the author: an empty formId means "not selected yet", and a
-// map with the assessments on cannot be saved until each purpose has one.
-export const NO_FORM = ''
-
 export const defaultTrainer = (): MapTrainer => ({ enabled: false, language: 'en', level: 'A1' })
-
-export const defaultAssessments = (): MapAssessments => ({
-  enabled: false,
-  checkIn: { formId: NO_FORM, maxAttempts: 1, timeLimitMin: 60 },
-  final: { formId: NO_FORM, maxAttempts: 3, timeLimitMin: 60 },
-  passPercent: 80,
-  passOperator: 'gt',
-  exemption: { enabled: true },
-})
 
 export const levelHasContent = (language: 'en', level: TrainerLevel): boolean =>
   TRAINER_PACKS.some((pack) => pack.language === language && pack.levels.includes(level))
@@ -53,17 +43,6 @@ export const trainerOf = (settings: MapSettings): MapTrainer => ({
   ...defaultTrainer(),
   ...settings.trainer,
 })
-export const assessmentsOf = (settings: MapSettings): MapAssessments => {
-  const base = defaultAssessments()
-  const given: Partial<MapAssessments> = settings.assessments ?? {}
-  return {
-    ...base,
-    ...given,
-    checkIn: { ...base.checkIn, ...given.checkIn },
-    final: { ...base.final, ...given.final },
-    exemption: { ...base.exemption, ...given.exemption },
-  }
-}
 
 export const setTrainer = (settings: MapSettings, patch: Partial<MapTrainer>): MapSettings => {
   const next = { ...trainerOf(settings), ...patch }
