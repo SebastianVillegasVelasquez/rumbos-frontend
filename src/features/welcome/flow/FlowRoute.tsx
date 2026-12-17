@@ -7,6 +7,7 @@ import { useFlowGame } from './game.ts'
 import { routeLayout } from './routeLayout.ts'
 import { stepperSegments } from './stepperModel.ts'
 import { Traveller } from './Traveller.tsx'
+import { useWalkTo } from './useWalkTo.ts'
 
 const text = es.flow
 
@@ -46,17 +47,20 @@ export const FlowRoute = ({
   }, [done, reward])
   const place = ([x, y]: [number, number]) => ({ left: `${x / 8}%`, top: `${y / 2.5}%` })
   const target = state.index + 1
+  const { going, go } = useWalkTo(state.index)
+  const walking = going !== null
+  const at = going ?? state.index
 
   const nextProps = {
     'aria-label': nextLabel,
-    'aria-disabled': !canNext,
+    'aria-disabled': !canNext || walking,
     'aria-describedby': canNext ? undefined : noteId,
-    onClick: onNext,
+    onClick: () => (canNext ? go(target, onNext) : onNext()),
   }
   const tag = <span className="route-tag">{nextLabel}</span>
 
   return (
-    <div className="route-strip">
+    <div className={`route-strip ${walking ? 'is-walking' : ''}`}>
       <ol
         ref={list}
         aria-label={label}
@@ -70,7 +74,7 @@ export const FlowRoute = ({
               d={path}
               className="route-walked"
               pathLength={1}
-              style={{ strokeDashoffset: 1 - progress(state.index) }}
+              style={{ strokeDashoffset: 1 - progress(at) }}
             />
           </svg>
         </li>
@@ -92,7 +96,11 @@ export const FlowRoute = ({
                       segment.kind,
                       segment.done
                     ),
-                    onClick: () => dispatch({ type: 'goto', index: segment.index }),
+                    'aria-disabled': walking,
+                    onClick: () => {
+                      if (segment.index !== state.index)
+                        go(segment.index, () => dispatch({ type: 'goto', index: segment.index }))
+                    },
                   })}
             >
               {segment.done && segment.kind !== 'current' ? '✓' : segment.index + 1}
@@ -111,7 +119,7 @@ export const FlowRoute = ({
             {target === total && tag}
           </button>
         </li>
-        <li aria-hidden className="route-me" style={place(points[state.index] ?? points[0])}>
+        <li aria-hidden className="route-me" style={place(points[at] ?? points[0])}>
           <Traveller />
         </li>
       </ol>
