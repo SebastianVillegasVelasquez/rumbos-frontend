@@ -388,9 +388,10 @@ test.describe('responsive limits', () => {
       const sections = ['Mapa', 'Actividades', 'Niveles', 'Apariencia', 'Resumen']
       for (const name of sections) {
         await railButton(page, new RegExp(`^${name}`)).click()
-        const { doc, offenders } = await horizontalOverflow(page)
-        expect(doc, `${name}: ${offenders.join(' | ')}`).toBe(0)
-        expect(offenders, name).toEqual([])
+        // The map's canvas follows its box a frame or more late: poll until it has.
+        await expect
+          .poll(async () => await horizontalOverflow(page), { message: name })
+          .toEqual({ doc: 0, offenders: [] })
       }
       // Every Apariencia entry, one by one.
       await railButton(page, /^Apariencia/).click()
