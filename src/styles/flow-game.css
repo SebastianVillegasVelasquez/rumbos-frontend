@@ -302,10 +302,9 @@
 }
 
 .case-scene {
-  position: relative;
-  overflow: hidden;
-  border-radius: 24px;
-  padding: 18px;
+  overflow-x: hidden;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   color: #fff;
   background: radial-gradient(120% 80% at 50% 100%, #2a5a78, #12284a 70%);
 }
@@ -324,7 +323,7 @@
 .case-svg {
   display: block;
   width: 100%;
-  max-width: 340px;
+  max-width: min(460px, 60vh);
   margin: 0 auto;
   overflow: visible;
   animation: case-breathe 4s ease-in-out infinite;

@@ -41,10 +41,9 @@ export const Suitcase = ({ lessons, total, open, onOpenChange, className = '' }:
     </button>
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/50" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),44rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto focus:outline-none"
+          className="case-scene fixed inset-0 z-50 overflow-y-auto focus:outline-none"
         >
           <Scene lessons={lessons} total={total} />
         </RadixDialog.Content>
@@ -59,7 +58,7 @@ const Scene = ({ lessons, total }: { lessons: Lesson[]; total: number }) => {
   const full = total > 0 && lessons.length >= total
   const share = total > 0 ? (lessons.length / total) * 100 : 0
   return (
-    <div className="case-scene">
+    <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
       {STARS.map((star, i) => (
         <i
           key={i}
@@ -100,42 +99,44 @@ const Scene = ({ lessons, total }: { lessons: Lesson[]; total: number }) => {
           </RadixDialog.Close>
         </div>
       </header>
-      <button
-        type="button"
-        aria-pressed={shut}
-        aria-label={es.suitcase.toggle}
-        onClick={() => {
-          if (!shut && full) confettiRain()
-          setShut(!shut)
-        }}
-        className="relative mt-2 block w-full"
-      >
-        <SuitcaseArt packed={lessons.length} total={total} shut={shut} />
-      </button>
-      {full && (
-        <p
-          role="status"
-          className="game-pop relative block text-center text-3xl font-extrabold text-accent"
+      <div className="flex flex-1 flex-col justify-center">
+        <button
+          type="button"
+          aria-pressed={shut}
+          aria-label={es.suitcase.toggle}
+          onClick={() => {
+            if (!shut && full) confettiRain()
+            setShut(!shut)
+          }}
+          className="relative mt-2 block w-full"
         >
-          {es.suitcase.ready}
-        </p>
-      )}
-      {lessons.length === 0 ? (
-        <p className="relative mt-3 text-center text-sm font-bold">{es.suitcase.empty}</p>
-      ) : (
-        <ul className="relative mt-3 space-y-2">
-          {lessons.map((lesson, i) => (
-            <li
-              key={lesson.id}
-              className="case-lesson rounded-2xl border border-white/30 bg-white/10 p-3"
-              style={{ animationDelay: `${0.2 + i * 0.18}s` }}
-            >
-              {lesson.name && <p className="text-sm font-extrabold text-accent">{lesson.name}</p>}
-              <p className="text-sm whitespace-pre-line">{lesson.text}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+          <SuitcaseArt packed={lessons.length} total={total} shut={shut} />
+        </button>
+        {full && (
+          <p
+            role="status"
+            className="game-pop relative block text-center text-3xl font-extrabold text-accent"
+          >
+            {es.suitcase.ready}
+          </p>
+        )}
+        {lessons.length === 0 ? (
+          <p className="relative mt-3 text-center text-sm font-bold">{es.suitcase.empty}</p>
+        ) : (
+          <ul className="relative mt-3 space-y-2">
+            {lessons.map((lesson, i) => (
+              <li
+                key={lesson.id}
+                className="case-lesson rounded-2xl border border-white/30 bg-white/10 p-3"
+                style={{ animationDelay: `${0.2 + i * 0.18}s` }}
+              >
+                {lesson.name && <p className="text-sm font-extrabold text-accent">{lesson.name}</p>}
+                <p className="text-sm whitespace-pre-line">{lesson.text}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   )
 }
