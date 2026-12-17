@@ -360,12 +360,12 @@ test.describe('scroll memory', () => {
         ...document.querySelectorAll('section:not([hidden]) .overflow-y-auto'),
       ] as HTMLElement[]
       const el = els.find((e) => e.scrollHeight > e.clientHeight + 50)
-      if (el) el.scrollTop = 250
+      if (el) el.scrollTop = 80
     })
-    await expect.poll(scroller).toBe(250)
+    await expect.poll(scroller).toBe(80)
     await back(page).click()
     await railButton(page, /^Apariencia/).click()
-    await expect.poll(scroller).toBe(250)
+    await expect.poll(scroller).toBe(80)
   })
 
   test('keeps unsaved Apariencia edits when switching sections', async ({ page }) => {
