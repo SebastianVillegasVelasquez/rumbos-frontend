@@ -1,3 +1,4 @@
+import { esJourney } from '../../../i18n/closingJourney.es.ts'
 import { ClosingScene } from './ClosingScene.tsx'
 import {
   useCallback,
@@ -263,7 +264,7 @@ const WelcomeFlow = ({
   function nextLabelOf() {
     if (step.type === 'welcome' && step.buttonLabel?.trim()) return step.buttonLabel.trim()
     if (step.type === 'welcome' && state.index === 0)
-      return flowKey === 'closing' ? text.journey.collect : es.welcome.start
+      return flowKey === 'closing' ? esJourney.collect : es.welcome.start
     // A simulated failed final is on screen: its button may carry the author's own words.
     if (simulation && step.type === 'assessment' && step.purpose === 'final') {
       const attempt =

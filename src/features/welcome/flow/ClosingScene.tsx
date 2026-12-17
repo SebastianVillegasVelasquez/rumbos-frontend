@@ -1,3 +1,4 @@
+import { esJourney } from '../../../i18n/closingJourney.es.ts'
 import {
   useCallback,
   useEffect,
@@ -34,7 +35,7 @@ import { Traveller } from './Traveller.tsx'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
 
 const text = es.flow
-const words = es.flow.journey
+const words = esJourney
 
 type Kind =
   'welcome' | 'video' | 'pdf' | 'html' | 'certificate' | 'activity' | 'exam' | 'stamp' | 'quiz'

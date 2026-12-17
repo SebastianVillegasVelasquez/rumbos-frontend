@@ -23,7 +23,6 @@ import {
   RefreshCw,
   Flame,
 } from 'lucide-react'
-import { ActivitySidebar } from './features/course-map/components/ActivitySidebar.tsx'
 import { ActivityModal } from './features/course-map/components/ActivityModal.tsx'
 import { ActivitiesOverviewBody } from './features/course-map/components/ActivitiesOverview.tsx'
 import { EditorShell, type RailItem } from './features/editor-shell/EditorShell.tsx'
@@ -60,14 +59,17 @@ import { classifyFailure } from './features/trainer/failure.ts'
 import { useCatalog } from './features/trainer/useCatalog.ts'
 import { StudentLevelsChrome } from './features/hud/StudentLevelsChrome.tsx'
 import { WriteSyncHost } from './features/course-map/components/WriteSyncHost.tsx'
-import { PublicationBar } from './features/course-map/components/publication/PublicationBar.tsx'
-import { TransferMenu } from './features/transfer/TransferMenu.tsx'
 import { LazyHeatmapPanel } from './features/heatmap/LazyHeatmapPanel.tsx'
 import type { StepInput } from './features/heatmap/insights.ts'
 import { LazyBackgroundPicker } from './features/course-map/components/background/LazyBackgroundPicker.tsx'
 import { useImageSize } from './features/course-map/components/background/useImageSize.ts'
 import { preferredAspectRatio } from './features/embed/preferredSize.ts'
 import { isContentBubble, type Content } from './features/content/contentTypes.ts'
+import {
+  ActivitySidebar,
+  PublicationBar,
+  TransferMenu,
+} from './features/editor-shell/LazyEditorTools.tsx'
 import { LazyContentEditor } from './features/content/editor/LazyContentEditor.tsx'
 import { contentErrorMessage } from './features/content/editor/contentMessages.ts'
 import { contentBytes } from './features/content/validateContent.ts'
