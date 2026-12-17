@@ -2,9 +2,8 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { app, routeProvider, setFrameSize } from './support.ts'
 import { stubMedia } from './audioStub.ts'
 
-// The video of a welcome step on a short viewport. It is sized by width first (the
-// card's content width, 16:9) and the card scrolls inside itself, so a short window
-// costs scrolling, never the size of the video. Measured at the windows of a
+// The video of a welcome step on a short viewport. It takes the height the window
+// leaves (16:9), never under 560 px wide at these windows and never cut. Measured at the windows of a
 // laptop, inline in a frame of that size and in the host's fullscreen.
 
 const flow = (mandatory: boolean) => ({
@@ -78,7 +77,7 @@ const measure = async (page: Page) => {
       const box = document.querySelector<HTMLElement>('.flow-poster')!.getBoundingClientRect()
       const card = document.querySelector<HTMLElement>('.flow-card')!.getBoundingClientRect()
       const scroller = document.querySelector<HTMLElement>('.flow-card-scroll')!
-      const foot = document.querySelector<HTMLElement>('.flow-card footer')!.getBoundingClientRect()
+      const foot = document.querySelector<HTMLElement>('.route-strip')!.getBoundingClientRect()
       return {
         videoW: Math.round(box.width),
         videoH: Math.round(box.height),
@@ -86,7 +85,7 @@ const measure = async (page: Page) => {
         cardH: Math.round(card.height),
         vw: innerWidth,
         vh: innerHeight,
-        // Whether the card scrolls inside itself, and whether its footer is in view.
+        // Whether the card scrolls inside itself, and whether its path is in view.
         scrolls: scroller.scrollHeight > scroller.clientHeight,
         footVisible: foot.bottom <= innerHeight + 1 && foot.top >= 0,
         pageScrollsSideways: document.documentElement.scrollWidth > innerWidth,

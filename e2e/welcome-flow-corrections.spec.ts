@@ -66,83 +66,47 @@ const open = async (page: Page, context: BrowserContext, size: readonly [number,
 
 const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Bienvenida', exact: true })
 
-test('every progress segment is a solid shape in every state', async ({ page, context }) => {
+test('every stop of the route shows its state', async ({ page, context }) => {
   await open(page, context, [1280, 720])
-  // Step 1 current, steps 2 and 3 locked.
-  const read = () =>
+  const kinds = () =>
     dialog(page)
-      .locator('.flow-seg > span')
-      .evaluateAll((spans) =>
-        spans.map((span) => {
-          const style = getComputedStyle(span)
-          return {
-            kind: (span.parentElement as HTMLElement).dataset.kind,
-            borderStyle: [
-              style.borderTopStyle,
-              style.borderRightStyle,
-              style.borderBottomStyle,
-              style.borderLeftStyle,
-            ],
-            background: style.backgroundColor,
-            opacity: style.opacity,
-            animation: style.animationName,
-          }
-        })
-      )
-  const locked = await read()
-  expect(locked.map((s) => s.kind)).toEqual(['current', 'locked', 'locked'])
+      .locator('.route-node')
+      .evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.kind))
+  // Step 1 current, steps 2 and 3 locked.
+  expect(await kinds()).toEqual(['current', 'locked', 'locked'])
 
   await dialog(page)
     .getByRole('button', { name: /Empezar viaje|Continuar/ })
     .first()
     .click()
-  const visited = await read()
-  expect(visited.map((s) => s.kind)).toEqual(['done', 'current', 'locked'])
-
-  for (const seg of [...locked, ...visited]) {
-    expect(seg.borderStyle, seg.kind).toEqual(['solid', 'solid', 'solid', 'solid'])
-    expect(seg.background, `${seg.kind} is not a transparent void`).not.toBe('rgba(0, 0, 0, 0)')
-    expect(seg.opacity, `${seg.kind} is not faded into a ghost`).toBe('1')
-    expect(seg.animation, `${seg.kind} does not animate`).toBe('none')
-  }
-  // The states differ by more than color: the current one is taller.
-  const heights = await dialog(page)
-    .locator('.flow-seg > span')
-    .evaluateAll((spans) => spans.map((s) => Math.round(s.getBoundingClientRect().height)))
-  expect(heights[1]).toBeGreaterThan(heights[2])
+  expect(await kinds()).toEqual(['done', 'current', 'locked'])
 })
 
-// The card is 840 px for text and HTML steps and 960 for the video, never wider
-// than 92 % of the window; at 768 and 360 the window is the limit, as before.
-const WIDTHS: Array<[number, number, number, number]> = [
-  // [window w, window h, text card, video card]
-  [1280, 800, 840, 960],
-  [1366, 768, 840, 960],
-  [1920, 1080, 840, 960],
-  [768, 1024, 707, 707],
-  [360, 640, 331, 331],
+// The flow is a scene: it takes the whole window on every step, with no card
+// margins around it, so wide screens are used.
+const WINDOWS: Array<[number, number]> = [
+  [1280, 800],
+  [1920, 1080],
+  [768, 1024],
+  [360, 640],
 ]
-for (const [w, h, text, video] of WIDTHS) {
-  test(`card width at ${w}x${h}: ${text} px for text, ${video} px for video`, async ({
-    page,
-    context,
-  }) => {
+for (const [w, h] of WINDOWS) {
+  test(`the scene fills a ${w}x${h} window on every step`, async ({ page, context }) => {
     await open(page, context, [w, h])
     const card = () => dialog(page).locator('.flow-card')
-    const width = async () => Math.round((await card().boundingBox())!.width)
-    expect(Math.abs((await width()) - text)).toBeLessThanOrEqual(1)
-    // Visible margins around it: a card, not a full-bleed page.
-    if (w >= 1280) expect(w - (await width())).toBeGreaterThanOrEqual(200)
-    // Go to the HTML step (acks), then the video.
+    const size = async () => {
+      const box = (await card().boundingBox())!
+      return [Math.round(box.width), Math.round(box.height)]
+    }
+    expect(await size()).toEqual([w, h])
     await dialog(page)
       .getByRole('button', { name: /Empezar viaje|Continuar/ })
       .first()
       .click()
-    expect(Math.abs((await width()) - text)).toBeLessThanOrEqual(1)
+    expect(await size()).toEqual([w, h])
     await dialog(page).getByLabel('Acepto').check()
     await dialog(page).getByRole('button', { name: 'Continuar' }).click()
     await expect(dialog(page).getByRole('heading', { name: 'Video' })).toBeVisible()
-    await page.waitForTimeout(400)
-    expect(Math.abs((await width()) - video)).toBeLessThanOrEqual(1)
+    expect(await size()).toEqual([w, h])
   })
 }

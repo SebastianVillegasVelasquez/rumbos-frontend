@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test'
-import { app } from './support.ts'
+import { app, board } from './support.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
 // The native check-in in the welcome flow, against a mock server that implements
@@ -53,6 +53,7 @@ const open = async (page: Page, context: BrowserContext, { mock, role }: Open) =
   const server = new TrainerMock(mock)
   await server.install(context)
   await load(page, role)
+  await board(dialog(page))
   return server
 }
 
@@ -99,6 +100,7 @@ const nextButton = (page: Page) =>
   dialog(page).getByRole('button', { name: /^(Continuar|Terminar)$/ })
 
 const startExam = async (page: Page) => {
+  await board(dialog(page))
   await dialog(page)
     .getByRole('button', { name: /^(Empezar la evaluación|Continuar la evaluación)$/ })
     .click()
@@ -259,6 +261,7 @@ test.describe('never lose work', () => {
     await expect(dialog(page).getByText('✓ Guardado')).toBeVisible({ timeout: 5000 })
 
     await load(page)
+    await board(dialog(page))
     await expect(dialog(page).getByText(/Tienes una evaluación en curso/)).toBeVisible()
     await startExam(page)
     // The same attempt (no second one consumed) and the same answer.

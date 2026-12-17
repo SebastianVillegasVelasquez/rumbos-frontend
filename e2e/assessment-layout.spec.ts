@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, setFrameSize } from './support.ts'
+import { app, setFrameSize, board } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // The exam's layout at the windows a course gives it: the pinned footer, no sideways
@@ -62,6 +62,7 @@ const open = async (
       .evaluate((_, value) => {
         document.documentElement.style.fontSize = `${value * 100}%`
       }, zoom)
+  await board(dialog(page))
 }
 
 const measure = (page: Page) =>
@@ -73,7 +74,8 @@ const measure = (page: Page) =>
         if ((animation as CSSAnimation).animationName === 'flow-step-in') animation.finish()
       const card = document.querySelector<HTMLElement>('.flow-card')!
       const scroller = card.querySelector<HTMLElement>('.flow-card-scroll')!
-      const foot = card.querySelector<HTMLElement>('footer')!
+      // The exam runner pins a footer; the step before it pins the path.
+      const foot = card.querySelector<HTMLElement>('footer, .route-strip')!
       const c = card.getBoundingClientRect()
       const f = foot.getBoundingClientRect()
       const small = [...card.querySelectorAll<HTMLElement>('button, .exam-choice, .exam-pick')]

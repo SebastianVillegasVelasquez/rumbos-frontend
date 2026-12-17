@@ -115,10 +115,10 @@ const measure = (page: Page) =>
         if ((animation as CSSAnimation).animationName === 'flow-step-in') animation.finish()
       const scroller = document.querySelector<HTMLElement>('.flow-card-scroll')!
       const card = document.querySelector<HTMLElement>('.flow-card')!
-      const foot = card.querySelector<HTMLElement>('footer')!
-      const primary = [...foot.querySelectorAll('button')].filter((b) =>
-        /^(Continuar|Terminar|Empezar viaje)/.test((b.textContent ?? '').trim())
-      )[0]
+      // The way forward is a circle on the path: the strip's, or the route's own.
+      const primary = [...card.querySelectorAll<HTMLElement>('button[aria-label]')].find(
+        (b) => b.offsetParent && /^(Continuar|Terminar|Empezar viaje)$/.test(b.ariaLabel ?? '')
+      )!
       const r = primary.getBoundingClientRect()
       const c = card.getBoundingClientRect()
       return {

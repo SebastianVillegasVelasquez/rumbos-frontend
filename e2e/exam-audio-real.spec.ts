@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, routeProvider } from './support.ts'
+import { app, routeProvider, board } from './support.ts'
 import { embedFrame, giveMapsMusic } from './audioStub.ts'
 import { makeWav, serveAudioFixture, spyOnAudioElements } from './audioFixture.ts'
 import { TrainerMock } from './trainerMock.ts'
@@ -142,6 +142,7 @@ const relaxed = async (page: Page) => {
 
 const startToExam = async (page: Page) => {
   await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
+  await board(dialog(page))
   await dialog(page).getByRole('button', { name: 'Empezar la evaluación' }).click()
   await dialog(page).getByRole('button', { name: 'Empezar', exact: true }).click()
   await expect(

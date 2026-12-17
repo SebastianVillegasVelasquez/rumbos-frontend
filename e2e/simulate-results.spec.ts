@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, board } from './support.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
 // The exam step outside a student's real run. In a preview there is no "Empezar" and no request;
@@ -81,6 +81,7 @@ const open = async (
   if (role === 'editor')
     await app(page).getByRole('radio', { name: 'Vista previa', exact: true }).click()
   await dialog(page).waitFor()
+  await board(dialog(page))
   return server
 }
 
