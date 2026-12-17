@@ -234,6 +234,8 @@ test.describe('welcome flow', () => {
     // The html step is open at once, with no wait and no acknowledgement.
     await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     await next(page).click()
+    // The traveller is on the way: the flag waits for them.
+    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     await next(page).click()
     await expect(dialog(page)).toHaveCount(0)
     expect((await hostLog(page).innerText()).split('flow-step-done').length).toBe(written)

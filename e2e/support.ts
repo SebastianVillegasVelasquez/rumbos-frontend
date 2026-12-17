@@ -184,3 +184,29 @@ export const board = async (dialog: Locator) => {
   // The button bobs on purpose, so it never counts as "stable".
   await dialog.getByRole('button', { name: 'Comenzar evaluación' }).click({ force: true })
 }
+
+// A finished keepsake of the closing flow goes into the suitcase before walking on.
+// `walkOn` does that when needed and then takes the way forward.
+export const keep = async (dialog: Locator) => {
+  await dialog.getByRole('button', { name: 'Guardar en mi maleta' }).click()
+}
+
+export const walkOn = async (dialog: Locator, name: string | RegExp = /^(Continuar|Terminar)$/) => {
+  const save = dialog.getByRole('button', { name: 'Guardar en mi maleta' })
+  const next = dialog.getByRole('button', { name, exact: true })
+  await expect(async () => {
+    if (await save.isVisible()) await save.click({ timeout: 5000 })
+    await next.click({ timeout: 5000 })
+  }).toPass({ timeout: 30_000 })
+}
+
+// Once a keepsake is complete its sheet offers the suitcase instead of the way forward.
+// Saves it when that happens, so the circle behind can be checked.
+export const settle = async (dialog: Locator) => {
+  const save = dialog.getByRole('button', { name: 'Guardar en mi maleta' })
+  const open = dialog
+    .getByRole('button', { name: /^(Continuar|Terminar)$/ })
+    .and(dialog.locator('[aria-disabled="false"]'))
+  await expect(save.or(open).first()).toBeVisible({ timeout: 20_000 })
+  if (await save.isVisible()) await save.click()
+}

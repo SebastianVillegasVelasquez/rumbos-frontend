@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, skipTour } from './support.ts'
+import { app, skipTour, walkOn, settle } from './support.ts'
 import { closingCard, closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock } from './trainerMock.ts'
 
@@ -92,7 +92,7 @@ const toCertificateWithoutFinal = async (page: Page, context: BrowserContext) =>
   await student(page, context, { value: status }, { note: false })
   await app(page).getByTestId('congratulations').getByRole('button', { name: 'Continuar' }).click()
   await expect(dialog(page).getByText('Paso 1 de 2 · Lectura')).toBeVisible()
-  await next(page).click()
+  await walkOn(dialog(page))
   await expect(dialog(page).getByText('Paso 2 de 2 · Certificado')).toBeVisible()
 }
 
@@ -108,10 +108,11 @@ test.describe('certificate step: the student', () => {
     await scenario(page, 'opens, closes after 1 s')
     await open(page).click()
     await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
+    await settle(dialog(page))
     await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     await expect(dialog(page).getByText(/emitid|descargad/i)).toHaveCount(0)
     await shot(page, 'certificate-seen')
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(dialog(page)).toHaveCount(0)
   })
 
@@ -140,7 +141,7 @@ test.describe('certificate step: the student', () => {
 
     await dialog(page).getByRole('button', { name: 'Atrás' }).click()
     await expect(dialog(page).getByRole('heading', { name: 'Lo que lograste' })).toBeVisible()
-    await next(page).click()
+    await walkOn(dialog(page))
     await dialog(page).getByRole('button', { name: 'Volver al mapa' }).click()
     await expect(dialog(page)).toHaveCount(0)
     await expect(closingCard(page)).toBeVisible()
@@ -159,7 +160,7 @@ test.describe('certificate step: the student', () => {
     await enterFromCard(page)
     await expect(dialog(page).getByText('Paso 1 de 2 · Lectura')).toBeVisible()
     await shot(page, 'closing-final-not-passed')
-    await next(page).click()
+    await walkOn(dialog(page))
     await dialog(page).getByRole('button', { name: 'Empezar la evaluación' }).click()
     await dialog(page).getByRole('button', { name: 'Empezar', exact: true }).click()
     for (let section = 1; section <= 5; section++) {

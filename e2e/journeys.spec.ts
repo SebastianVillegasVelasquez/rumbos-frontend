@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app } from './support.ts'
+import { app, walkOn } from './support.ts'
 
 // The two journeys as a student lives them, driven by GET /trainer/closing (the backend's
 // status, built here to the shape contracts/openapi.json declares) and the congratulations
@@ -185,9 +185,7 @@ test.describe('journey A: the check-in was passed', () => {
   }) => {
     await open(page, context, { value: status('not_required_passed_checkin') })
     await screen(page).getByRole('button', { name: 'Continuar' }).click()
-    await closingDialog(page)
-      .getByRole('button', { name: /^(Continuar|Terminar)$/ })
-      .click()
+    await walkOn(closingDialog(page))
     await expect(closingDialog(page)).toHaveCount(0)
     await expect(screen(page)).toHaveCount(0)
   })

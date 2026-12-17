@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, skipTour } from './support.ts'
+import { app, skipTour, walkOn } from './support.ts'
 import { closingCard, closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The closing flow against the mock host: a student has no "Cierre" button and enters from the
@@ -69,7 +69,7 @@ test.describe('closing flow', () => {
     await enterFromCard(page)
     await expect(dialog(page)).toBeVisible()
     await expect(dialog(page).getByRole('heading', { name: 'Lo que lograste' })).toBeVisible()
-    await dialog(page).getByRole('button', { name: 'Continuar' }).click()
+    await walkOn(dialog(page), 'Continuar')
 
     // The final exam: the list is not served by this mock, so the step says it could not
     // load, offers Reintentar and keeps Terminar closed.

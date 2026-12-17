@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test'
-import { app, openMenu, skipTour } from './support.ts'
+import { app, openMenu, skipTour, walkOn, settle } from './support.ts'
 import { closingStatus, completeAll, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock, type MockOptions } from './trainerMock.ts'
 
@@ -103,7 +103,7 @@ const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Cierre', e
 const toFinalStep = async (page: Page, enter = enterFromCard) => {
   await enter(page)
   await expect(dialog(page)).toBeVisible()
-  await dialog(page).getByRole('button', { name: 'Continuar' }).click()
+  await walkOn(dialog(page), 'Continuar')
 }
 
 const answerVisible = async (frame: FrameLocator | Locator) => {
@@ -220,6 +220,7 @@ test.describe('closing: the final step', () => {
     await toFinalStep(page)
     await expect(dialog(page).getByText('Ya aprobaste.')).toBeVisible()
     await expect(dialog(page).getByText('No necesitas hacer esta evaluación.')).toBeVisible()
+    await settle(dialog(page))
     await expect(dialog(page).getByRole('button', { name: 'Terminar' })).not.toHaveAttribute(
       'aria-disabled',
       'true'
@@ -232,6 +233,7 @@ test.describe('closing: the final step', () => {
     await expect(
       dialog(page).getByText('Ya usaste todos los intentos de la evaluación final.')
     ).toBeVisible()
+    await settle(dialog(page))
     await expect(dialog(page).getByRole('button', { name: 'Terminar' })).not.toHaveAttribute(
       'aria-disabled',
       'true'

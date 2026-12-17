@@ -124,6 +124,7 @@ test.describe('video step: never a lock', () => {
   test('the step is completed by going on without watching', async ({ page, context }) => {
     await open(page, context, flowOf(welcomeStep, videoStep), { provider: 'blocked' })
     await dialog(page).getByRole('button', { name: 'Empezar viaje' }).click()
+    await expect(dialog(page).getByText('Paso 2 de 2').first()).toBeVisible()
     await next(page).click()
     await expect(hostLog(page)).toContainText('"stepKey":"video00001"')
     await expect(hostLog(page)).toContainText('"method":"completed"')
