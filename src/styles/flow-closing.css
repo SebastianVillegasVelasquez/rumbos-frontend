@@ -1,0 +1,352 @@
+/* The closing flow: a road home across a landscape, one stop per step. */
+.flow-world .flow-card[data-step][data-scene='journey'] {
+  --cv-ink: #12284a;
+  background: linear-gradient(#8fb3e8, #ffe0b0 75%);
+  color: var(--cv-ink);
+}
+.cv {
+  position: relative;
+  flex: 1;
+  min-height: 30rem;
+  container-type: size;
+}
+.cv-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cv-cloud {
+  fill: #ffffffd9;
+  animation: cv-drift 60s linear infinite;
+}
+.cv-cloud.is-slow {
+  animation-duration: 85s;
+  animation-delay: -50s;
+}
+.cv-sun {
+  fill: #ffc425;
+}
+.cv-mountains {
+  fill: #a9c3d9;
+}
+.cv-snow {
+  fill: #fff;
+}
+.cv-hill {
+  fill: #7fb98a;
+}
+.cv-meadow {
+  fill: #5fa873;
+}
+.cv-front {
+  fill: #3f8a5c;
+}
+.cv-road-edge,
+.cv-road,
+.cv-road-lit {
+  fill: none;
+  stroke-linecap: round;
+}
+.cv-road-edge {
+  stroke: #b9895a;
+  stroke-width: 30;
+}
+.cv-road {
+  stroke: #f3dcae;
+  stroke-width: 20;
+}
+.cv-road-lit {
+  stroke: #ffc425;
+  stroke-width: 14;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.cv-tree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cv-sway 4s ease-in-out infinite alternate;
+}
+.cv-top {
+  position: absolute;
+  inset: 8px 3% auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 800;
+}
+.cv-chip,
+.cv-bag {
+  border-radius: 999px;
+  background: var(--cv-ink);
+  color: #fff;
+  padding: 8px 16px;
+}
+.cv-bag {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #ffc425;
+}
+.cv-card {
+  position: absolute;
+  left: 50%;
+  top: max(64px, 10%);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(40rem, 92%);
+  max-height: 55%;
+  overflow-y: auto;
+  border: 2px solid var(--cv-ink);
+  border-radius: 24px;
+  background: #fffdf8;
+  box-shadow: 0 7px 0 var(--cv-ink);
+  padding: 16px 24px 18px;
+  text-align: center;
+  animation: cv-in 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+  transition: opacity 0.3s;
+}
+.cv.is-walking .cv-card {
+  opacity: 0;
+  pointer-events: none;
+}
+.cv-card small {
+  color: #b5432f;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.cv-bag-list {
+  display: grid;
+  gap: 8px;
+  width: min(20rem, 100%);
+}
+.cv-bag-list button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid var(--cv-ink);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-weight: 800;
+  text-align: left;
+}
+.cv-stop {
+  --stop: min(clamp(2.75rem, 6cqw, 4.5rem), 86cqw / var(--nodes));
+  position: absolute;
+  display: grid;
+  width: var(--stop);
+  height: var(--stop);
+  margin: calc(var(--stop) / -2);
+  place-items: center;
+  border: 3px solid var(--cv-ink);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 0 var(--cv-ink);
+  color: var(--cv-ink);
+}
+.cv-stop > svg {
+  width: 50%;
+  height: 50%;
+}
+.cv-stop:disabled {
+  opacity: 0.6;
+}
+.cv-stop.is-won {
+  background: #1f8a5f;
+  color: #fff;
+}
+.cv-stop.is-current {
+  outline: 5px solid #fff;
+}
+.cv-stop.is-next {
+  background: #ffc425;
+  color: var(--cv-ink);
+}
+.cv-stop.is-next::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  animation: cv-ring 1.4s ease-out infinite;
+}
+.cv-tag {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--cv-ink);
+  color: #fff;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cv-stop.is-end .cv-tag {
+  translate: -75% 0;
+}
+.cv-me {
+  position: absolute;
+  width: 3rem;
+  height: 3.5rem;
+  margin: -6rem 0 0 -1.5rem;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 4px #0004);
+}
+.cv.is-walking .cv-me svg {
+  animation: cv-step 0.28s ease-in-out infinite alternate;
+}
+.cv-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #0f1f38cc;
+}
+.cv-veil[hidden] {
+  display: none;
+}
+.cv-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(72rem, 96%);
+  height: 96%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  animation: cv-in 0.4s;
+}
+.cv-sheet > header,
+.cv-sheet > footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+.cv-sheet > header {
+  justify-content: space-between;
+}
+.cv-sheet > footer {
+  justify-content: center;
+}
+.cv-reveal {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: #fff;
+  font-size: 1.5rem;
+}
+.cv-reveal span:last-child {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.cv-rays {
+  position: absolute;
+  top: -6rem;
+  width: 22rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffc42588 0 12deg, #0000 12deg 30deg);
+  mask: radial-gradient(#000 25%, #0000 70%);
+  pointer-events: none;
+  animation: cv-spin 14s linear infinite;
+}
+.cv-gift {
+  position: relative;
+  width: 10rem;
+  height: 10rem;
+  color: #ffc425;
+  animation: cv-born 0.8s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+.cv-flier {
+  position: fixed;
+  z-index: 80;
+  width: 64px;
+  height: 64px;
+  border: 3px solid #12284a;
+  border-radius: 16px;
+  background: #ffc425;
+  pointer-events: none;
+}
+@keyframes cv-drift {
+  from {
+    transform: translateX(-260px);
+  }
+  to {
+    transform: translateX(1300px);
+  }
+}
+@keyframes cv-sway {
+  from {
+    rotate: -2.5deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}
+@keyframes cv-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes cv-ring {
+  from {
+    box-shadow: 0 0 0 0 #ffc425cc;
+  }
+  to {
+    box-shadow: 0 0 0 16px #ffc42500;
+  }
+}
+@keyframes cv-step {
+  to {
+    transform: translateY(-7px) rotate(6deg);
+  }
+}
+@keyframes cv-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes cv-born {
+  from {
+    opacity: 0;
+    scale: 0.1;
+    rotate: -25deg;
+  }
+}
+@media (max-width: 600px), (max-height: 620px) {
+  .cv-card {
+    top: 62px;
+    padding: 12px 14px;
+    gap: 6px;
+  }
+  .cv-me {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv *,
+  .cv-veil * {
+    animation: none !important;
+  }
+}
+
+/* While the traveller walks, what is being left fades out; the next one fades in. */
+.flow-card:has(> .route-strip.is-walking) .flow-scene-body,
+.route-card.is-walking {
+  opacity: 0.25;
+  transition: opacity 0.5s;
+}

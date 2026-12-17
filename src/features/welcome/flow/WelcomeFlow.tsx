@@ -1,3 +1,4 @@
+import { ClosingScene } from './ClosingScene.tsx'
 import {
   useCallback,
   useEffect,
@@ -261,7 +262,8 @@ const WelcomeFlow = ({
 
   function nextLabelOf() {
     if (step.type === 'welcome' && step.buttonLabel?.trim()) return step.buttonLabel.trim()
-    if (step.type === 'welcome' && state.index === 0) return es.welcome.start
+    if (step.type === 'welcome' && state.index === 0)
+      return flowKey === 'closing' ? text.journey.collect : es.welcome.start
     // A simulated failed final is on screen: its button may carry the author's own words.
     if (simulation && step.type === 'assessment' && step.purpose === 'final') {
       const attempt =
@@ -379,6 +381,25 @@ const WelcomeFlow = ({
     }
   })()
 
+  const status = (note || gate.canSkip) && (
+    <div className="mb-3 flex flex-wrap items-center justify-center gap-3 px-3">
+      {note && (
+        <FlowStatus
+          id={noteId}
+          icon={<Hourglass size={16} strokeWidth={2.5} />}
+          className="flow-pill"
+        >
+          {note}
+        </FlowStatus>
+      )}
+      {gate.canSkip && (
+        <Button variant="surface" dense onClick={() => dispatch({ type: 'skip' })}>
+          {text.skip}
+        </Button>
+      )}
+    </div>
+  )
+
   const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
   // The boarding pass is its own night scene.
   const boarding =
@@ -445,7 +466,7 @@ const WelcomeFlow = ({
           <div className="flow-stage flow-world relative">
             <div
               className="flow-card"
-              data-scene={boarding ? 'night' : 'day'}
+              data-scene={flowKey === 'closing' ? 'journey' : boarding ? 'night' : 'day'}
               data-step={step.type}
             >
               <header className="flow-card-head">
@@ -506,65 +527,68 @@ const WelcomeFlow = ({
                 </p>
               )}
 
-              <div className="flow-card-scroll">
-                <div
-                  key={step.key}
-                  className={`flow-scene-body flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}
-                >
-                  <div className={boarding ? 'sr-only' : 'flow-title-zone text-center'}>
-                    {hero && (
-                      <p className="mb-2 text-sm font-extrabold tracking-wide text-primary uppercase">
-                        {text.stage.eyebrow}
-                      </p>
-                    )}
-                    <h1
-                      ref={headingRef}
-                      tabIndex={-1}
-                      className="flow-title font-heading font-extrabold outline-none"
-                    >
-                      {title}
-                      {!step.mandatory && (
-                        <span className="ml-2 align-middle text-sm font-bold text-ink-soft">
-                          ({text.optionalTag})
-                        </span>
-                      )}
-                    </h1>
-                  </div>
-                  {body}
-                </div>
-              </div>
-
-              {(note || gate.canSkip) && (
-                <div className="mb-3 flex flex-wrap items-center justify-center gap-3 px-3">
-                  {note && (
-                    <FlowStatus
-                      id={noteId}
-                      icon={<Hourglass size={16} strokeWidth={2.5} />}
-                      className="flow-pill"
-                    >
-                      {note}
-                    </FlowStatus>
-                  )}
-                  {gate.canSkip && (
-                    <Button variant="surface" dense onClick={() => dispatch({ type: 'skip' })}>
-                      {text.skip}
-                    </Button>
-                  )}
-                </div>
-              )}
-              {/* A route step draws its own path: never two at once. */}
-              <div hidden={step.type === 'route'}>
-                <FlowRoute
+              {flowKey === 'closing' ? (
+                <ClosingScene
                   state={state}
                   steps={steps}
                   dispatch={dispatch}
+                  certificates={steps.map((item) => isCertificateStep(item, certificates))}
+                  title={title}
+                  optional={!step.mandatory}
+                  headingRef={headingRef}
+                  body={body}
+                  status={status}
                   onNext={goNext}
                   canNext={!blocked}
                   nextLabel={nextLabel}
                   noteId={noteId}
-                  label={flowKey === 'closing' ? text.closingProgress : text.progress}
                 />
-              </div>
+              ) : (
+                <>
+                  <div className="flow-card-scroll">
+                    <div
+                      key={step.key}
+                      className={`flow-scene-body flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}
+                    >
+                      <div className={boarding ? 'sr-only' : 'flow-title-zone text-center'}>
+                        {hero && (
+                          <p className="mb-2 text-sm font-extrabold tracking-wide text-primary uppercase">
+                            {text.stage.eyebrow}
+                          </p>
+                        )}
+                        <h1
+                          ref={headingRef}
+                          tabIndex={-1}
+                          className="flow-title font-heading font-extrabold outline-none"
+                        >
+                          {title}
+                          {!step.mandatory && (
+                            <span className="ml-2 align-middle text-sm font-bold text-ink-soft">
+                              ({text.optionalTag})
+                            </span>
+                          )}
+                        </h1>
+                      </div>
+                      {body}
+                    </div>
+                  </div>
+
+                  {status}
+                  {/* A route step draws its own path: never two at once. */}
+                  <div hidden={step.type === 'route'}>
+                    <FlowRoute
+                      state={state}
+                      steps={steps}
+                      dispatch={dispatch}
+                      onNext={goNext}
+                      canNext={!blocked}
+                      nextLabel={nextLabel}
+                      noteId={noteId}
+                      label={text.progress}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}
