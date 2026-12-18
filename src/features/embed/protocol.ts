@@ -77,6 +77,9 @@ export interface HostCapabilities {
   brujula: boolean
   // Contract v5.14: the host remembers, for the user, which guided tour they finished.
   tour: boolean
+  // Contract v5.15: the host can hand over the file of a resource (a PDF, audio, an image) so the
+  // closing flow shows it inside its own sheet instead of opening the overlay.
+  embed: boolean
 }
 
 // Contract v5.14: what the host remembers for the user. `mapTour` is the highest version of the
@@ -102,6 +105,7 @@ export const NO_CAPABILITIES: HostCapabilities = {
   activity: false,
   brujula: false,
   tour: false,
+  embed: false,
 }
 
 export const parseCapabilities = (value: unknown): HostCapabilities =>
@@ -112,6 +116,7 @@ export const parseCapabilities = (value: unknown): HostCapabilities =>
         activity: value.activity === true,
         brujula: value.brujula === true,
         tour: value.tour === true,
+        embed: value.embed === true,
       }
     : NO_CAPABILITIES
 
@@ -316,6 +321,46 @@ export interface HostActivityClosedMessage {
   cmid: number
 }
 
+// Contract v5.15: the file of a resource, handed over by the host as bytes (never an address). Why it
+// could not be: `too_large` and `unsupported` are the host's own limits; the app then falls back to
+// the overlay.
+export type ActivityEmbedReason =
+  'not_found' | 'forbidden' | 'unsupported' | 'too_large' | 'unavailable'
+
+export const EMBED_FILE_TYPES = [
+  'application/pdf',
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/aac',
+  'audio/ogg',
+  'audio/wav',
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+] as const
+export type EmbedFileType = (typeof EMBED_FILE_TYPES)[number]
+
+// The most bytes of a file the app takes (the host's own limit, checked again here).
+export const MAX_EMBED_BYTES = 32 * 1024 * 1024
+
+export interface HostActivityEmbeddedMessage {
+  type: 'rumbos:host-activity-embedded'
+  v: 1
+  cmid: number
+  fileType: EmbedFileType
+  // The file's own name, plain text: only ever rendered as a text node or a download name.
+  name: string
+  data: ArrayBuffer
+}
+
+export interface HostActivityEmbedFailedMessage {
+  type: 'rumbos:host-activity-embed-failed'
+  v: 1
+  cmid: number
+  reason: ActivityEmbedReason
+}
+
 export type HostMessage =
   | HostFlowProgressMessage
   | HostQuizResultMessage
@@ -331,6 +376,8 @@ export type HostMessage =
   | HostActivityOpenedMessage
   | HostActivityOpenFailedMessage
   | HostActivityClosedMessage
+  | HostActivityEmbeddedMessage
+  | HostActivityEmbedFailedMessage
 
 // Why the app gave up. The plugin uses it to fall back to the standard course
 // content, so a student is never left on a dead page.
@@ -396,6 +443,11 @@ export type AppMessage =
   // Contract v5.11: open one course activity in the host's overlay (capabilities.activity). Only
   // the cmid travels: the host validates it and builds the address itself, never the app.
   | { type: 'rumbos:activity-open'; v: 1; cmid: number }
+  // Contract v5.15: ask for the bytes of a resource's file to show inside the app's own page
+  // (capabilities.embed); and tell the host the student closed that sheet, which it turns into
+  // host-activity-closed. Only the cmid travels, as for activity-open.
+  | { type: 'rumbos:activity-embed'; v: 1; cmid: number }
+  | { type: 'rumbos:activity-embed-done'; v: 1; cmid: number }
   | { type: 'rumbos:error'; v: 1; code: ReportedErrorCode; detail?: string }
   // Contract v5.5: the student has nothing to see, so the host falls back to
   // the standard course content.
@@ -464,6 +516,8 @@ export const toWireMessage = (message: AppMessage): unknown => {
   if (message.type === 'rumbos:request-activities') return { type: message.type, v: 1 }
   // The cmid and nothing else, whatever the object carried: no address crosses.
   if (message.type === 'rumbos:activity-open')
+    return isPositiveId(message.cmid) ? { type: message.type, v: 1, cmid: message.cmid } : null
+  if (message.type === 'rumbos:activity-embed' || message.type === 'rumbos:activity-embed-done')
     return isPositiveId(message.cmid) ? { type: message.type, v: 1, cmid: message.cmid } : null
   if (message.type === 'rumbos:preferred-size') {
     const aspectRatio = clampAspectRatio(message.aspectRatio)
@@ -821,6 +875,34 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
       return isPositiveId(data.cmid)
         ? { type: 'rumbos:host-activity-closed', v: 1, cmid: data.cmid }
         : null
+    case 'rumbos:host-activity-embedded': {
+      if (!isPositiveId(data.cmid)) return null
+      const fileType = EMBED_FILE_TYPES.find((type) => type === data.fileType)
+      const name = cleanText(data.name, MAX_NAME_LENGTH)
+      if (!fileType || name === null) return null
+      if (!(data.data instanceof ArrayBuffer)) return null
+      if (data.data.byteLength === 0 || data.data.byteLength > MAX_EMBED_BYTES) return null
+      return {
+        type: 'rumbos:host-activity-embedded',
+        v: 1,
+        cmid: data.cmid,
+        fileType,
+        name,
+        data: data.data,
+      }
+    }
+    case 'rumbos:host-activity-embed-failed': {
+      if (!isPositiveId(data.cmid)) return null
+      // A reason a newer host adds reads as "unavailable": the app falls back to the overlay.
+      const reason: ActivityEmbedReason =
+        data.reason === 'not_found' ||
+        data.reason === 'forbidden' ||
+        data.reason === 'unsupported' ||
+        data.reason === 'too_large'
+          ? data.reason
+          : 'unavailable'
+      return { type: 'rumbos:host-activity-embed-failed', v: 1, cmid: data.cmid, reason }
+    }
     case 'rumbos:host-stats': {
       if (data.error === 'capability' || data.error === 'unavailable')
         return { type: 'rumbos:host-stats', v: 1, stats: null, error: data.error }

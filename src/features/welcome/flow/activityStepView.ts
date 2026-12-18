@@ -17,6 +17,9 @@ export type ActivityMessage =
   | 'unsupported'
   | 'no_host'
   | 'silent'
+  // Contract v5.15: the file is being fetched, or is on the sheet.
+  | 'embedding'
+  | 'embedded'
 
 export type ActivityOpenLabel = 'open' | 'certificate' | 'opening' | 'reopen' | 'retry'
 
@@ -50,14 +53,24 @@ export interface ActivityStepModel {
 
 export const ACTIVITY_OPEN_WAIT_MS = 10_000
 
+// A file that could not be shown inside the page falls back to the overlay: a missing activity or
+// no access say so (as for the overlay), and any other reason leaves the usual open button.
+const afterEmbedFailure = (view: ActivityView): ActivityView => {
+  if (view.status !== 'embed_failed') return view
+  return view.reason === 'forbidden' || view.reason === 'not_found'
+    ? { status: 'failed', reason: view.reason }
+    : { status: 'idle' }
+}
+
 export const activityStepModel = ({
   capability,
-  view,
+  view: asked,
   silent,
   certificate = false,
   mandatory = false,
   hidden = false,
 }: ActivityStepInput): ActivityStepModel => {
+  const view = afterEmbedFailure(asked)
   const open: ActivityOpenLabel = certificate ? 'certificate' : 'open'
   // A certificate that did not open is never completed, whatever the reason: no `unavailable`
   // record and no recorded way out. It can be asked again.
@@ -89,6 +102,40 @@ export const activityStepModel = ({
       seen: false,
     }
   switch (view.status) {
+    case 'embedding':
+      if (silent)
+        return {
+          message: 'silent',
+          openLabel: 'retry',
+          openDisabled: false,
+          busy: false,
+          unavailable: false,
+          escape: !mandatory,
+          seen: false,
+        }
+      return {
+        message: 'embedding',
+        openLabel: null,
+        openDisabled: true,
+        busy: true,
+        unavailable: false,
+        escape: false,
+        seen: false,
+      }
+    case 'embedded':
+      // The file is on the sheet; the overlay stays one press away for a viewer that cannot show it.
+      return {
+        message: 'embedded',
+        openLabel: open,
+        openDisabled: false,
+        busy: false,
+        unavailable: false,
+        escape: false,
+        seen: false,
+      }
+    case 'embed_failed':
+      // Translated above: never reached, and a view that is not understood is not a trap.
+      return failed('forbidden')
     case 'opening':
       if (silent)
         return {

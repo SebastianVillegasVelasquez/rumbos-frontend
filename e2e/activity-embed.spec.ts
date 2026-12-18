@@ -1,0 +1,160 @@
+import { expect, test, type Page } from '@playwright/test'
+import { app, skipTour, walkOn, settle } from './support.ts'
+import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
+
+// The file of a Moodle resource inside the closing sheet (contract v5.15, plugin
+// docs/HOST-CONTRACT.md, "Embedded file of an activity"), against the mock host, which plays the
+// plugin: it hands over the bytes of a PDF or a WAV, or refuses. Chromium and WebKit.
+
+const closing = (steps: object[]) => ({
+  enabled: true,
+  title: null,
+  message: null,
+  video: null,
+  playOnEnter: null,
+  show: 'always',
+  steps,
+})
+
+const activityStep = {
+  type: 'moodle_activity',
+  key: 'activity001',
+  title: 'Guía de inicio',
+  mandatory: true,
+  revision: 1,
+  cmid: 41,
+}
+const textStep = {
+  type: 'html',
+  key: 'closehtml1',
+  title: 'Lo que lograste',
+  mandatory: true,
+  revision: 1,
+  html: '<h2>Lo que lograste</h2><p>Terminaste el nivel.</p>',
+  css: null,
+  ack: null,
+  minSeconds: 0,
+}
+
+const choose = (page: Page, label: string, value: string) =>
+  page.locator(`label:has-text("${label}") select`).selectOption(value)
+
+const load = async (page: Page, query: string) => {
+  const input = page.locator('label:has-text("app URL") input')
+  const current = await input.inputValue()
+  await input.fill(`${current.split('?')[0]}?mockStableIds=1${query}`)
+  await page.getByRole('button', { name: '(Re)load app' }).click()
+  const level = app(page).getByRole('button', { name: /^1/ }).first()
+  await level.waitFor({ timeout: 8000 })
+  return level
+}
+
+const asJson = (value: object) => `&mockClosingJson=${encodeURIComponent(JSON.stringify(value))}`
+const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Cierre', exact: true })
+const next = (page: Page) => dialog(page).getByRole('button', { name: /^(Continuar|Terminar)$/ })
+const openButton = (page: Page) =>
+  dialog(page).getByRole('button', { name: /^(Abrir|Abriendo…|Abrir de nuevo|Reintentar): Guía/ })
+const done = (page: Page) => dialog(page).getByRole('button', { name: 'Ya lo vi' })
+const download = (page: Page) => dialog(page).getByRole('button', { name: /^Descargar/ })
+
+// A student reaching the closing flow whose first step is the activity, on a host that can (or
+// cannot) hand the file over.
+const studentAtActivity = async (
+  page: Page,
+  embed: 'on' | 'off',
+  scenario: string,
+  steps: object[] = [activityStep, textStep]
+) => {
+  await page.goto('/mock-host/index.html')
+  await choose(page, 'embed capability', embed)
+  await choose(page, 'embed scenario', scenario)
+  await choose(page, 'activity scenario', 'opens, closes after 1 s')
+  await serveClosingStatus(page.context(), { value: closingStatus('required') })
+  const level = await load(page, `&mockWelcome=disabled${asJson(closing(steps))}`)
+  await level.click()
+  const bubble = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
+  await bubble.waitFor({ timeout: 8000 })
+  await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
+  await skipTour(page)
+  await expect(app(page).getByRole('dialog')).toHaveCount(0)
+  await enterFromCard(page)
+  await expect(dialog(page)).toBeVisible()
+}
+
+test.describe('closing sheet: the file inside the page', () => {
+  test('shows the PDF in the sheet, lets them download it, and counts it only after "Ya lo vi"', async ({
+    page,
+  }) => {
+    await studentAtActivity(page, 'on', 'pdf')
+    // No overlay: the document is on the sheet itself, as a blob of the app's own page.
+    const pdf = dialog(page).locator('object[type="application/pdf"]')
+    await expect(pdf).toBeAttached()
+    expect(await pdf.getAttribute('data')).toMatch(/^blob:/)
+    await expect(dialog(page).getByText(/^Míralo aquí o descárgalo/)).toBeVisible()
+    // Seen is not decided by looking at it: the step still waits for the student to say so.
+    await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
+
+    const [saved] = await Promise.all([page.waitForEvent('download'), download(page).click()])
+    expect(saved.suggestedFilename()).toBe('Cartilla.pdf')
+    const path = await saved.path()
+    const { readFileSync } = await import('node:fs')
+    expect(readFileSync(path).subarray(0, 5).toString('latin1')).toBe('%PDF-')
+
+    await done(page).click()
+    await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
+    await expect(pdf).toHaveCount(0)
+    await settle(dialog(page))
+    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
+    await walkOn(dialog(page))
+    await expect(dialog(page).getByRole('heading', { name: 'Lo que lograste' })).toBeVisible()
+  })
+
+  test('plays an audio file in the sheet and downloads it under its own name', async ({ page }) => {
+    await studentAtActivity(page, 'on', 'audio')
+    const audio = dialog(page).locator('audio')
+    await expect(audio).toBeAttached()
+    expect(await audio.getAttribute('src')).toMatch(/^blob:/)
+    const [saved] = await Promise.all([page.waitForEvent('download'), download(page).click()])
+    expect(saved.suggestedFilename()).toBe('Audiolibro.wav')
+    await done(page).click()
+    await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
+  })
+
+  test('the overlay stays one press away while the file is shown', async ({ page }) => {
+    await studentAtActivity(page, 'on', 'pdf')
+    await expect(dialog(page).locator('object[type="application/pdf"]')).toBeAttached()
+    await openButton(page).click()
+    await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
+  })
+
+  for (const scenario of ['too_large', 'unsupported', 'not html'] as const) {
+    test(`falls back to the open button when the file cannot be shown (${scenario})`, async ({
+      page,
+    }) => {
+      await studentAtActivity(page, 'on', scenario)
+      await expect(openButton(page)).toBeEnabled()
+      await expect(dialog(page).locator('object, audio')).toHaveCount(0)
+      await expect(done(page)).toHaveCount(0)
+      await openButton(page).click()
+      await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({
+        timeout: 8000,
+      })
+    })
+  }
+
+  test('a host that predates the capability keeps the open button, and nothing is asked of it', async ({
+    page,
+  }) => {
+    await studentAtActivity(page, 'off', 'pdf')
+    await expect(openButton(page)).toBeEnabled()
+    await expect(dialog(page).locator('object, audio')).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText('activity-embed')
+  })
+
+  test('access refused says so, as for the overlay', async ({ page }) => {
+    await studentAtActivity(page, 'on', 'forbidden')
+    await expect(
+      dialog(page).getByText(/^No tienes acceso a esta actividad en este momento/)
+    ).toBeVisible()
+  })
+})

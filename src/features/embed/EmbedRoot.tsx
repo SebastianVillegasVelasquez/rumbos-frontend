@@ -18,7 +18,12 @@ import {
 import { useHostMoodleState } from './hostMoodleState.ts'
 import { isHostOverlayOpen, subscribeHostOverlay } from './hostOverlay.ts'
 import { getHostStateReceivedCount } from './hostState.ts'
-import { markActivityListLoading, markActivityOpening } from './hostActivities.ts'
+import {
+  getActivityView,
+  markActivityEmbedding,
+  markActivityListLoading,
+  markActivityOpening,
+} from './hostActivities.ts'
 import { createHostReports } from './hostReports.ts'
 import { createStateRequester } from './stateRequester.ts'
 import type { EmbedErrorCode } from './protocol.ts'
@@ -148,6 +153,15 @@ const EmbedSessionView = ({ hostOrigin, bridge }: { hostOrigin: string; bridge: 
             openFlowActivity: (cmid) => {
               markActivityOpening(cmid)
               bridge.send({ type: 'rumbos:activity-open', v: 1, cmid })
+            },
+            embedFlowActivity: (cmid) => {
+              markActivityEmbedding(cmid)
+              bridge.send({ type: 'rumbos:activity-embed', v: 1, cmid })
+            },
+            finishEmbeddedActivity: (cmid) => {
+              // Only for a file this app is showing: the host ignores any other id.
+              if (getActivityView(cmid).status === 'embedded')
+                bridge.send({ type: 'rumbos:activity-embed-done', v: 1, cmid })
             },
             requestActivities: () => {
               // Editor mode only; the host answers a student with `capability`.

@@ -32,6 +32,10 @@ export interface EmbedContextValue {
   // Contract v5.11: ask the host to open a course activity in its overlay (the cmid only; the
   // host validates it and builds the address). Only offered when capabilities.activity is on.
   openFlowActivity: (cmid: number) => void
+  // Contract v5.15: ask the host for the file of a resource to show inside the app's own page (the
+  // cmid only), and tell it the student is done with it. Only offered when capabilities.embed is on.
+  embedFlowActivity: (cmid: number) => void
+  finishEmbeddedActivity: (cmid: number) => void
   // Contract v5.11, editor mode: ask the host for the course's activities (capabilities.activities).
   requestActivities: () => void
   // Contract v5.5. Idempotent: safe to call from an effect on every render.

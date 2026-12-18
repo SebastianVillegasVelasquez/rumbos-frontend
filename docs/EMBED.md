@@ -337,6 +337,41 @@ App to host:
 The app never requests the microphone and does not track the tutor. (Naming follows the existing
 `rumbos:` prefix and `v: 1` rather than the bare `tutor.open` of the brief; see DECISIONS-trainer.md.)
 
+## Contract v5.15 (the file of a resource inside the closing sheet, additive)
+
+A closing step that points at a **file resource** (a PDF, an audiobook, an image) used to ask the host for its
+overlay. With `capabilities.embed` the sheet shows the file itself, with a download button, and the student never
+leaves the scene. The app cannot frame the file's Moodle address (another site, so the session cookie does not go
+along; Moodle's pages refuse to be framed by it; and no address ever crosses), so the **host hands over the bytes**.
+Plugin side and limits: plugin `docs/HOST-CONTRACT.md`, "Embedded file of an activity".
+
+```
+app  -> host: { type: 'rumbos:activity-embed', v: 1, cmid }                  // only the cmid
+host -> app : { type: 'rumbos:host-activity-embedded', v: 1, cmid, fileType, name, data: ArrayBuffer }
+            | { type: 'rumbos:host-activity-embed-failed', v: 1, cmid, reason }
+app  -> host: { type: 'rumbos:activity-embed-done', v: 1, cmid }             // the student is done
+host -> app : { type: 'rumbos:host-activity-closed', v: 1, cmid }            // after the refreshed state
+```
+
+- **The app checks again** (`embeddedFile.ts`): the type is on the list (PDF, mp3/m4a/aac/ogg/wav audio, png/jpeg/gif/webp),
+  at most 32 MiB, and the first bytes are what the type says (a PDF may start with up to 1024 stray bytes). A file that
+  fails is treated as `unsupported`. It becomes a `blob:` address that is revoked with the view; no HTML of the file is
+  ever rendered, and the name is only a text node or a download name (`downloadName`).
+- **Seen is never decided by the app.** The step is seen only on the host's `activity-closed`, which the host sends after
+  `activity-embed-done`, for the same `cmid` only. The app sends `done` when the student presses "Ya lo vi", or when the
+  sheet goes away with the file shown (the same as closing the overlay). Moodle's own completion is recorded by the host
+  when it serves the file (`resource_view()`); the app writes nothing.
+- **Fallback to the overlay**, with the usual open button: no `embed` capability, a certificate step (Moodle issues its
+  PDF on its own button), `too_large`, `unsupported`, `unavailable`, a file that fails the second check, or a host that
+  stays silent for 10 s. `forbidden` and `not_found` say so, as for the overlay.
+- **Only the closing flow** asks (`embedded` on `StepActivity`); the welcome flow is unchanged.
+- **Known limit:** a PDF is shown with `<object type="application/pdf">`. The app runs in the host's sandboxed iframe, and
+  a browser may refuse its built-in PDF viewer there (iOS Safari shows one page); the object's own content then says so
+  and the download and the overlay button remain. Rendering the pages with pdf.js would be a new dependency and is not
+  done. Audio larger than 32 MiB needs streaming, which needs an address the app can use: not covered.
+- The mock host plays it (`embed capability` and `embed scenario` in its panel; off by default, so the overlay flows keep
+  being tested as they were). End to end: `e2e/activity-embed.spec.ts`.
+
 ## Contract v5.14 (Brújula and the remembered tour, additive)
 
 Brújula is the site's course assistant (another Moodle plugin). Its floating icon sits over the bottom right

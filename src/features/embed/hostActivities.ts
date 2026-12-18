@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import { checkEmbeddedFile, type EmbeddedFile } from './embeddedFile.ts'
 import type {
+  ActivityEmbedReason,
   ActivityOpenReason,
   HostActivitiesError,
   HostActivitiesMessage,
@@ -29,6 +31,13 @@ export type ActivityView =
   // On screen in the host's overlay.
   | { status: 'open' }
   | { status: 'failed'; reason: ActivityOpenReason }
+  // Contract v5.15: the file was asked for, to show inside the app's own page.
+  | { status: 'embedding' }
+  // The host handed the file over and the app is showing it. Only the host's `closed`, after the
+  // student said they are done (or left the sheet with the file shown), makes it seen.
+  | { status: 'embedded'; file: EmbeddedFile }
+  // The file could not be shown inside the page; the step falls back to the overlay.
+  | { status: 'embed_failed'; reason: ActivityEmbedReason }
   // Opened, then closed: the student has seen it.
   | { status: 'seen' }
 
@@ -79,8 +88,29 @@ export const setHostActivityOpenFailed = (cmid: number, reason: ActivityOpenReas
 }
 
 export const setHostActivityClosed = (cmid: number) => {
-  // Seen only after it was on screen. A `closed` out of the blue completes nothing.
-  if (getActivityView(cmid).status === 'open') setView(cmid, { status: 'seen' })
+  // Seen only after it was on screen (in the overlay, or as a file in the page). A `closed` out
+  // of the blue completes nothing.
+  const status = getActivityView(cmid).status
+  if (status === 'open' || status === 'embedded') setView(cmid, { status: 'seen' })
+}
+
+// Contract v5.15: the app asked the host for the file.
+export const markActivityEmbedding = (cmid: number) => setView(cmid, { status: 'embedding' })
+
+export const setHostActivityEmbedded = (cmid: number, file: EmbeddedFile) => {
+  // Only an answer to our own request, and only a file that passes the app's own check again.
+  if (getActivityView(cmid).status !== 'embedding') return
+  setView(
+    cmid,
+    checkEmbeddedFile(file) === null
+      ? { status: 'embed_failed', reason: 'unsupported' }
+      : { status: 'embedded', file }
+  )
+}
+
+export const setHostActivityEmbedFailed = (cmid: number, reason: ActivityEmbedReason) => {
+  if (getActivityView(cmid).status === 'embedding')
+    setView(cmid, { status: 'embed_failed', reason })
 }
 
 export const clearHostActivities = () => {

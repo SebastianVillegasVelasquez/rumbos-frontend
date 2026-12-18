@@ -7,6 +7,8 @@ import {
   clearHostActivities,
   setHostActivities,
   setHostActivityClosed,
+  setHostActivityEmbedded,
+  setHostActivityEmbedFailed,
   setHostActivityOpenFailed,
   setHostActivityOpened,
 } from './hostActivities.ts'
@@ -235,6 +237,17 @@ export const createEmbedSession = (bridge: HostBridge): EmbedSession => {
         return
       case 'rumbos:host-activity-closed':
         if (identity) setHostActivityClosed(message.cmid)
+        return
+      case 'rumbos:host-activity-embedded':
+        if (identity)
+          setHostActivityEmbedded(message.cmid, {
+            type: message.fileType,
+            name: message.name,
+            data: message.data,
+          })
+        return
+      case 'rumbos:host-activity-embed-failed':
+        if (identity) setHostActivityEmbedFailed(message.cmid, message.reason)
         return
       case 'rumbos:host-launch':
         // Only an answer to our own request-launch counts.

@@ -32,6 +32,8 @@ const MESSAGES: ActivityMessage[] = [
   'unsupported',
   'no_host',
   'silent',
+  'embedding',
+  'embedded',
 ]
 const LABELS: ActivityOpenLabel[] = ['open', 'certificate', 'opening', 'reopen', 'retry']
 
@@ -43,6 +45,10 @@ const VIEWS: ActivityView[] = [
   { status: 'failed', reason: 'not_found' },
   { status: 'failed', reason: 'forbidden' },
   { status: 'failed', reason: 'unsupported' },
+  { status: 'embedding' },
+  { status: 'embed_failed', reason: 'too_large' },
+  { status: 'embed_failed', reason: 'forbidden' },
+  { status: 'embed_failed', reason: 'not_found' },
 ]
 
 describe('the activity step has words for every state', () => {
@@ -67,6 +73,39 @@ describe('the activity step has words for every state', () => {
 
   it('never shows a raw code to the student', () => {
     for (const key of MESSAGES) assert.doesNotMatch(text.messages[key], /not_found|forbidden|_/)
+  })
+})
+
+describe('the file shown inside the sheet', () => {
+  const model = (view: ActivityView, extra: { silent?: boolean; certificate?: boolean } = {}) =>
+    activityStepModel({ capability: true, silent: false, view, ...extra })
+  const file = { type: 'application/pdf' as const, name: 'a.pdf', data: new ArrayBuffer(8) }
+
+  it('asking for it is busy and offers nothing to press', () => {
+    const m = model({ status: 'embedding' })
+    assert.deepEqual([m.message, m.openLabel, m.busy, m.seen], ['embedding', null, true, false])
+  })
+  it('a host that never answers gives a way back through the overlay, and a way out', () => {
+    const m = model({ status: 'embedding' }, { silent: true })
+    assert.deepEqual([m.message, m.openLabel, m.escape], ['silent', 'retry', true])
+  })
+  it('on the sheet it is not seen yet, and the overlay stays one press away', () => {
+    const m = model({ status: 'embedded', file })
+    assert.deepEqual([m.message, m.openLabel, m.seen, m.busy], ['embedded', 'open', false, false])
+  })
+  it('a refusal for size or type leaves the usual open button', () => {
+    for (const reason of ['too_large', 'unsupported', 'unavailable'] as const) {
+      const m = model({ status: 'embed_failed', reason })
+      assert.deepEqual(
+        [m.message, m.openLabel, m.openDisabled, m.unavailable],
+        ['hint', 'open', false, false],
+        reason
+      )
+    }
+  })
+  it('a refusal for access or a missing activity says so, as for the overlay', () => {
+    assert.equal(model({ status: 'embed_failed', reason: 'forbidden' }).message, 'forbidden')
+    assert.equal(model({ status: 'embed_failed', reason: 'not_found' }).message, 'not_found')
   })
 })
 
