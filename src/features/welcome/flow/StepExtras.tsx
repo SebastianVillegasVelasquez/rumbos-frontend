@@ -8,6 +8,7 @@ import { burst, calm, chime, useFlowGame } from './game.ts'
 import { routeLayout } from './routeLayout.ts'
 import { stampFor } from './stamp.ts'
 import { Hiker, RouteScenery } from './RouteScenery.tsx'
+import { useWalkTo, WALK_MS } from './useWalkTo.ts'
 
 const text = es.flow
 
@@ -147,7 +148,15 @@ export const StepRoute = ({
   const [reached, setReached] = useState(completed ? count - 1 : 0)
   const { points, path, progress } = routeLayout(count + 1)
   const here = Math.min(at, count - 1)
-  const stop = step.stops[here]
+  // What is written changes when the hiker gets there.
+  const [shown, setShown] = useState(here)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShown(here), calm() ? 0 : WALK_MS)
+    return () => window.clearTimeout(timer)
+  }, [here])
+  const { going, go } = useWalkTo(here)
+  const walking = shown !== here || going !== null
+  const stop = step.stops[Math.min(shown, count - 1)]
   const place = ([x, y]: [number, number]) => ({ left: `${x / 8}%`, top: `${y / 2.5}%` })
 
   // A single stop is read by opening the step.
@@ -171,8 +180,12 @@ export const StepRoute = ({
     >
       <RouteScenery />
       {step.intro && <p className="flow-prose route-intro">{step.intro}</p>}
-      <div key={here} className="route-card flow-step-in" aria-live="polite">
-        {count > 1 && <p className="route-count">{text.route.count(here + 1, count)}</p>}
+      <div
+        key={shown}
+        className={`route-card flow-step-in ${walking ? 'is-walking' : ''}`}
+        aria-live="polite"
+      >
+        {count > 1 && <p className="route-count">{text.route.count(shown + 1, count)}</p>}
         <h2 className="route-title">{stop.title}</h2>
         {stop.text && <p className="flow-prose route-body">{stop.text}</p>}
       </div>
@@ -210,14 +223,15 @@ export const StepRoute = ({
           type="button"
           disabled={!open}
           aria-label={leaveLabel}
-          onClick={onLeave}
+          aria-disabled={going !== null}
+          onClick={() => go(count, onLeave)}
           className={`route-node ${open && here === count - 1 ? 'is-next' : ''}`}
           style={place(points[count])}
         >
           <Trophy strokeWidth={2.5} aria-hidden />
           {open && here === count - 1 && <span className="route-tag">{leaveLabel}</span>}
         </button>
-        <span className="route-me" style={place(points[here])}>
+        <span className="route-me" style={place(points[going ?? here])}>
           <Hiker key={here} />
         </span>
       </div>

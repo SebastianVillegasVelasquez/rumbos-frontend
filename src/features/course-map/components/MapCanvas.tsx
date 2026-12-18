@@ -227,6 +227,29 @@ export const MapCanvas = ({
     () => new Map(sortedBubbles.map((bubble, i) => [bubble.id, sortedVisualStates[i]])),
     [sortedBubbles, sortedVisualStates]
   )
+  // The student map numbers its stops along the route and points at the next one.
+  const orderById = useMemo(
+    () =>
+      new Map(
+        sortedBubbles
+          .filter((bubble) => !isContentBubble(bubble))
+          .map((bubble, i) => [bubble.id, i + 1])
+      ),
+    [sortedBubbles]
+  )
+  const nextId = studentMap
+    ? (sortedBubbles.find(
+        (bubble) =>
+          !isContentBubble(bubble) &&
+          bubble.sequence === nextSequence &&
+          visualStateById.get(bubble.id) !== 'locked' &&
+          visualStateById.get(bubble.id) !== 'complete'
+      )?.id ?? null)
+    : null
+  // The stretch of path that leads to it.
+  const nextAt = pathIndexes.findIndex((i) => sortedBubbles[i].id === nextId)
+  const nextSegment = nextAt > 0 ? pathPoints.slice((nextAt - 1) * 2, (nextAt + 1) * 2) : null
+  const nextLineRef = useRef<Konva.Line>(null)
   const [showLevelComplete, setShowLevelComplete] = useState(false)
   const burstLayerRef = useRef<Konva.Layer>(null)
   const wasAllCompleteRef = useRef<boolean | null>(null)
@@ -496,6 +519,7 @@ export const MapCanvas = ({
 
     const unsubscribe = sharedTicker.subscribe(stage, (frame) => {
       line.dashOffset(-(frame.time * PATH.flowSpeedPxPerMs) % (PATH.dashLength + PATH.gapLength))
+      nextLineRef.current?.dashOffset(-(frame.time / 30) % 16)
       if (completedLine)
         completedLine.dashOffset(
           -(frame.time * PATH.flowSpeedPxPerMs * 1.6) % (PATH.dashLength + PATH.gapLength)
@@ -927,6 +951,16 @@ export const MapCanvas = ({
                     opacity={0.85}
                   />
                 )}
+                {nextSegment && (
+                  <Line
+                    ref={nextLineRef}
+                    points={nextSegment}
+                    stroke="#ffffff"
+                    strokeWidth={5}
+                    dash={[2, 14]}
+                    lineCap="round"
+                  />
+                )}
                 <Circle
                   ref={travelerRef}
                   radius={5}
@@ -940,40 +974,46 @@ export const MapCanvas = ({
             )}
           </Layer>
           <Layer>
-            {shownBubbles.map((bubble) => {
-              const modname = getModnameForBubble?.(bubble)
-              const visualState = visualStateById.get(bubble.id) ?? 'locked'
-              const skin = resolveSkin({
-                bubbleSkinId: bubble.skinId,
-                modname,
-                skinRules,
-                defaultSkinId,
-                skins,
-              })
-              return (
-                <BubbleVisual
-                  key={bubble.id}
-                  x={bubble.x}
-                  y={bubble.y}
-                  designSize={designSize}
-                  visualState={visualState}
-                  skin={skin}
-                  icon={iconFor(bubble)}
-                  label={getResolvedActivity?.(bubble)?.name ?? bubble.content?.title}
-                  draggable={editable}
-                  warning={
-                    editable && bubble.tracked === false && getAvailability?.(bubble) !== 'missing'
-                  }
-                  pulseKey={focusPulse?.bubbleId === bubble.id ? focusPulse.key : undefined}
-                  onClick={
-                    unavailableReasonFor(bubble) ? undefined : () => handleBubbleClick(bubble)
-                  }
-                  onHoverChange={(hovered) => setHoveredBubbleId(hovered ? bubble.id : null)}
-                  onDragStart={() => setIconPickerBubbleId(null)}
-                  onDragEnd={(pos) => handleBubbleDragEnd(bubble.id, pos)}
-                />
-              )
-            })}
+            {[...shownBubbles]
+              .sort((a, b) => Number(a.id === nextId) - Number(b.id === nextId))
+              .map((bubble) => {
+                const modname = getModnameForBubble?.(bubble)
+                const visualState = visualStateById.get(bubble.id) ?? 'locked'
+                const skin = resolveSkin({
+                  bubbleSkinId: bubble.skinId,
+                  modname,
+                  skinRules,
+                  defaultSkinId,
+                  skins,
+                })
+                return (
+                  <BubbleVisual
+                    key={bubble.id}
+                    x={bubble.x}
+                    y={bubble.y}
+                    designSize={designSize}
+                    visualState={visualState}
+                    order={studentMap ? orderById.get(bubble.id) : undefined}
+                    isNext={bubble.id === nextId}
+                    skin={skin}
+                    icon={iconFor(bubble)}
+                    label={getResolvedActivity?.(bubble)?.name ?? bubble.content?.title}
+                    draggable={editable}
+                    warning={
+                      editable &&
+                      bubble.tracked === false &&
+                      getAvailability?.(bubble) !== 'missing'
+                    }
+                    pulseKey={focusPulse?.bubbleId === bubble.id ? focusPulse.key : undefined}
+                    onClick={
+                      unavailableReasonFor(bubble) ? undefined : () => handleBubbleClick(bubble)
+                    }
+                    onHoverChange={(hovered) => setHoveredBubbleId(hovered ? bubble.id : null)}
+                    onDragStart={() => setIconPickerBubbleId(null)}
+                    onDragEnd={(pos) => handleBubbleDragEnd(bubble.id, pos)}
+                  />
+                )
+              })}
           </Layer>
           {heat && (
             <Layer listening={false}>

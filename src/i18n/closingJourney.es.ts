@@ -1,0 +1,35 @@
+// The words of the closing road. Apart from es.ts: only the flow player, which
+// loads on demand, needs them.
+export const esJourney = {
+  chip: 'Cierre · Tus recuerdos',
+  start: 'SALIDA',
+  collect: 'Recoger recuerdos',
+  stop: (n: number, total: number) => `PARADA ${n} DE ${total}`,
+  keepsake: (n: number, total: number) => `RECUERDO ${n} DE ${total}`,
+  bag: (n: number, total: number) => `Abrir mi maleta (${n} de ${total})`,
+  bagTitle: 'Mi maleta',
+  bagEmpty: 'Aún está vacía.',
+  save: 'Guardar en mi maleta',
+  tap: 'Toca para ver',
+  close: 'Cerrar',
+  about: {
+    video: 'Un video para llevarte de este viaje.',
+    pdf: 'Tu documento, para volver cuando quieras.',
+    html: 'Algo más para el camino.',
+    certificate: 'Tu logro, con tu nombre.',
+    activity: 'Una actividad antes de seguir.',
+    exam: 'El último reto del viaje.',
+    stamp: 'El sello de tu pasaporte.',
+    quiz: 'Un reto corto antes de seguir.',
+  },
+  open: {
+    video: 'Ver el video',
+    pdf: 'Abrir el documento',
+    html: 'Abrir',
+    certificate: 'Ver mi certificado',
+    activity: 'Abrir la actividad',
+    exam: 'Ir a la evaluación',
+    stamp: 'Sellar mi pasaporte',
+    quiz: 'Jugar',
+  },
+}

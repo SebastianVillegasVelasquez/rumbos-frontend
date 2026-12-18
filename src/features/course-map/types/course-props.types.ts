@@ -41,6 +41,10 @@ export interface BubbleVisualProps {
   // requiring a visual-state change. Used to highlight a bubble picked
   // from the activities overview panel.
   pulseKey?: number
+  // The student map: this stop's place on the route (1-based), and whether it
+  // is the one to do next.
+  order?: number
+  isNext?: boolean
   // Editor only: Moodle does not track this activity's completion.
   warning?: boolean
 }

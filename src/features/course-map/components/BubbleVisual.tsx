@@ -13,7 +13,14 @@ import { sharedTicker } from '../viewport/ticker.ts'
 import { useAnimationQuality } from '../../../fx/quality.ts'
 import { IDLE } from '../../../fx/constants.ts'
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 const HOVER_SCALE = 1.12
+const NEXT_SCALE = 1.25
+const GOLD = '#ffc425'
+const NAVY = '#12284a'
+const HOP_MS = 1300
+const PING_MS = 1600
 const PULSE_SCALE = 1.3
 
 const MUTED_FILL = '#8a94a6'
@@ -133,12 +140,15 @@ const BubbleVisual = ({
   onDragEnd,
   pulseKey,
   warning = false,
+  order,
+  isNext = false,
 }: BubbleVisualProps) => {
   const { x: posX, y: posY } = toDesignSpace({ x, y }, designSize)
   const muted = isMuted(visualState)
 
   const groupRef = useRef<Konva.Group>(null)
   const ringRef = useRef<Konva.Circle>(null)
+  const haloRef = useRef<Konva.Circle>(null)
   const [idlePhase] = useState(() => Math.random() * Math.PI * 2)
   const [isHovered, setIsHovered] = useState(false)
   const [isPulsing, setIsPulsing] = useState(false)
@@ -191,6 +201,7 @@ const BubbleVisual = ({
     const stage = group?.getStage()
     if (
       !isActionable ||
+      isNext ||
       isHovered ||
       isPulsing ||
       !group ||
@@ -225,7 +236,39 @@ const BubbleVisual = ({
       group.scaleY(1)
       group.offsetY(0)
     }
-  }, [isActionable, isHovered, isPulsing, idlePhase, idleEffect, animationsOff])
+  }, [isActionable, isNext, isHovered, isPulsing, idlePhase, idleEffect, animationsOff])
+
+  // The next stop hops, with a gold ring spreading from it.
+  useEffect(() => {
+    const group = groupRef.current
+    const halo = haloRef.current
+    const stage = group?.getStage()
+    if (!isNext || !group || !halo || !stage || animationsOff || prefersReducedMotion()) return
+    const radius = skin.size / 2
+    const unsubscribe = sharedTicker.subscribe(stage, (frame) => {
+      const hop = Math.sin(((frame.time % HOP_MS) / HOP_MS) * Math.PI)
+      group.offsetY(hop * 10)
+      const ping = (frame.time % PING_MS) / PING_MS
+      halo.radius(radius * (1 + ping))
+      halo.opacity(1 - ping)
+    })
+    return () => {
+      unsubscribe()
+      group.offsetY(0)
+      halo.radius(radius * 1.45)
+      halo.opacity(1)
+    }
+  }, [isNext, animationsOff, skin.size])
+
+  // A locked stop on the student map answers a tap with a shake.
+  const shake = () => {
+    const group = groupRef.current
+    if (!group || animationsOff || prefersReducedMotion()) return
+    const to = (x: number, onFinish?: () => void) =>
+      new Konva.Tween({ node: group, x, duration: 0.07, onFinish }).play()
+    to(posX - 7, () => to(posX + 7, () => to(posX)))
+  }
+  const press = onClick ?? (order !== undefined && visualState === 'locked' ? shake : undefined)
 
   useEffect(() => {
     if (!isHovered) return
@@ -328,8 +371,8 @@ const BubbleVisual = ({
       x={posX}
       y={posY}
       draggable={draggable}
-      onClick={onClick}
-      onTap={onClick}
+      onClick={press}
+      onTap={press}
       onDragStart={onDragStart}
       onDragEnd={handleDragEnd}
       onMouseEnter={handleMouseEnter}
@@ -354,17 +397,53 @@ const BubbleVisual = ({
           listening={false}
         />
       )}
-      {skin.kind === 'procedural' ? (
-        <ProceduralBody
-          skin={skin}
-          visualState={visualState}
-          icon={icon}
-          isHovered={isHovered}
-          muted={muted}
+      {isNext && (
+        <Circle
+          ref={haloRef}
+          radius={(skin.size / 2) * 1.45}
+          stroke={GOLD}
+          strokeWidth={5}
+          listening={false}
         />
-      ) : (
-        <ImageBody skin={skin} visualState={visualState} isHovered={isHovered} />
       )}
+      <Group scaleX={isNext ? NEXT_SCALE : 1} scaleY={isNext ? NEXT_SCALE : 1}>
+        {skin.kind === 'procedural' ? (
+          <ProceduralBody
+            skin={skin}
+            visualState={visualState}
+            icon={icon}
+            isHovered={isHovered}
+            muted={muted}
+            mark={
+              order === undefined ? undefined : visualState === 'complete' ? '★' : String(order)
+            }
+            gold={isNext}
+          />
+        ) : (
+          <ImageBody skin={skin} visualState={visualState} isHovered={isHovered} />
+        )}
+        {skin.kind !== 'procedural' && order !== undefined && (
+          <Group
+            x={-skin.size * 0.32}
+            y={skin.anchor === 'bottom' ? -skin.size * 0.86 : -skin.size * 0.36}
+            listening={false}
+          >
+            <Circle radius={13} fill={isNext ? GOLD : NAVY} stroke="white" strokeWidth={2} />
+            <Text
+              text={String(order)}
+              fontSize={13}
+              fontStyle="900"
+              fill={isNext ? NAVY : 'white'}
+              width={26}
+              height={26}
+              offsetX={13}
+              offsetY={13}
+              align="center"
+              verticalAlign="middle"
+            />
+          </Group>
+        )}
+      </Group>
       {warning && (
         // A triangle with an exclamation mark, so it reads without color.
         <Group x={(skin.size / 2) * 0.8} y={(-skin.size / 2) * 0.8} listening={false}>
@@ -382,8 +461,8 @@ const BubbleVisual = ({
           />
         </Group>
       )}
-      {showLabel && (
-        <Group y={skin.size / 2 + 10} listening={false}>
+      {(showLabel || (isNext && label)) && (
+        <Group y={(skin.size / 2) * (isNext ? 1.5 : 1) + 10} listening={false}>
           <Rect
             x={-label!.length * 3.4 - 8}
             width={label!.length * 6.8 + 16}
@@ -414,16 +493,25 @@ const ProceduralBody = ({
   icon,
   isHovered,
   muted,
+  mark,
+  gold,
 }: {
   skin: Extract<BubbleVisualProps['skin'], { kind: 'procedural' }>
   visualState: BubbleVisualProps['visualState']
   icon: BubbleVisualProps['icon']
   isHovered: boolean
   muted: boolean
+  // On the student map the stop shows its number (a star once done) instead of the icon.
+  mark?: string
+  gold: boolean
 }) => {
   const paletteEntry = skin.palette[PALETTE_STATE[visualState]]
-  const fill = muted ? MUTED_FILL : paletteEntry.fill
-  const iconColor = skin.icon.color === 'auto' ? contrastingTextColor(fill) : skin.icon.color
+  const fill = gold ? GOLD : muted ? MUTED_FILL : paletteEntry.fill
+  const iconColor = gold
+    ? NAVY
+    : skin.icon.color === 'auto'
+      ? contrastingTextColor(fill)
+      : skin.icon.color
   const isDarkIcon = iconColor !== 'white' && iconColor.toLowerCase() !== '#ffffff'
   const resolvedIcon =
     skin.icon.mode === 'none'
@@ -450,7 +538,21 @@ const ProceduralBody = ({
         listening={false}
       />
       <ProceduralShape shape={skin.shape} size={skin.size} fill={fill} isHovered={isHovered} />
-      {resolvedIcon && iconImage ? (
+      {mark ? (
+        <Text
+          text={mark}
+          fontSize={skin.size * 0.45}
+          fontStyle="900"
+          fill={iconColor}
+          width={skin.size}
+          height={skin.size}
+          offsetX={skin.size / 2}
+          offsetY={skin.size / 2}
+          align="center"
+          verticalAlign="middle"
+          listening={false}
+        />
+      ) : resolvedIcon && iconImage ? (
         <KonvaImage
           image={iconImage}
           width={iconSize}
@@ -473,7 +575,7 @@ const ProceduralBody = ({
           listening={false}
         />
       ) : null}
-      {visualState === 'complete' && !muted && (
+      {visualState === 'complete' && !muted && !mark && (
         <Group x={skin.size * 0.32} y={-skin.size * 0.32} listening={false}>
           <Circle radius={10} fill="white" stroke={skin.palette.complete.fill} strokeWidth={2} />
           <Line

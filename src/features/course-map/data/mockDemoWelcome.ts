@@ -1,4 +1,4 @@
-import type { MapWelcome, WelcomeStep } from './types.ts'
+import type { MapClosing, MapWelcome, WelcomeStep } from './types.ts'
 
 // Mock mode only (VITE_MOCK_DEMO_FLOW=true): a welcome shaped like a real
 // language course, to see the flow designs without a backend.
@@ -57,5 +57,45 @@ export const DEMO_WELCOME: MapWelcome = {
       title: 'Evaluación de entrada',
       purpose: 'check_in' as const,
     }),
+  ] as WelcomeStep[],
+}
+
+const page = (key: string, title: string, html: string) =>
+  step({ key, type: 'html' as const, title, html, css: null, ack: null, minSeconds: 0 })
+
+// Mock mode only: the closing that goes with it.
+export const DEMO_CLOSING: MapClosing = {
+  enabled: true,
+  title: null,
+  message: null,
+  video: null,
+  playOnEnter: null,
+  show: 'always',
+  steps: [
+    step({
+      key: 'democlose1',
+      type: 'welcome' as const,
+      title: '¡Llegaste al final del viaje!',
+      message: 'Antes de despedirte, recoge tus recuerdos.',
+      buttonLabel: null,
+    }),
+    page(
+      'democlose2',
+      'Micro currículo A1',
+      '<h2>El mapa de lo que recorriste</h2><ul><li>Saludar y presentarte</li><li>Pedir un pasaporte</li><li>Orientar a un turista</li></ul>'
+    ),
+    step({
+      key: 'democlose3',
+      type: 'video' as const,
+      title: 'Un mensaje para ti',
+      video: { provider: 'vimeo' as const, videoId: '76979871' },
+      allowFallback: true,
+    }),
+    page(
+      'democlose4',
+      'Audiolibro del viajero',
+      '<h2>Para seguir practicando</h2><p>Escúchalo de camino a clase o al trabajo.</p>'
+    ),
+    step({ key: 'democlose5', type: 'stamp' as const, title: 'Tu pasaporte' }),
   ] as WelcomeStep[],
 }

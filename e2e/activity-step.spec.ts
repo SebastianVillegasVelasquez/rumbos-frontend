@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, skipTour } from './support.ts'
+import { app, skipTour, walkOn, settle } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The Moodle-activity step (contract v5.11, plugin docs/HOST-CONTRACT.md) against the mock
@@ -86,10 +86,11 @@ test.describe('activity step: the student', () => {
 
     await openButton(page).click()
     await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
-    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     // It can be opened again after being seen.
     await expect(openButton(page)).toHaveText(/Abrir de nuevo/)
-    await next(page).click()
+    await settle(dialog(page))
+    await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
+    await walkOn(dialog(page))
     await expect(dialog(page).getByRole('heading', { name: 'Lo que lograste' })).toBeVisible()
   })
 
@@ -125,6 +126,7 @@ test.describe('activity step: the student', () => {
     await openButton(page).click()
     await expect(dialog(page).getByText(/^Actividad no disponible\./)).toBeVisible()
     await expect(openButton(page)).toHaveCount(0)
+    await settle(dialog(page))
     await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
     await expect(dialog(page).getByText(/not_found/)).toHaveCount(0)
   })
@@ -145,6 +147,7 @@ test.describe('activity step: the student', () => {
     await scenario(page, 'opens, closes after 1 s')
     await openButton(page).click()
     await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
+    await settle(dialog(page))
     await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
   })
 
@@ -154,6 +157,7 @@ test.describe('activity step: the student', () => {
     await studentAtActivity(page)
     await openButton(page).click()
     await expect(dialog(page).getByText(/no se puede abrir desde aquí/)).toBeVisible()
+    await settle(dialog(page))
     await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
   })
 
@@ -170,6 +174,7 @@ test.describe('activity step: the student', () => {
     await expect(
       dialog(page).getByRole('button', { name: 'Continuar de todos modos' })
     ).toHaveCount(0)
+    await settle(dialog(page))
     await expect(next(page)).toHaveAttribute('aria-disabled', 'false')
   })
 

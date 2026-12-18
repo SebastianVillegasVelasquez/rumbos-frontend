@@ -6,7 +6,7 @@ import {
   enterFromCard,
   serveClosingStatus,
 } from './closingStatus.ts'
-import { app, openMenu, skipTour } from './support.ts'
+import { app, openMenu, skipTour, walkOn } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // Where a student is on every load, one test per row of the states table
@@ -47,7 +47,6 @@ const closing = {
 }
 
 const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Cierre', exact: true })
-const next = (page: Page) => dialog(page).getByRole('button', { name: /^(Continuar|Terminar)$/ })
 const step = (page: Page, text: string) =>
   dialog(page)
     .getByText(new RegExp(`^${text}`))
@@ -203,7 +202,7 @@ test.describe('closing in progress', () => {
     await closeIntro(page)
     await enterFromCard(page)
     await expect(step(page, 'Paso 1 de 3')).toBeVisible()
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
 
     await reload(page)
@@ -222,7 +221,7 @@ test.describe('closing in progress', () => {
     await start(page, context, closingStatus('required'))
     await closeIntro(page)
     await enterFromCard(page)
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
     // Another device: nothing in the browser, the same Moodle.
     await page
@@ -269,7 +268,7 @@ test.describe('check-in passed', () => {
   test('the card mid-closing, and once finished no prompt again', async ({ page, context }) => {
     await start(page, context, passed())
     await congratulations(page).getByRole('button', { name: 'Continuar' }).click()
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 2')).toBeVisible()
 
     await reload(page)
@@ -279,7 +278,7 @@ test.describe('check-in passed', () => {
     await enterFromCard(page)
     await expect(step(page, 'Paso 2 de 2')).toBeVisible({ timeout: 20_000 })
     await expect(congratulations(page)).toHaveCount(0)
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(dialog(page)).toHaveCount(0)
     await expect(closingCard(page)).toHaveCount(0)
 
@@ -329,11 +328,11 @@ test.describe('the final exam', () => {
     await expectCardOnly(page)
 
     await enterFromCard(page)
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 3 de 3')).toBeVisible()
-    await dialog(page).getByRole('button', { name: 'Terminar' }).click()
+    await walkOn(dialog(page), 'Terminar')
     await expect(dialog(page)).toHaveCount(0)
     await expectPlainMap(page)
   })
@@ -347,11 +346,11 @@ test.describe('the final exam', () => {
     await start(page, context, closingStatus('required'))
     await closeIntro(page)
     await enterFromCard(page)
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 3 de 3')).toBeVisible()
-    await dialog(page).getByRole('button', { name: 'Terminar' }).click()
+    await walkOn(dialog(page), 'Terminar')
     await expect(dialog(page)).toHaveCount(0)
     await expectCardOnly(page)
 
@@ -368,7 +367,7 @@ test.describe('the final exam', () => {
     const current = await start(page, context, closingStatus('required'))
     await closeIntro(page)
     await enterFromCard(page)
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
 
     current.value = closingStatus('exhausted')
@@ -441,7 +440,7 @@ test.describe('the editor', () => {
     await openMenu(page)
     await hudButton(page).click()
     await expect(dialog(page).getByText('Vista previa: no se guarda nada.')).toBeVisible()
-    await next(page).click()
+    await walkOn(dialog(page))
     await expect(step(page, 'Paso 2 de 3')).toBeVisible()
     await expect(page.locator('#log')).not.toContainText('flow-step-done')
   })

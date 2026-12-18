@@ -73,6 +73,8 @@ const openAppearanceTab = async (page: Page, tab: string) => {
 test.describe('top bar', () => {
   test('fits in one 48px row at 600px with every control on it', async ({ page }) => {
     await openEditor(page, 600)
+    // The editor's own tools arrive after the shell.
+    await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeVisible()
     const header = page.locator('header').first()
     const box = (await header.boundingBox())!
     expect(box.height).toBeLessThanOrEqual(48)

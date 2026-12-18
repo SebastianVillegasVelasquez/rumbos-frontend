@@ -160,6 +160,11 @@ for (const [width, height, zoom] of SIZES) {
   }) => {
     await open(page, context, [width, height], zoom)
     for (let index = 0; index < steps.length; index++) {
+      await expect(
+        dialog(page)
+          .getByText(`Paso ${index + 1} de ${steps.length}`)
+          .first()
+      ).toBeVisible()
       await dialog(page).locator('h1').waitFor()
       await page.waitForTimeout(300)
       const m = await measure(page)

@@ -79,7 +79,8 @@ test('every stop of the route shows its state', async ({ page, context }) => {
     .getByRole('button', { name: /Empezar viaje|Continuar/ })
     .first()
     .click()
-  expect(await kinds()).toEqual(['done', 'current', 'locked'])
+  // The states change when the traveller gets there.
+  await expect.poll(kinds).toEqual(['done', 'current', 'locked'])
 })
 
 // The flow is a scene: it takes the whole window on every step, with no card
