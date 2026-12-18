@@ -154,22 +154,38 @@ test.describe('the route step', () => {
         context,
       }) => {
         await open(page, context, [routeStep(count)], [width, height])
-        const circles = dialog(page).locator('.route-road button')
+        // A phone draws the road as a list down the screen; wider, as circles across it.
+        const phone = width < 640
+        const circles = dialog(page).locator(
+          phone ? '.route-list button, .route-leave' : '.route-road button'
+        )
         await expect(circles).toHaveCount(count + 1)
-        await box(page, '.route-road')
+        await box(page, phone ? '.route-list' : '.route-road')
         const boxes = await circles.evaluateAll((list) =>
           list.map((e) => {
             const r = e.getBoundingClientRect()
-            return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, W: innerWidth }
+            return {
+              x: r.left + r.width / 2,
+              y: r.top + r.height / 2,
+              w: r.width,
+              h: r.height,
+              W: innerWidth,
+            }
           })
         )
         for (const [i, a] of boxes.entries()) {
           expect(a.x - a.w / 2, `circle ${i + 1} off the left`).toBeGreaterThanOrEqual(0)
           expect(a.x + a.w / 2, `circle ${i + 1} off the right`).toBeLessThanOrEqual(a.W)
           for (const b of boxes.slice(i + 1))
-            expect(Math.hypot(a.x - b.x, a.y - b.y), 'two circles overlap').toBeGreaterThan(
-              (a.w + b.w) / 2 - 2
-            )
+            // The pinned button of a phone may pass over rows that scroll under it.
+            if (!phone)
+              expect(Math.hypot(a.x - b.x, a.y - b.y), 'two circles overlap').toBeGreaterThan(
+                (a.w + b.w) / 2 - 2
+              )
+            else if (b !== boxes[boxes.length - 1])
+              expect(Math.abs(a.y - b.y), 'two rows overlap').toBeGreaterThanOrEqual(
+                (a.h + b.h) / 2 - 1
+              )
         }
         expect((await scrolled(page)).x).toBeLessThanOrEqual(0)
       })

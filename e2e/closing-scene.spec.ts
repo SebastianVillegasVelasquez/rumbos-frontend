@@ -97,7 +97,15 @@ for (const [width, height] of [
       expect(box.right).toBeLessThanOrEqual(width)
       expect(box.bottom).toBeLessThanOrEqual(height)
       expect(box.height).toBeGreaterThanOrEqual(width < 480 ? 24 : 44)
-      if (i > 0) expect(box.left).toBeGreaterThanOrEqual(boxes[i - 1].right - 1)
+      // A phone puts the next stop on its own row, as a button: no two may overlap.
+      for (const other of boxes.slice(i + 1)) {
+        const apart =
+          box.right <= other.left + 1 ||
+          other.right <= box.left + 1 ||
+          box.bottom <= other.top + 1 ||
+          other.bottom <= box.top + 1
+        expect(apart).toBe(true)
+      }
     })
     await page.screenshot({ path: info.outputPath('road.png') })
   })
