@@ -129,10 +129,7 @@ import {
 } from './features/assessment/closingResume.ts'
 import { useClosingProgress } from './features/assessment/useClosingProgress.ts'
 import { ConfirmDialog } from './components/ui/ConfirmDialog.tsx'
-import { Dialog } from './components/ui/Dialog.tsx'
-import { BagList } from './features/welcome/flow/BagList.tsx'
-import { ICONS, kindOf } from './features/welcome/flow/closingKinds.ts'
-import { isCertificateStep } from './features/welcome/flow/certificate.ts'
+import { LazyBagDialog } from './features/welcome/flow/LazyBagDialog.tsx'
 import { bagSteps, doneKeys } from './features/suitcase/suitcase.ts'
 import { useStoredSuitcase } from './features/suitcase/useSuitcase.ts'
 import { JourneySimulator } from './features/assessment/JourneySimulator.tsx'
@@ -1742,23 +1739,15 @@ export function AppShell() {
                   onOpen={() => setClosingOpen(true)}
                 />
               )}
-              <Dialog
+              <LazyBagDialog
                 open={suitcaseOpen && bag.length > 0}
                 onOpenChange={(open) => {
                   setSuitcaseOpen(open)
                   if (!open) focusHudControl(SUITCASE_BUTTON_ID, QUESTS_BUTTON_ID)
                 }}
-                title={es.hud.suitcaseTitle}
-                description={es.hud.suitcaseHint}
-              >
-                <BagList
-                  items={bag.map((step) => ({
-                    key: step.key,
-                    title: step.title,
-                    Icon: ICONS[kindOf(step, isCertificateStep(step, certificates))],
-                  }))}
-                />
-              </Dialog>
+                steps={bag}
+                certificates={certificates}
+              />
               <ConfirmDialog
                 open={previewedActivity !== null}
                 onOpenChange={(open) => !open && setPreviewedActivity(null)}
