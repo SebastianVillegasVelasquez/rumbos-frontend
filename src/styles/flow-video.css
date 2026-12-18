@@ -242,8 +242,11 @@
   .flow-world .flow-card[data-step='video'] .route-strip-map {
     height: 2.75rem;
   }
+  /* The student stays on the road: beside the stop, where no height is needed. */
   .flow-world .flow-card[data-step='video'] .route-me {
-    display: none;
+    width: 24px;
+    height: 32px;
+    margin: -18px 0 0 -54px;
   }
   .flow-world .flow-card[data-step='video'] .flow-title-zone,
   .flow-world .flow-card[data-step='video'] .flow-pad {
