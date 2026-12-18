@@ -6,7 +6,7 @@ import type { FlowEvent, FlowState } from './flowReducer.ts'
 import { useFlowGame } from './game.ts'
 import { routeLayout } from './routeLayout.ts'
 import { stepperSegments } from './stepperModel.ts'
-import { Traveller } from './Traveller.tsx'
+import { Hiker } from './RouteScenery.tsx'
 import { useWalkTo } from './useWalkTo.ts'
 
 const text = es.flow
@@ -120,7 +120,7 @@ export const FlowRoute = ({
           </button>
         </li>
         <li aria-hidden className="route-me" style={place(points[at] ?? points[0])}>
-          <Traveller />
+          <Hiker />
         </li>
       </ol>
     </div>
