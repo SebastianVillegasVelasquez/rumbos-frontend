@@ -294,3 +294,22 @@
     display: none;
   }
 }
+
+/* ---- the exam's footer: the main action takes the width, the others sit above it ---- */
+@media (max-width: 639px) {
+  .flow-card-foot {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .flow-card-foot > div:last-child {
+    margin-left: 0;
+    justify-content: stretch;
+  }
+  .flow-card-foot > div:last-child > button {
+    flex: 1;
+  }
+  .flow-card-foot > div:first-child {
+    justify-content: space-between;
+  }
+}
