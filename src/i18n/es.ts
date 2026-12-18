@@ -974,6 +974,7 @@ export const es = {
       tutor: 'Pregunta tus dudas a un asistente con IA.',
       brujula: 'Pregunta a Brújula por cursos y temas de la plataforma.',
       closing: 'Revisa el cierre del curso.',
+      suitcase: 'Mira los recuerdos que guardaste en tu maleta.',
       settings: 'Ahorro de datos y volver a ver la bienvenida.',
       zoomIn: 'Acerca el mapa.',
       zoomOut: 'Aleja el mapa para ver más.',
@@ -990,6 +991,9 @@ export const es = {
     tutorHint: 'Asistente con inteligencia artificial',
     brujula: 'Brújula',
     closing: 'Cierre',
+    suitcase: (count: number) => `Mi maleta (${count})`,
+    suitcaseTitle: 'Mi maleta',
+    suitcaseHint: 'Lo que guardaste del cierre del curso.',
     tutorNotEnabled: 'El tutor no está habilitado en este sitio',
     // The trainer's code could not be downloaded (offline, or the site was updated).
     trainerChunk: {
