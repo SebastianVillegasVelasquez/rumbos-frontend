@@ -267,3 +267,15 @@
     font-size: clamp(16px, min(1.05vw, 1.85vh), 22px);
   }
 }
+
+/* A text step is one surface: the frame is clear (its document may be too) and it takes
+   the room the scene leaves, so the card is not cut into a small scrolling panel. */
+.flow-world .flow-frame {
+  background: transparent;
+  height: clamp(260px, calc(100vh - 300px), 720px);
+}
+@supports (height: 1dvh) {
+  .flow-world .flow-frame {
+    height: clamp(260px, calc(100dvh - 300px), 720px);
+  }
+}
