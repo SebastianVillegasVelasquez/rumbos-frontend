@@ -337,6 +337,18 @@ export const MapCanvas = ({
   useEffect(() => {
     if (appliedInitialViewRef.current || size.width <= 0 || size.height <= 0) return
     appliedInitialViewRef.current = true
+    // A student on a tall phone would see a thin strip of the map: start zoomed to
+    // fill it, on the stop that comes next. Zooming out still shows the whole map.
+    if (!editable && size.width < 640 && size.height > size.width * 1.2) {
+      const base = computeBaseScale(fit, size, designSize)
+      const zoom = (size.height * 0.65) / (designSize.height * base)
+      const next = sortedBubbles.find((b) => b.id === nextId) ?? sortedBubbles[0]
+      if (zoom > 1.2 && next) {
+        const target = toDesignSpace({ x: next.x, y: next.y }, designSize)
+        controller.flyTo(target.x, target.y, zoom, 0)
+        return
+      }
+    }
     if (!initialView) return
     const target = toDesignSpace({ x: initialView.x, y: initialView.y }, designSize)
     if (intro === 'flyin') {
