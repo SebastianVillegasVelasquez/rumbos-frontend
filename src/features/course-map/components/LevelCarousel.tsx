@@ -123,7 +123,7 @@ export const LevelCarousel = ({
           className={
             grid
               ? 'grid min-w-0 gap-3 [grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]'
-              : 'flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-[10vw] px-[10vw] pb-6 pr-[calc(10vw+12px)] pt-2 sm:scroll-px-[15vw] sm:px-[15vw]'
+              : 'flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-[10vw] px-[10vw] pb-6 pr-[calc(10vw+12px)] pt-2 max-sm:snap-none max-sm:flex-col max-sm:gap-4 max-sm:overflow-x-visible max-sm:px-4 sm:scroll-px-[15vw] sm:px-[15vw]'
           }
         >
           {levels.map((map, index) => (
@@ -148,7 +148,7 @@ export const LevelCarousel = ({
             <button
               type="button"
               onClick={onCreateLevel}
-              className={`flex shrink-0 snap-center flex-col items-center justify-center gap-2 min-h-[16rem] rounded-lg border-soft border-dashed bg-surface text-ink-soft transition-colors hover:bg-primary-tint hover:text-ink ${grid ? 'min-w-0' : 'w-[min(80vw,19rem)]'}`}
+              className={`flex shrink-0 snap-center flex-col items-center justify-center gap-2 min-h-[16rem] rounded-lg border-soft border-dashed bg-surface text-ink-soft transition-colors hover:bg-primary-tint hover:text-ink ${grid ? 'min-w-0' : 'w-[min(80vw,19rem)] max-sm:min-h-[5rem] max-sm:w-full'}`}
             >
               <Plus size={28} strokeWidth={3} />
               <span className="text-sm font-bold">{es.levels.createLevel}</span>
@@ -222,7 +222,7 @@ const LevelCard = ({
           : undefined,
         transition: 'transform 150ms ease-out',
       }}
-      className={`group relative shrink-0 snap-center ${fluid ? 'min-w-0' : 'w-[min(80vw,19rem)]'}`}
+      className={`group relative shrink-0 snap-center ${fluid ? 'min-w-0' : 'w-[min(80vw,19rem)] max-sm:w-full'}`}
     >
       <Card className="overflow-hidden">
         <button type="button" data-level-open onClick={onOpen} className="block w-full text-left">
@@ -239,7 +239,7 @@ const LevelCard = ({
         </button>
         <div className="space-y-2 p-3.5">
           <div className="flex items-start justify-between gap-2">
-            <p className="min-w-0 truncate font-heading text-lg font-extrabold text-ink">
+            <p className="min-w-0 truncate font-heading text-lg font-extrabold text-ink max-sm:whitespace-normal">
               {map.title}
             </p>
             <Badge tone={badge.tone} className="shrink-0">

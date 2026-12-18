@@ -8,6 +8,7 @@ import { burst, calm, chime, useFlowGame } from './game.ts'
 import { routeLayout } from './routeLayout.ts'
 import { stampFor } from './stamp.ts'
 import { Hiker, RouteScenery } from './RouteScenery.tsx'
+import { usePhone } from './usePhone.ts'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
 
 const text = es.flow
@@ -172,12 +173,54 @@ export const StepRoute = ({
     if (to === count - 1) onComplete()
   }
   const open = reached === count - 1
+  const phone = usePhone()
+  const stage = count === 1 ? 4 : Math.round((reached / (count - 1)) * 4)
+
+  // A phone: the road runs down the screen and the stop being read opens in place.
+  if (phone)
+    return (
+      <div className="flow-pad route-scene" data-stage={stage}>
+        <RouteScenery />
+        {step.intro && <p className="flow-prose route-intro">{step.intro}</p>}
+        <ol className="route-list">
+          {step.stops.map((item, i) => {
+            const glows = i === here + 1
+            const Icon = STOP_ICONS[i % STOP_ICONS.length]
+            return (
+              <li key={i} className={i <= reached ? 'is-walked' : ''}>
+                <button
+                  type="button"
+                  disabled={i > reached + 1}
+                  aria-label={text.route.stop(i + 1, item.title)}
+                  aria-current={i === here ? 'step' : undefined}
+                  onClick={(event) => visit(i, event.currentTarget)}
+                  className={`route-row ${i === here ? 'is-current' : ''} ${i <= reached ? 'is-won' : ''} ${glows ? 'is-next' : ''}`}
+                >
+                  <span className="route-dot">
+                    <Icon size={20} strokeWidth={2.5} aria-hidden />
+                  </span>
+                  <span className="route-row-title">{item.title}</span>
+                  {glows && <span className="route-row-tap">{text.route.tap}</span>}
+                </button>
+                {i === here && (
+                  <div className="route-row-body" aria-live="polite">
+                    {count > 1 && <p className="route-count">{text.route.count(i + 1, count)}</p>}
+                    {item.text && <p className="route-body">{item.text}</p>}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        <Button className="route-leave" disabled={!open} aria-label={leaveLabel} onClick={onLeave}>
+          <Flag size={18} strokeWidth={2.5} aria-hidden />
+          {leaveLabel}
+        </Button>
+      </div>
+    )
 
   return (
-    <div
-      className="flow-pad route-scene"
-      data-stage={count === 1 ? 4 : Math.round((reached / (count - 1)) * 4)}
-    >
+    <div className="flow-pad route-scene" data-stage={stage}>
       <RouteScenery />
       {step.intro && <p className="flow-prose route-intro">{step.intro}</p>}
       <div

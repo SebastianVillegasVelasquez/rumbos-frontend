@@ -420,7 +420,7 @@ const WelcomeFlow = ({
         aria-modal="true"
         aria-label={flowKey === 'closing' ? text.closingDialog : text.dialog}
         onKeyDown={trapFocus}
-        className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-ink text-white"
+        className="absolute inset-0 z-50 flex flex-col overflow-clip bg-ink text-white"
       >
         <div
           aria-hidden
