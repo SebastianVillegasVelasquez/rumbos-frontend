@@ -45,6 +45,7 @@ import {
   StudentStage,
   TRAINER_BUTTON_ID,
   CLOSING_BUTTON_ID,
+  SUITCASE_BUTTON_ID,
   type ContinueAction,
 } from './features/hud/StudentStage.tsx'
 import { publishBubbleLayout } from './features/tour/bubbleLayout.ts'
@@ -128,6 +129,12 @@ import {
 } from './features/assessment/closingResume.ts'
 import { useClosingProgress } from './features/assessment/useClosingProgress.ts'
 import { ConfirmDialog } from './components/ui/ConfirmDialog.tsx'
+import { Dialog } from './components/ui/Dialog.tsx'
+import { BagList } from './features/welcome/flow/BagList.tsx'
+import { ICONS, kindOf } from './features/welcome/flow/closingKinds.ts'
+import { isCertificateStep } from './features/welcome/flow/certificate.ts'
+import { bagSteps, doneKeys } from './features/suitcase/suitcase.ts'
+import { useStoredSuitcase } from './features/suitcase/useSuitcase.ts'
 import { JourneySimulator } from './features/assessment/JourneySimulator.tsx'
 import {
   initialSim,
@@ -957,6 +964,14 @@ export function AppShell() {
     embed,
     certificates,
   })
+  // The suitcase a returning student can open from the map: what they chose to keep (the
+  // backend's list) and the keepsakes Moodle already has done.
+  const storedBag = useStoredSuitcase(studentJourney)
+  const bag = useMemo(
+    () => bagSteps(closingSteps, storedBag, doneKeys(closingSteps, closingProgress.entries ?? [])),
+    [closingSteps, storedBag, closingProgress.entries]
+  )
+  const [suitcaseOpen, setSuitcaseOpen] = useState(false)
   const simRules = simRulesOf(renderable?.settings ?? NO_SETTINGS)
   const simWelcome = simWelcomeSteps(
     renderable?.settings.welcome,
@@ -1583,6 +1598,11 @@ export function AppShell() {
                       : null
                 }
                 brujula={embed && brujulaAvailable ? { onOpen: embed.openBrujula } : null}
+                suitcase={
+                  studentJourney && bag.length > 0
+                    ? { count: bag.length, onOpen: () => setSuitcaseOpen(true) }
+                    : null
+                }
                 closing={
                   editorSeesClosing && journeySteps.length > 0
                     ? { onOpen: () => setClosingOpen(true) }
@@ -1722,6 +1742,23 @@ export function AppShell() {
                   onOpen={() => setClosingOpen(true)}
                 />
               )}
+              <Dialog
+                open={suitcaseOpen && bag.length > 0}
+                onOpenChange={(open) => {
+                  setSuitcaseOpen(open)
+                  if (!open) focusHudControl(SUITCASE_BUTTON_ID, QUESTS_BUTTON_ID)
+                }}
+                title={es.hud.suitcaseTitle}
+                description={es.hud.suitcaseHint}
+              >
+                <BagList
+                  items={bag.map((step) => ({
+                    key: step.key,
+                    title: step.title,
+                    Icon: ICONS[kindOf(step, isCertificateStep(step, certificates))],
+                  }))}
+                />
+              </Dialog>
               <ConfirmDialog
                 open={previewedActivity !== null}
                 onOpenChange={(open) => !open && setPreviewedActivity(null)}

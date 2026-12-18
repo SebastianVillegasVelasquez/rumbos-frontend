@@ -321,6 +321,24 @@ copy.
   `GET /trainer/assessments`; the final step then takes its item from `GET /trainer/closing` and decides from
   `outcome.final.status`, never from the item's `state` (`assessment/finalOffer.ts`).
 
+### The suitcase
+
+The closing road's suitcase (the `cv-bag` of `ClosingScene`) is kept by the backend, per student and
+course (`GET /trainer/closing/suitcase`, `PUT /trainer/closing/suitcase/{step_key}`; D77 in the
+backend's `docs/DECISIONS-trainer.md`).
+
+- **What goes in:** a keepsake step (`video`, `html`, `pdf`, `moodle_activity`) the student chose to save. The
+  backend refuses any other key (an exam, a quiz, the stamp): the suitcase is a choice, never a result. Whether
+  a step is done stays Moodle's word and whether the exam is passed the backend's; the bag shows a step when
+  it was saved **or** Moodle has it done, and writes neither.
+- **Where it shows:** on the road (the bag button), in the HUD of the map as "Mi maleta (n)" once there is
+  something in it (`suitcase/useSuitcase.ts`, `suitcase/suitcase.ts`), and once more before the goal: asking for
+  the way past the last stop opens "Tu maleta, antes de llegar" with the same list, and "Llegar a la meta" walks
+  on. It appears only when the closing has keepsakes.
+- **Not persisted:** an editor's preview and the simulation keep the bag in the component only.
+- **If the backend cannot be reached,** the bag still shows what the student put in during the visit; the
+  failure is only logged.
+
 ### Where a student is on every load
 
 Worked out again on each load (`assessment/closingResume.ts`) from `GET /trainer/closing` and the closing steps'
