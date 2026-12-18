@@ -78,6 +78,9 @@ const config = {
   // plugin (activity for everyone, activities for an editor in editing mode); "off" plays a
   // plugin that predates it.
   activities: 'full' as 'full' | 'open only' | 'off',
+  // Contract v5.15: host-init.capabilities.embed, the file of a resource handed over as bytes.
+  // "off" plays a plugin that predates it (the default, so the overlay flows stay as they were).
+  embed: 'off' as 'on' | 'off',
   // What the mock backend reports for this tenant (GET /auth/me) and supports.
   widgets: false,
   contentSupport: true,
@@ -175,10 +178,11 @@ const assertion = () =>
     contentSupport: config.contentSupport,
   })
 
-const send = (message: Record<string, unknown>) => {
+const send = (message: Record<string, unknown>, transfer: Transferable[] = []) => {
   if (!iframe?.contentWindow) return
-  log('host→app', message)
-  iframe.contentWindow.postMessage(message, appOrigin())
+  // The bytes of an embedded file are not worth a log line.
+  log('host→app', 'data' in message ? { ...message, data: '(bytes)' } : message)
+  iframe.contentWindow.postMessage(message, appOrigin(), transfer)
 }
 
 // Contract v5.7 stand-in. `statsScenario` picks what the host answers.
@@ -403,6 +407,7 @@ const announcedCapabilities = () => {
   if (config.brujula === 'on') capabilities.brujula = true
   if (config.tour === 'host') capabilities.tour = true
   if (config.activities !== 'off') capabilities.activity = true
+  if (config.embed === 'on') capabilities.embed = true
   if (config.activities === 'full' && config.role === 'editor' && config.editing)
     capabilities.activities = true
   return Object.keys(capabilities).length > 0 ? capabilities : null
@@ -445,6 +450,94 @@ const answerActivityOpen = (cmid: unknown, extra: Record<string, unknown>) => {
       send({ type: 'rumbos:host-overlay', v: 1, open: false })
       send({ type: 'rumbos:host-activity-closed', v: 1, cmid })
     }, 1000)
+}
+
+// ---- The file of a resource inside the app's page (contract v5.15) -----------------------
+
+const EMBED_SCENARIOS = [
+  'pdf',
+  'audio',
+  'too_large',
+  'unsupported',
+  'forbidden',
+  'not html',
+  'no answer',
+] as const
+let embedScenario: (typeof EMBED_SCENARIOS)[number] = 'pdf'
+
+const ascii = (value: string) => [...value].map((char) => char.charCodeAt(0))
+
+// A one-page PDF that says "Cartilla" and a short silent WAV: real files, a few hundred bytes.
+const samplePdf = () =>
+  new TextEncoder().encode(
+    '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+      '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n' +
+      '4 0 obj<</Length 44>>stream\nBT /F1 24 Tf 20 40 Td (Cartilla) Tj ET\nendstream endobj\n' +
+      '5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n'
+  ).buffer
+const sampleWav = () => {
+  const samples = 800
+  const view = new DataView(new ArrayBuffer(44 + samples * 2))
+  const put = (at: number, text: string) =>
+    ascii(text).forEach((code, i) => view.setUint8(at + i, code))
+  put(0, 'RIFF')
+  view.setUint32(4, 36 + samples * 2, true)
+  put(8, 'WAVEfmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, 8000, true)
+  view.setUint32(28, 16000, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  put(36, 'data')
+  view.setUint32(40, samples * 2, true)
+  return view.buffer
+}
+
+// What the plugin's embed page keeps for the "closed" that follows the student's "done".
+let embeddedCmid: number | null = null
+
+const answerActivityEmbed = (cmid: unknown, extra: Record<string, unknown>) => {
+  if (typeof cmid !== 'number' || !Number.isSafeInteger(cmid) || cmid <= 0) return
+  if (Object.keys(extra).some((key) => key !== 'type' && key !== 'v' && key !== 'cmid')) {
+    log('host', { type: 'note', text: 'Refused activity-embed: it carries more than a cmid' })
+    return
+  }
+  if (config.embed !== 'on' || embedScenario === 'no answer') return
+  const failure = { too_large: 'too_large', unsupported: 'unsupported', forbidden: 'forbidden' }[
+    embedScenario as string
+  ]
+  if (failure || !ACTIVITY_ROWS.some((row) => row.cmid === cmid)) {
+    send({ type: 'rumbos:host-activity-embed-failed', v: 1, cmid, reason: failure ?? 'not_found' })
+    return
+  }
+  const audio = embedScenario === 'audio'
+  const data =
+    embedScenario === 'not html'
+      ? new TextEncoder().encode('<script>alert(1)</script>').buffer
+      : audio
+        ? sampleWav()
+        : samplePdf()
+  embeddedCmid = cmid
+  send(
+    {
+      type: 'rumbos:host-activity-embedded',
+      v: 1,
+      cmid,
+      fileType: audio ? 'audio/wav' : 'application/pdf',
+      name: audio ? 'Audiolibro.wav' : 'Cartilla.pdf',
+      data,
+    },
+    [data]
+  )
+}
+
+const answerActivityEmbedDone = (cmid: unknown) => {
+  // Only for the file this host handed over, once: anything else is ignored.
+  if (cmid !== embeddedCmid || typeof cmid !== 'number') return
+  embeddedCmid = null
+  send({ type: 'rumbos:host-activity-closed', v: 1, cmid })
 }
 
 window.addEventListener('message', (event) => {
@@ -546,6 +639,12 @@ window.addEventListener('message', (event) => {
       return
     case 'rumbos:activity-open':
       answerActivityOpen(data.cmid, data)
+      return
+    case 'rumbos:activity-embed':
+      answerActivityEmbed(data.cmid, data)
+      return
+    case 'rumbos:activity-embed-done':
+      answerActivityEmbedDone(data.cmid)
       return
     case 'rumbos:tutor-open':
       // The plugin owns the URL and the frame; here the tutor "opens" and closes at once.
@@ -819,6 +918,17 @@ const buildControls = () => {
         config.activities = value
         mountFrame()
       })
+    ),
+    labelled(
+      'embed capability (v5.15)',
+      select(['off', 'on'] as const, config.embed, (value) => {
+        config.embed = value
+        mountFrame()
+      })
+    ),
+    labelled(
+      'embed scenario (v5.15)',
+      select(EMBED_SCENARIOS, embedScenario, (value) => (embedScenario = value))
     ),
     labelled(
       'activity scenario (v5.11)',
