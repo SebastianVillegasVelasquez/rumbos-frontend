@@ -364,6 +364,8 @@ const WelcomeFlow = ({
           <StepStamp
             key={step.key}
             label={step.label}
+            passedAssetId={step.passedAssetId}
+            visitedAssetId={step.visitedAssetId}
             courseName={courseName}
             live={mode !== 'preview' && !simulation}
           />

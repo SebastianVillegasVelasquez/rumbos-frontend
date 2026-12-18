@@ -1319,6 +1319,25 @@ export const es = {
         invalid: 'Cada parada necesita nombre y explicación.',
       },
       stampHint: 'El sello refleja el resultado real: aprobado o visitado.',
+      stampPicture: {
+        hint: 'Opcional: sube tu propio sello en PNG (con fondo transparente se ve mejor). Sin imagen, la app dibuja el sello.',
+        passedAssetId: 'Sello de quien aprueba',
+        visitedAssetId: 'Sello de quien solo visita',
+        drawn: 'Sin imagen: la app dibuja el sello.',
+        choose: 'Subir PNG',
+        replace: 'Cambiar PNG',
+        remove: 'Quitar imagen',
+        uploading: 'Subiendo…',
+        upload: (name: string) => `Subir PNG: ${name}`,
+        preview: (name: string) => `Vista previa: ${name}`,
+        errors: {
+          not_png: 'El sello debe ser un archivo PNG.',
+          too_large: 'La imagen es demasiado grande. Reduce su tamaño y vuelve a subirla.',
+          quota:
+            'Se alcanzó el límite de archivos. Borra alguno que no uses y vuelve a intentarlo.',
+          generic: 'No se pudo subir la imagen. Revisa tu conexión e inténtalo de nuevo.',
+        },
+      },
       refusals: {
         too_many: 'Un flujo puede tener hasta 12 pasos.',
         quiz_too_many: 'Un flujo puede tener hasta 3 evaluaciones.',

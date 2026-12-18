@@ -271,6 +271,10 @@ export interface WelcomeStampStep extends StepCommon {
   type: 'stamp'
   // Printed on the stamp above the outcome.
   label?: string | null
+  // A PNG asset of the tenant to stamp instead of the drawn stamp, one per outcome. An outcome
+  // without one is drawn by the app.
+  passedAssetId?: string | null
+  visitedAssetId?: string | null
 }
 
 export interface WelcomeHtmlStep extends StepCommon {

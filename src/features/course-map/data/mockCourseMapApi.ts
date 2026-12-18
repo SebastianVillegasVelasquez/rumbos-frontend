@@ -5,7 +5,7 @@ import { mockFeatures, mockLaunch, mockMe, withMockAuth } from './mockAuth.ts'
 import { getTransferScenario, mockArchive, mockStaged } from './mockTransfer.ts'
 import { CONTENT_LIMITS, isContentBubble, type Content } from '../../content/contentTypes.ts'
 import { contentBytes, validateContent } from '../../content/validateContent.ts'
-import { assetObjectUrls } from './mockAssetUrls.ts'
+import { assetObjectUrls, MOCK_SEED_STAMP_ID } from './mockAssetUrls.ts'
 import { mockCoverDataUri } from './mockCover.ts'
 import { LIBRARY_TRACKS, makeToneWav, readAudioDuration } from './mockAudio.ts'
 import {
@@ -1088,6 +1088,24 @@ const audioInfoOf = (settings: MapSettings): AudioInfo | null => {
   }
 }
 
+// The backend's check of a stamp's pictures: an image asset of the tenant that is a PNG.
+const stampPictureProblems = (closing: MapSettings['closing']) => {
+  const problems: { path: string; code: string }[] = []
+  ;(closing?.steps ?? []).forEach((step, index) => {
+    if (step.type !== 'stamp') return
+    for (const field of ['passedAssetId', 'visitedAssetId'] as const) {
+      const id = step[field]
+      if (!id) continue
+      const asset = assets.find((item) => item.id === id)
+      const path = `closing.steps[${index}].${field}`
+      if (!asset && id !== MOCK_SEED_STAMP_ID) problems.push({ path, code: 'asset_not_found' })
+      else if (asset && asset.kind !== 'image') problems.push({ path, code: 'asset_wrong_kind' })
+      else if (asset && asset.mime !== 'image/png') problems.push({ path, code: 'stamp_not_png' })
+    }
+  })
+  return problems
+}
+
 // The documents the welcome flow's PDF steps use (contract: welcomeDocuments).
 export const MOCK_SEED_DOCUMENT_ID = '00000000-0000-4000-8000-0000000000d0'
 
@@ -1736,9 +1754,13 @@ const impl: Omit<CourseMapApi, TransferMethods> = {
         assets.filter((asset) => asset.kind === 'document').map((asset) => asset.id)
       ),
     })
-    if (flowProblems.length > 0)
+    const stampProblems = stampPictureProblems(input.settings.closing)
+    if (flowProblems.length + stampProblems.length > 0)
       throw businessError(422, 'welcome_invalid', 'La bienvenida no es válida', {
-        problems: flowProblems.map((problem) => ({ ...problem, message: problem.code })),
+        problems: [...flowProblems, ...stampProblems].map((problem) => ({
+          ...problem,
+          message: problem.code,
+        })),
       })
     const trainerErrors = trainerSettingsErrors(
       input.settings,

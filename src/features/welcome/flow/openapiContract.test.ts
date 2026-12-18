@@ -50,6 +50,8 @@ describe('openapi.json contract for the welcome flow', { skip: !present }, () =>
       'ack',
       'minSeconds',
       'assetId',
+      'passedAssetId',
+      'visitedAssetId',
       'cmid',
       'intro',
       'outcomeAbove',

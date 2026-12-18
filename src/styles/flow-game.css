@@ -330,6 +330,20 @@
   font-weight: 800;
   animation: stamp-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
 }
+.passport-stamp-picture {
+  display: grid;
+  place-items: center;
+  width: 11rem;
+  margin-top: 16px;
+  rotate: -8deg;
+  animation: stamp-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.passport-stamp-picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 11rem;
+  object-fit: contain;
+}
 @keyframes stamp-in {
   from {
     opacity: 0;
@@ -409,6 +423,7 @@
   .pass-ticket,
   .pass-aboard,
   .passport-stamp,
+  .passport-stamp-picture,
   .case-star,
   .case-svg,
   .case-sticker,
