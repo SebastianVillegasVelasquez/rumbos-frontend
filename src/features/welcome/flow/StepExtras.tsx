@@ -1,13 +1,13 @@
-import { useRef, useState, type PointerEvent } from 'react'
-import { ArrowRight, Stamp } from 'lucide-react'
+import { useEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
+import { ArrowRight, Flag, Map as MapIcon, Stamp, Star, Ticket, Trophy } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
 import { useClosingStatus } from '../../assessment/useClosingStatus.ts'
 import type { WelcomeAssessmentStep, WelcomeRouteStep } from '../../course-map/data/types.ts'
 import { burst, calm, chime, useFlowGame } from './game.ts'
-import { GameHud } from './GameHud.tsx'
 import { routeLayout } from './routeLayout.ts'
 import { stampFor } from './stamp.ts'
+import { Hiker, RouteScenery } from './RouteScenery.tsx'
 
 const text = es.flow
 
@@ -60,7 +60,7 @@ export const BoardingPass = ({
             <div className="pass-main">
               <p className="flex justify-between bg-coral-dark px-6 py-2 text-xs font-extrabold tracking-widest text-white uppercase">
                 <span>{text.pass.heading}</span>
-                <span>Rumbos</span>
+                <span>{step.passBrand || text.pass.brand}</span>
               </p>
               <div className="space-y-3 p-5">
                 <div className="flex items-center gap-4">
@@ -121,118 +121,105 @@ export const BoardingPass = ({
   )
 }
 
-// ---- route: one question per stop, retried until right ---------------------------
+// ---- route: the way through the course, explained stop by stop ---------------------
 
-const Traveller = () => (
-  <svg viewBox="0 0 40 46" className="size-full" aria-hidden>
-    <path d="M20 46C8 30 3 24 3 17a17 17 0 1 1 34 0c0 7-5 13-17 29Z" fill="#b5432f" />
-    <rect x="11" y="13" width="18" height="13" rx="3" fill="#fff" />
-    <path d="M16 13v-3h8v3" stroke="#fff" strokeWidth="2.5" fill="none" />
-  </svg>
-)
+// Only decoration: the stops carry no icon of their own.
+const STOP_ICONS = [Flag, Ticket, MapIcon, Star]
 
 export const StepRoute = ({
   step,
   completed,
   onComplete,
+  onLeave,
+  leaveLabel,
 }: {
   step: WelcomeRouteStep
   completed: boolean
   onComplete: () => void
+  // The flag after the last stop goes on with the flow.
+  onLeave: () => void
+  leaveLabel: string
 }) => {
   const { reward } = useFlowGame()
   const count = step.stops.length
-  // Stops won so far, and the one on screen (an earlier one can be revisited).
-  const [won, setWon] = useState(completed ? count : 0)
   const [at, setAt] = useState(0)
-  const [wrong, setWrong] = useState<number | null>(null)
-  const { points, path, progress } = routeLayout(count)
+  // The furthest stop reached; the ones before it can be read again.
+  const [reached, setReached] = useState(completed ? count - 1 : 0)
+  const { points, path, progress } = routeLayout(count + 1)
   const here = Math.min(at, count - 1)
   const stop = step.stops[here]
   const place = ([x, y]: [number, number]) => ({ left: `${x / 8}%`, top: `${y / 2.5}%` })
 
-  const answer = (option: number, button: Element) => {
-    if (option !== stop.correct) return setWrong(option)
-    setWrong(null)
-    reward(25, button)
-    setWon(here + 1)
-    if (here + 1 === count) onComplete()
-    else setAt(here + 1)
+  // A single stop is read by opening the step.
+  useEffect(() => {
+    if (count === 1 && !completed) onComplete()
+  }, [count, completed, onComplete])
+
+  const visit = (to: number, button: Element) => {
+    setAt(to)
+    if (to <= reached) return
+    reward(10, button)
+    setReached(to)
+    if (to === count - 1) onComplete()
   }
+  const open = reached === count - 1
 
   return (
-    <div className="flow-pad flex flex-col gap-3">
-      <GameHud>
-        <ul className="flex gap-2" aria-label={text.route.stamps(won, count)}>
-          {step.stops.map((_, i) => (
-            <li key={i} className={`route-seal ${i < won ? 'is-got game-pop' : ''}`}>
-              {i < won ? i + 1 : ''}
-            </li>
-          ))}
-        </ul>
-      </GameHud>
-      <div className="relative mt-6 h-36">
-        <svg
-          className="absolute inset-0 size-full"
-          viewBox="0 0 800 250"
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          <path d={path} className="route-ground" />
+    <div
+      className="flow-pad route-scene"
+      data-stage={count === 1 ? 4 : Math.round((reached / (count - 1)) * 4)}
+    >
+      <RouteScenery />
+      {step.intro && <p className="flow-prose route-intro">{step.intro}</p>}
+      <div key={here} className="route-card flow-step-in" aria-live="polite">
+        {count > 1 && <p className="route-count">{text.route.count(here + 1, count)}</p>}
+        <h2 className="route-title">{stop.title}</h2>
+        {stop.text && <p className="flow-prose route-body">{stop.text}</p>}
+      </div>
+      <div className="route-road" style={{ '--stops': count + 1 } as CSSProperties}>
+        <svg className="route-path" viewBox="0 0 800 250" preserveAspectRatio="none" aria-hidden>
+          <path d={path} className="route-edge" />
+          <path d={path} className="route-dirt" />
           <path
             d={path}
             className="route-walked"
             pathLength={1}
-            style={{ strokeDashoffset: 1 - progress(here) }}
+            style={{ strokeDasharray: 1, strokeDashoffset: 1 - progress(here) }}
           />
         </svg>
-        {points.map((point, i) => (
-          <button
-            key={i}
-            type="button"
-            disabled={i > won}
-            aria-label={step.stops[i].title}
-            aria-current={i === here ? 'step' : undefined}
-            onClick={() => {
-              setAt(i)
-              setWrong(null)
-            }}
-            className={`route-node ${i < won ? 'is-won' : i === here ? 'is-current game-beat' : ''}`}
-            style={place(point)}
-          >
-            {i < won ? '✓' : i + 1}
-          </button>
-        ))}
+        {step.stops.map((item, i) => {
+          const glows = i === here + 1
+          const Icon = STOP_ICONS[i % STOP_ICONS.length]
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={i > reached + 1}
+              aria-label={text.route.stop(i + 1, item.title)}
+              aria-current={i === here ? 'step' : undefined}
+              onClick={(event) => visit(i, event.currentTarget)}
+              className={`route-node ${i === here ? 'is-current' : ''} ${i <= reached ? 'is-won' : ''} ${glows ? 'is-next' : ''}`}
+              style={place(points[i])}
+            >
+              <Icon strokeWidth={2.5} aria-hidden />
+              {glows && <span className="route-tag">{text.route.tap}</span>}
+            </button>
+          )
+        })}
+        <button
+          type="button"
+          disabled={!open}
+          aria-label={leaveLabel}
+          onClick={onLeave}
+          className={`route-node ${open && here === count - 1 ? 'is-next' : ''}`}
+          style={place(points[count])}
+        >
+          <Trophy strokeWidth={2.5} aria-hidden />
+          {open && here === count - 1 && <span className="route-tag">{leaveLabel}</span>}
+        </button>
         <span className="route-me" style={place(points[here])}>
-          <Traveller />
+          <Hiker key={here} />
         </span>
-      </div>
-      <div className="border-soft min-h-40 rounded-lg bg-surface p-4 text-ink" aria-live="polite">
-        <h2 className="font-heading text-xl font-extrabold">
-          {text.route.stop(here + 1, stop.title)}
-        </h2>
-        {here < won ? (
-          <p className="mt-2 font-bold">{won === count ? text.route.complete : text.route.got}</p>
-        ) : (
-          <>
-            <p className="mt-1 font-bold">{stop.question}</p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {stop.options.map((option, i) => (
-                <Button
-                  key={`${here}-${i}`}
-                  variant="surface"
-                  className={wrong === i ? 'game-shake' : ''}
-                  onClick={(event) => answer(i, event.currentTarget)}
-                >
-                  {option}
-                </Button>
-              ))}
-            </div>
-            <p className="mt-2 text-sm font-bold text-danger">
-              {wrong === null ? '' : text.route.retry}
-            </p>
-          </>
-        )}
       </div>
     </div>
   )

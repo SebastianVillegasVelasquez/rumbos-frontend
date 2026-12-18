@@ -19,6 +19,7 @@ import {
 import { canonicalJson, sha256Hex } from './canonicalJson.ts'
 import { DESCRIPTION3D_MAX_LENGTH, TITLE3D_MAX_LENGTH } from './view3dLimits.ts'
 import { DEFAULT_BACKGROUND_URL } from '../../../assets/backgrounds/index.ts'
+import { DEMO_WELCOME } from './mockDemoWelcome.ts'
 import { validateWelcome } from '../../welcome/welcome.ts'
 import { validateFlow } from '../../welcome/flow/flowSteps.ts'
 import { inspectPdf } from './pdfInspect.ts'
@@ -2366,6 +2367,12 @@ const seedPublications = async (library: MockAsset[]) => {
       i === index ? { ...bubble, ...patch, version: bubble.version + 1 } : bubble
     ),
   })
+
+  if (import.meta.env?.VITE_MOCK_DEMO_FLOW === 'true')
+    mutateMap(byTitle('Fundamentos de programación — Nivel 1').id, (map) => ({
+      ...map,
+      settings: { ...map.settings, welcome: DEMO_WELCOME },
+    }))
 
   // Level 1: published, nothing pending.
   await createPublication(

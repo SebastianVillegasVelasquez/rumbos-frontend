@@ -114,7 +114,12 @@ export const StepVideo = ({
   useEffect(() => () => onHold(false), [onHold])
 
   const framed = (player: ReactNode) => (
-    <VideoGame step={step} reached={reached} duration={duration}>
+    <VideoGame
+      step={step}
+      reached={reached}
+      duration={duration}
+      note={started && src ? null : text.video.captions}
+    >
       {player}
     </VideoGame>
   )
@@ -141,7 +146,6 @@ export const StepVideo = ({
             <span className="text-base font-extrabold">{text.video.play}</span>
           </span>
         </button>
-        <p className="text-center text-sm text-ink-soft">{text.video.captions}</p>
       </div>
     )
   }

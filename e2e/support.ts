@@ -1,4 +1,10 @@
-import type { BrowserContext, FrameLocator, Page } from '@playwright/test'
+import {
+  expect,
+  type BrowserContext,
+  type FrameLocator,
+  type Locator,
+  type Page,
+} from '@playwright/test'
 
 // The viewports of the audit matrix (CSS px) and the zoom levels. A browser at
 // zoom z shows the app a viewport of size / z CSS px, so a zoom is a smaller
@@ -165,4 +171,16 @@ export const skipTour = async (page: Page) => {
     .getByRole('button', { name: 'Omitir' })
     .click({ timeout: 3000 })
     .catch(() => undefined)
+}
+
+// A check-in step opens on its boarding pass: tear it to reach the exam. Does
+// nothing when the exam is already showing (the pass is shown once per load).
+export const board = async (dialog: Locator) => {
+  const ticket = dialog.getByRole('button', { name: 'Hacer check-in' })
+  const exam = dialog.getByRole('button', { name: /^(Empezar|Continuar) la evaluación$/ })
+  await expect(ticket.or(exam).first()).toBeVisible({ timeout: 15_000 })
+  if (!(await ticket.isVisible())) return
+  await ticket.click()
+  // The button bobs on purpose, so it never counts as "stable".
+  await dialog.getByRole('button', { name: 'Comenzar evaluación' }).click({ force: true })
 }

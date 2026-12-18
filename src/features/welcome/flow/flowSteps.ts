@@ -205,13 +205,7 @@ const validateStep = (
     case 'route':
       if (
         step.stops.length < 1 ||
-        step.stops.some(
-          (stop) =>
-            !stop.title.trim() ||
-            !stop.question.trim() ||
-            stop.options.some((option) => !option.trim()) ||
-            stop.correct >= stop.options.length
-        )
+        step.stops.some((stop) => !stop.title.trim() || !stop.text?.trim())
       )
         add('stops', 'step_field_invalid')
       break

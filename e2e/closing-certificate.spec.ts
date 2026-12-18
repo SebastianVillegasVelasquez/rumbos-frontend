@@ -188,6 +188,8 @@ test.describe('certificate step: the student', () => {
 const answerSection = async (page: Page) => {
   const frame = dialog(page)
   const groups = frame.getByRole('radiogroup')
+  // count() does not wait: the questions arrive after the section's title.
+  await expect(groups.or(frame.locator('textarea, input, .exam-pick')).first()).toBeVisible()
   for (let i = 0; i < (await groups.count()); i++)
     await groups.nth(i).getByRole('radio').first().click({ force: true })
   const clips = frame.locator('ul[aria-label="Audios"] button.exam-pick')

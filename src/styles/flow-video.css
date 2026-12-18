@@ -1,0 +1,271 @@
+/* The video step: the player as large as the window allows, the question beside
+   it at the same height (under it on a narrow window). */
+.video-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem 1.5rem;
+}
+.video-grid > * {
+  min-width: 0;
+}
+.video-grid .flow-pad {
+  padding: 0;
+}
+.flow-world .video-grid .video-panel.flow-video-box,
+.flow-world .video-grid .video-panel.flow-poster {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+.video-under {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.flow-world .flow-card[data-step='video'] .flow-title-zone {
+  text-align: left;
+}
+.flow-world .video-top > .bg-ink {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* ---- the question panel ---- */
+.video-aside-box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.45rem 0 var(--color-ink);
+  text-align: left;
+}
+.video-score > div {
+  border-radius: 0;
+}
+.video-question {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.9rem 1rem 1rem;
+}
+.video-question h3 {
+  line-height: 1.2;
+}
+.flow-world .video-choice {
+  justify-content: flex-start;
+  gap: 0.75rem;
+  text-align: left;
+}
+.video-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.video-choice[aria-pressed='true'] .video-badge {
+  background: var(--color-leaf-dark);
+  color: #fff;
+}
+
+/* ---- wide window: everything is measured against the room the step has, so the
+   player grows with the screen and nothing is pushed out of it ---- */
+@media (min-width: 900px) {
+  .flow-world .flow-card[data-step='video'] .flow-card-scroll {
+    container-type: size;
+  }
+  /* The enlarged player is fixed to the window, not to the measured box. */
+  .flow-world .flow-card[data-step='video'] .flow-card-scroll:has(.video-pop) {
+    container-type: normal;
+  }
+  .flow-world .flow-card[data-step='video'] .flow-scene-body {
+    --video-side: clamp(17rem, 26cqw, 34rem);
+    /* Title, timeline, the enlarge button and the paddings around them. */
+    --video-room: 11rem;
+    --video-w: max(17.5rem, calc((100cqh - var(--video-room)) * 16 / 9));
+    max-width: calc(var(--video-w) + 2 * var(--flow-pad));
+  }
+  .flow-world .flow-card[data-step='video'] .flow-scene-body:has(.has-side) {
+    --video-w: max(
+      17.5rem,
+      min(
+        (100cqh - var(--video-room)) * 16 / 9,
+        100cqw - var(--video-side) - 1.5rem - 2 * var(--flow-pad)
+      )
+    );
+    max-width: calc(var(--video-w) + var(--video-side) + 1.5rem + 2 * var(--flow-pad));
+  }
+  .video-grid.has-side {
+    grid-template-columns: minmax(0, 1fr) var(--video-side);
+    grid-template-areas:
+      'player side'
+      'under .';
+  }
+  .video-grid.has-side > .video-player {
+    grid-area: player;
+  }
+  .video-grid.has-side > .video-under {
+    grid-area: under;
+  }
+  /* Out of the flow: the player alone decides the row, the panel matches it. */
+  .video-side {
+    grid-area: side;
+    position: relative;
+  }
+  .video-aside-box {
+    position: absolute;
+    inset: 0;
+  }
+  .flow-world .video-choice {
+    flex: 1 0 auto;
+    max-height: 6rem;
+  }
+}
+
+/* ---- the enlarged player; full screen stays the provider's own button ---- */
+.video-player.video-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: #0b1830e6;
+}
+.video-pop .video-pop-frame {
+  width: min(100%, calc((100dvh - 8rem) * 16 / 9));
+}
+.video-pop-close {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.6rem);
+}
+
+/* ---- narrow window: the question goes under the player and takes what is left ---- */
+@media (max-width: 899px) {
+  .flow-world .flow-card[data-step='video'] .flow-scene-body {
+    flex: 1 0 auto;
+    margin-block: 0;
+  }
+  .flow-world .video-grid {
+    flex: 1 0 auto;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+  }
+  .video-under {
+    order: 1;
+  }
+  .video-side {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .video-aside-box {
+    flex: 1;
+  }
+  .flow-world .video-choice {
+    flex: 1 0 auto;
+    max-height: 5rem;
+  }
+}
+
+/* Phone: timeline and enlarge share a row, so the answers come into view. */
+@media (max-width: 480px) {
+  .video-under {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .video-under p {
+    display: none;
+  }
+  .video-under > [aria-hidden] {
+    flex: 1;
+  }
+  .video-under > div:not([aria-hidden]) button {
+    gap: 0;
+    min-width: 44px;
+    font-size: 0;
+  }
+  .video-under > ul {
+    width: 100%;
+  }
+  .video-score > div {
+    padding-block: 2px;
+    font-size: 0.85rem;
+  }
+  .flow-world .video-question {
+    gap: 6px;
+    padding: 0.6rem;
+  }
+  .flow-world .video-grid {
+    row-gap: 6px;
+  }
+  .flow-world .flow-card[data-step='video'] .flow-title-zone {
+    padding-bottom: 0;
+  }
+}
+
+/* The video step keeps a lower path, so the player gets the height. */
+.flow-world .flow-card[data-step='video'] .route-strip {
+  padding-block: 22px 52px;
+}
+.flow-world .flow-card[data-step='video'] .route-strip-map {
+  height: 56px;
+}
+@media (max-width: 480px) {
+  .flow-world .flow-card[data-step='video'] .route-strip {
+    padding-block: 10px 40px;
+  }
+}
+
+/* Short laptop windows: everything around the player gets tighter, so it keeps
+   its size (at least 560 px wide from 640 px of height) without being cut. */
+@media (min-width: 900px) and (max-height: 799px) {
+  .flow-world .flow-card[data-step='video'] .flow-card-head {
+    padding-block: 6px;
+  }
+  .flow-world .flow-card[data-step='video'] .route-strip {
+    padding-block: 6px 32px;
+  }
+  .flow-world .flow-card[data-step='video'] .route-strip-map {
+    height: 2.75rem;
+  }
+  .flow-world .flow-card[data-step='video'] .route-me {
+    display: none;
+  }
+  .flow-world .flow-card[data-step='video'] .flow-title-zone,
+  .flow-world .flow-card[data-step='video'] .flow-pad {
+    padding-block: 4px;
+  }
+  .flow-world .flow-card[data-step='video'] .flow-title {
+    font-size: 1.5rem;
+  }
+  .flow-world .flow-card[data-step='video'] .flow-scene-body {
+    --video-room: 6.75rem;
+  }
+  .video-under {
+    flex-direction: row;
+    align-items: center;
+  }
+  .video-under p {
+    display: none;
+  }
+  .video-under > [aria-hidden] {
+    flex: 1;
+  }
+  .video-under > div:not([aria-hidden]) {
+    margin-left: auto;
+  }
+}

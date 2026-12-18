@@ -7,7 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
-import { ArrowLeft, ArrowRight, Hourglass, Lock, Maximize2 } from 'lucide-react'
+import { ArrowLeft, Hourglass, Maximize2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { useDataSaver } from '../../../fx/dataSaverStore.ts'
 import { es } from '../../../i18n/es.ts'
@@ -37,13 +37,13 @@ import { simLastFailure } from '../../assessment/journeySimulation.ts'
 import { failureText, type JourneySettings } from '../../assessment/journeyTexts.ts'
 import { StepAssessment, type Launch } from './StepAssessment.tsx'
 import { StepPreviewExam } from './StepPreviewExam.tsx'
-import { FlowGameProvider } from './GameHud.tsx'
+import { FlowGameProvider, GameControls } from './GameHud.tsx'
 import { BoardingPass, StepRoute, StepStamp } from './StepExtras.tsx'
 import { StepSimulatedExam } from './StepSimulatedExam.tsx'
 import type { FlowSimulation } from './flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
-import { FlowStepper } from './FlowStepper.tsx'
+import { FlowRoute } from './FlowRoute.tsx'
 import { mayStartMusic, offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
 import { wantsFullStage } from './stagePolicy.ts'
 import { waitingText } from './waitingText.ts'
@@ -259,6 +259,27 @@ const WelcomeFlow = ({
   const skipVisible = mode === 'preview' && pendingExam === -1
   const jumpVisible = pendingExam !== -1 && pendingExam !== state.index
 
+  function nextLabelOf() {
+    if (step.type === 'welcome' && step.buttonLabel?.trim()) return step.buttonLabel.trim()
+    if (step.type === 'welcome' && state.index === 0) return es.welcome.start
+    // A simulated failed final is on screen: its button may carry the author's own words.
+    if (simulation && step.type === 'assessment' && step.purpose === 'final') {
+      const attempt =
+        state.assessment[step.key] === 'done' ? simLastFailure(simulation, simulation.rules) : null
+      const own =
+        attempt === null
+          ? ''
+          : failureText(journeyTexts, {
+              attempt,
+              max: simulation.rules.finalMaxAttempts,
+              threshold: simulation.rules.policy.pass_percent,
+            }).ctaLabel
+      if (own) return own
+    }
+    return isLast ? text.finish : text.next
+  }
+  const nextLabel = nextLabelOf()
+
   const body = (() => {
     switch (step.type) {
       case 'welcome':
@@ -325,6 +346,8 @@ const WelcomeFlow = ({
             key={step.key}
             step={step}
             completed={state.acked[step.key] === true}
+            onLeave={goNext}
+            leaveLabel={nextLabelOf()}
             onComplete={() => dispatch({ type: 'ack', checked: true })}
           />
         )
@@ -356,219 +379,200 @@ const WelcomeFlow = ({
     }
   })()
 
-  const nextLabel = (() => {
-    if (step.type === 'welcome' && step.buttonLabel?.trim()) return step.buttonLabel.trim()
-    if (step.type === 'welcome' && state.index === 0) return es.welcome.start
-    // A simulated failed final is on screen: its button may carry the author's own words.
-    if (simulation && step.type === 'assessment' && step.purpose === 'final') {
-      const attempt =
-        state.assessment[step.key] === 'done' ? simLastFailure(simulation, simulation.rules) : null
-      const own =
-        attempt === null
-          ? ''
-          : failureText(journeyTexts, {
-              attempt,
-              max: simulation.rules.finalMaxAttempts,
-              threshold: simulation.rules.policy.pass_percent,
-            }).ctaLabel
-      if (own) return own
-    }
-    return isLast ? text.finish : text.next
-  })()
-
   const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
-  const wide =
-    step.type === 'video' ||
-    step.type === 'quiz' ||
-    step.type === 'pdf' ||
-    step.type === 'moodle_activity' ||
-    step.type === 'assessment' ||
-    step.type === 'route'
+  // The boarding pass is its own night scene.
+  const boarding =
+    !simulation &&
+    step.type === 'assessment' &&
+    step.purpose === 'check_in' &&
+    !boarded &&
+    !state.assessment[step.key]
   // The first welcome step is a hero: centered, with one centered primary action.
   const hero = step.type === 'welcome' && state.index === 0
 
   return (
-    <div
-      ref={rootRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={flowKey === 'closing' ? text.closingDialog : text.dialog}
-      onKeyDown={trapFocus}
-      className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-ink text-white"
-    >
+    <FlowGameProvider>
       <div
-        aria-hidden
-        className="absolute inset-0 scale-110 bg-cover bg-center"
-        style={{
-          backgroundImage: `url(${JSON.stringify(resolveImageUrl(imageUrl))})`,
-          filter: 'blur(14px)',
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{ background: 'var(--flow-stage-overlay)' }}
-      />
-
-      {launch && step.type === 'assessment' ? (
-        <LazyExamRunner
-          purpose={step.purpose}
-          info={launch.info}
-          policy={launch.policy}
-          preview={launch.preview}
-          journeyTexts={journeyTexts}
-          // Submitted or expired, whatever the result: the check-in is a baseline, and a
-          // failed final may leave the flow. Neither reaches a certificate: that step exists
-          // only after a pass (closingStepsFor).
-          onFinished={() => {
-            dispatch({ type: 'assessment-done' })
-            // The backend decides what the result means for the journey: ask again.
-            void queryClient.invalidateQueries({ queryKey: CLOSING_STATUS_KEY })
+        ref={rootRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={flowKey === 'closing' ? text.closingDialog : text.dialog}
+        onKeyDown={trapFocus}
+        className="absolute inset-0 z-50 flex flex-col overflow-hidden bg-ink text-white"
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 scale-110 bg-cover bg-center"
+          style={{
+            backgroundImage: `url(${JSON.stringify(resolveImageUrl(imageUrl))})`,
+            filter: 'blur(14px)',
           }}
-          onExit={() => {
-            // Leaving after a result goes on; leaving before one returns to the step.
-            // While the verdict is on its way, stay on the step: a pass adds one after it.
-            if (state.assessment[step.key] && !verdictPending) dispatch({ type: 'next' })
-            setLaunch(null)
-          }}
-          onFallback={() => {
-            setLaunch(null)
-            dispatch({ type: 'assessment-escape' })
-          }}
-          exitLabel={state.assessment[step.key] ? text.next : undefined}
         />
-      ) : (
-        <div className="flow-stage relative">
-          <div className="flow-card" data-wide={wide}>
-            <header className="flow-card-head">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <p className="text-sm font-bold">
-                  {text.stepLine(state.index + 1, total, kindName)}
-                </p>
-                <div className="flex items-center gap-2">
-                  {onEnterFullscreen && (
-                    <Button variant="surface" size="sm" dense onClick={onEnterFullscreen}>
-                      <Maximize2 size={16} strokeWidth={2.5} aria-hidden />
-                      {/* Icon only on a narrow window; the name stays for assistive tech. */}
-                      <span className="max-[480px]:sr-only">{es.welcome.fullscreen}</span>
-                    </Button>
-                  )}
-                  {jumpVisible && (
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{ background: 'var(--flow-stage-overlay)' }}
+        />
+
+        {launch && step.type === 'assessment' ? (
+          <LazyExamRunner
+            purpose={step.purpose}
+            info={launch.info}
+            policy={launch.policy}
+            preview={launch.preview}
+            journeyTexts={journeyTexts}
+            // Submitted or expired, whatever the result: the check-in is a baseline, and a
+            // failed final may leave the flow. Neither reaches a certificate: that step exists
+            // only after a pass (closingStepsFor).
+            onFinished={() => {
+              dispatch({ type: 'assessment-done' })
+              // The backend decides what the result means for the journey: ask again.
+              void queryClient.invalidateQueries({ queryKey: CLOSING_STATUS_KEY })
+            }}
+            onExit={() => {
+              // Leaving after a result goes on; leaving before one returns to the step.
+              // While the verdict is on its way, stay on the step: a pass adds one after it.
+              if (state.assessment[step.key] && !verdictPending) dispatch({ type: 'next' })
+              setLaunch(null)
+            }}
+            onFallback={() => {
+              setLaunch(null)
+              dispatch({ type: 'assessment-escape' })
+            }}
+            exitLabel={state.assessment[step.key] ? text.next : undefined}
+          />
+        ) : (
+          <div className="flow-stage flow-world relative">
+            <div
+              className="flow-card"
+              data-scene={boarding ? 'night' : 'day'}
+              data-step={step.type}
+            >
+              <header className="flow-card-head">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  {state.index > 0 && (
                     <Button
                       variant="surface"
                       size="sm"
                       dense
-                      onClick={() => dispatch({ type: 'jump', index: pendingExam })}
+                      aria-label={text.back}
+                      onClick={() => dispatch({ type: 'back' })}
                     >
-                      {text.jumpToExam}
+                      <ArrowLeft size={16} strokeWidth={3} aria-hidden />
                     </Button>
                   )}
-                  {(mode === 'review' || skipVisible) && (
-                    <Button
-                      variant="surface"
-                      size="sm"
-                      dense
-                      onClick={() => dispatch({ type: 'close' })}
-                    >
-                      {mode === 'review' ? text.close : text.skipPreview}
-                    </Button>
-                  )}
-                </div>
-              </div>
-              <FlowStepper
-                state={state}
-                steps={steps}
-                dispatch={dispatch}
-                label={flowKey === 'closing' ? text.closingProgress : text.progress}
-              />
-            </header>
-
-            {mode !== 'normal' && (
-              <p
-                role="note"
-                className="flex-none bg-sun-tint px-[var(--flow-pad)] py-2 text-sm font-semibold text-sun-dark"
-              >
-                {mode === 'review' ? text.review : text.preview}
-              </p>
-            )}
-
-            <div className="flow-card-scroll">
-              <div key={step.key} className={`flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}>
-                <div className={`flow-title-zone ${hero ? 'text-center' : ''}`}>
-                  {hero && (
-                    <p className="mb-2 text-sm font-extrabold tracking-wide text-primary uppercase">
-                      {text.stage.eyebrow}
-                    </p>
-                  )}
-                  <h1
-                    ref={headingRef}
-                    tabIndex={-1}
-                    className="flow-title font-heading font-extrabold outline-none"
-                  >
-                    {title}
-                    {!step.mandatory && (
-                      <span className="ml-2 align-middle text-sm font-bold text-ink-soft">
-                        ({text.optionalTag})
-                      </span>
+                  <p className="flow-pill mr-auto text-sm font-bold">
+                    {text.stepLine(state.index + 1, total, kindName)}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <GameControls />
+                    {onEnterFullscreen && (
+                      <Button variant="surface" size="sm" dense onClick={onEnterFullscreen}>
+                        <Maximize2 size={16} strokeWidth={2.5} aria-hidden />
+                        {/* Icon only on a narrow window; the name stays for assistive tech. */}
+                        <span className="max-[480px]:sr-only">{es.welcome.fullscreen}</span>
+                      </Button>
                     )}
-                  </h1>
+                    {jumpVisible && (
+                      <Button
+                        variant="surface"
+                        size="sm"
+                        dense
+                        onClick={() => dispatch({ type: 'jump', index: pendingExam })}
+                      >
+                        {text.jumpToExam}
+                      </Button>
+                    )}
+                    {(mode === 'review' || skipVisible) && (
+                      <Button
+                        variant="surface"
+                        size="sm"
+                        dense
+                        onClick={() => dispatch({ type: 'close' })}
+                      >
+                        {mode === 'review' ? text.close : text.skipPreview}
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <FlowGameProvider>{body}</FlowGameProvider>
-              </div>
-            </div>
+              </header>
 
-            <footer className={`flow-card-foot ${hero ? 'justify-center' : 'justify-between'}`}>
-              {!hero && (
-                <Button
-                  variant="ghost"
-                  onClick={() => dispatch({ type: 'back' })}
-                  disabled={state.index === 0}
+              {mode !== 'normal' && (
+                <p
+                  role="note"
+                  className="flex-none bg-sun-tint px-[var(--flow-pad)] py-2 text-sm font-semibold text-sun-dark"
                 >
-                  <ArrowLeft size={18} strokeWidth={3} aria-hidden />
-                  {text.back}
-                </Button>
+                  {mode === 'review' ? text.review : text.preview}
+                </p>
               )}
-              <div
-                className={`flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 ${hero ? 'justify-center' : 'ml-auto justify-end'}`}
-              >
-                <div className="flex min-w-0 flex-col items-end gap-1 text-right">
+
+              <div className="flow-card-scroll">
+                <div
+                  key={step.key}
+                  className={`flow-scene-body flex flex-col ${dataSaver ? '' : 'flow-step-in'}`}
+                >
+                  <div className={boarding ? 'sr-only' : 'flow-title-zone text-center'}>
+                    {hero && (
+                      <p className="mb-2 text-sm font-extrabold tracking-wide text-primary uppercase">
+                        {text.stage.eyebrow}
+                      </p>
+                    )}
+                    <h1
+                      ref={headingRef}
+                      tabIndex={-1}
+                      className="flow-title font-heading font-extrabold outline-none"
+                    >
+                      {title}
+                      {!step.mandatory && (
+                        <span className="ml-2 align-middle text-sm font-bold text-ink-soft">
+                          ({text.optionalTag})
+                        </span>
+                      )}
+                    </h1>
+                  </div>
+                  {body}
+                </div>
+              </div>
+
+              {(note || gate.canSkip) && (
+                <div className="mb-3 flex flex-wrap items-center justify-center gap-3 px-3">
                   {note && (
                     <FlowStatus
                       id={noteId}
                       icon={<Hourglass size={16} strokeWidth={2.5} />}
-                      className="text-ink-soft"
+                      className="flow-pill"
                     >
                       {note}
                     </FlowStatus>
                   )}
+                  {gate.canSkip && (
+                    <Button variant="surface" dense onClick={() => dispatch({ type: 'skip' })}>
+                      {text.skip}
+                    </Button>
+                  )}
                 </div>
-                {gate.canSkip && (
-                  <Button variant="surface" dense onClick={() => dispatch({ type: 'skip' })}>
-                    {text.skip}
-                  </Button>
-                )}
-                {/* aria-disabled, not disabled: it stays focusable and its note is read. */}
-                <Button
-                  variant="secondary"
-                  dense={blocked}
-                  aria-disabled={blocked}
-                  aria-describedby={blocked && note ? noteId : undefined}
-                  className={blocked ? 'flow-next-waiting' : hero ? 'px-8' : ''}
-                  onClick={goNext}
-                >
-                  {blocked && <Lock size={16} strokeWidth={3} aria-hidden />}
-                  {nextLabel}
-                  {!blocked && !isLast && <ArrowRight size={18} strokeWidth={3} aria-hidden />}
-                </Button>
+              )}
+              {/* A route step draws its own path: never two at once. */}
+              <div hidden={step.type === 'route'}>
+                <FlowRoute
+                  state={state}
+                  steps={steps}
+                  dispatch={dispatch}
+                  onNext={goNext}
+                  canNext={!blocked}
+                  nextLabel={nextLabel}
+                  noteId={noteId}
+                  label={flowKey === 'closing' ? text.closingProgress : text.progress}
+                />
               </div>
-            </footer>
+            </div>
           </div>
-        </div>
-      )}
-      <p aria-live="polite" role="status" className="sr-only">
-        {text.announce(state.index + 1, total, title)}
-      </p>
-    </div>
+        )}
+        <p aria-live="polite" role="status" className="sr-only">
+          {text.announce(state.index + 1, total, title)}
+        </p>
+      </div>
+    </FlowGameProvider>
   )
 }
 

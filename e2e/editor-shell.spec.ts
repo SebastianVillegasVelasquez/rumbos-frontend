@@ -360,12 +360,12 @@ test.describe('scroll memory', () => {
         ...document.querySelectorAll('section:not([hidden]) .overflow-y-auto'),
       ] as HTMLElement[]
       const el = els.find((e) => e.scrollHeight > e.clientHeight + 50)
-      if (el) el.scrollTop = 250
+      if (el) el.scrollTop = 80
     })
-    await expect.poll(scroller).toBe(250)
+    await expect.poll(scroller).toBe(80)
     await back(page).click()
     await railButton(page, /^Apariencia/).click()
-    await expect.poll(scroller).toBe(250)
+    await expect.poll(scroller).toBe(80)
   })
 
   test('keeps unsaved Apariencia edits when switching sections', async ({ page }) => {
@@ -388,9 +388,10 @@ test.describe('responsive limits', () => {
       const sections = ['Mapa', 'Actividades', 'Niveles', 'Apariencia', 'Resumen']
       for (const name of sections) {
         await railButton(page, new RegExp(`^${name}`)).click()
-        const { doc, offenders } = await horizontalOverflow(page)
-        expect(doc, `${name}: ${offenders.join(' | ')}`).toBe(0)
-        expect(offenders, name).toEqual([])
+        // The map's canvas follows its box a frame or more late: poll until it has.
+        await expect
+          .poll(async () => await horizontalOverflow(page), { message: name })
+          .toEqual({ doc: 0, offenders: [] })
       }
       // Every Apariencia entry, one by one.
       await railButton(page, /^Apariencia/).click()

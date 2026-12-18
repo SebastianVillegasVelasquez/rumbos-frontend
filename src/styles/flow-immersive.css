@@ -1,0 +1,269 @@
+/* The flow as a game scene: the whole window, no card, the path at the bottom. */
+.flow-world.flow-stage:has(> .flow-card[data-step]) {
+  padding: 0;
+}
+.flow-world .flow-card[data-step] {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(#bfe3f5, #fff6e0 70%, #f7e4b4);
+  transition: background-color 0.4s;
+}
+/* Far hills behind everything. */
+.flow-world .flow-card[data-step]::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 32%;
+  background:
+    radial-gradient(60% 100% at 15% 100%, #9fcf9a 69%, #0000 70%),
+    radial-gradient(70% 80% at 75% 100%, #84bd8e 69%, #0000 70%),
+    radial-gradient(90% 55% at 45% 100%, #6fae83 69%, #0000 70%);
+}
+.flow-world .flow-card[data-step] .flow-card-head {
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+}
+.flow-world .flow-card[data-step] .flow-card-head > div {
+  justify-content: flex-end;
+}
+.flow-pill {
+  width: fit-content;
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.flow-world .game-pop.text-accent {
+  border-radius: var(--radius-pill);
+  padding: 2px 14px;
+  background: var(--color-ink);
+}
+.flow-world .flow-card[data-step] .flow-card-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.flow-world .flow-scene-body {
+  width: 100%;
+  max-width: 68.75rem;
+  margin: auto;
+}
+.flow-world .flow-prose {
+  text-align: center;
+}
+
+.flow-world .route-strip {
+  padding: 28px 4vw 48px;
+  background: none;
+}
+.flow-world .route-strip-map {
+  max-width: 68.75rem;
+  margin: 0 auto;
+}
+.flow-world .route-ground {
+  stroke: #12284a55;
+}
+.route-node.is-next {
+  cursor: pointer;
+  opacity: 1;
+  background: var(--color-accent);
+}
+/* The breathing is a ring around the circle: the target itself never moves. */
+.route-node.is-next::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: route-glow 1.2s ease-out infinite;
+}
+.route-node.is-waiting {
+  cursor: not-allowed;
+}
+@keyframes route-glow {
+  from {
+    box-shadow: 0 0 0 0 #ffc425cc;
+  }
+  to {
+    box-shadow: 0 0 0 16px #ffc42500;
+  }
+}
+.route-tag {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50%;
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.8rem;
+}
+
+/* The flag sits at the right edge: its label leans inwards. */
+.route-node.is-end .route-tag {
+  translate: -72%;
+}
+
+/* ---- the check-in: night, and the ticket takes the room ---- */
+.flow-world .flow-card[data-step][data-scene='night'] {
+  background: linear-gradient(#0d1f3d, #1f4a6b);
+}
+.flow-world .flow-card[data-step][data-scene='night']::before {
+  opacity: 0.25;
+}
+.flow-world .flow-card[data-step][data-scene='night'] .flow-scene-body {
+  max-width: none;
+}
+/* The plane keeps a band of sky of its own, above the title. */
+.flow-world .pass-sky {
+  gap: clamp(8px, 1.4vh, 18px);
+  overflow-x: clip;
+  overflow-y: visible;
+  padding-top: 52px;
+  padding-bottom: 8px;
+  background: none;
+}
+.flow-world .pass-route {
+  height: 48px;
+}
+.flow-world .pass-plane {
+  top: 4px;
+  offset-path: none;
+  animation: plane-cross 11s linear infinite;
+}
+@keyframes plane-cross {
+  from {
+    left: -60px;
+  }
+  to {
+    left: 100%;
+  }
+}
+.flow-world .pass-sky h2 {
+  font-size: clamp(1.6rem, 5vh, 3rem);
+}
+.flow-world .pass-sky > div {
+  max-width: 62rem;
+}
+.flow-world .pass-label b {
+  font-size: clamp(2rem, 7vh, 3.5rem);
+}
+@media (min-width: 900px) and (min-height: 700px) {
+  .flow-world .pass-ticket {
+    grid-template-columns: 1fr 260px;
+    font-size: 1.1rem;
+  }
+  .flow-world .pass-main .p-5 {
+    padding: clamp(0.9rem, 2vh, 2rem);
+  }
+  .flow-world .pass-code {
+    height: clamp(28px, 4vh, 48px);
+  }
+}
+
+/* ---- nothing is cut: the step shrinks to the room above the path ---- */
+.flow-world .flow-title-zone,
+.flow-world .flow-pad {
+  padding-top: clamp(6px, 1.5vh, 16px);
+  padding-bottom: 6px;
+}
+@media (max-height: 620px), (max-width: 480px) {
+  .flow-world .route-strip {
+    padding: 14px 4vw 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-node.is-next {
+    outline: 4px solid var(--color-accent);
+  }
+  .route-node.is-next::after {
+    animation: none;
+  }
+}
+
+/* ---- step by step: the explanation reads as a travel card without a box ---- */
+.flow-world .route-intro {
+  max-width: 58ch;
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+.route-count {
+  display: inline-block;
+  border-radius: var(--radius-pill);
+  padding: 3px 14px;
+  background: var(--color-ink);
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.route-title {
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 0 6px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 4.5vh, 2.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+  background: linear-gradient(transparent 62%, var(--color-accent) 62% 92%, transparent 92%);
+}
+.flow-world .route-body {
+  margin: 10px auto 0;
+  font-size: clamp(1rem, 2.4vh, 1.25rem);
+  white-space: pre-line;
+}
+
+@media (max-width: 480px) {
+  .flow-world .pass-sky {
+    gap: 8px;
+    padding-top: 46px;
+    padding-bottom: 0;
+  }
+  .flow-world .pass-route {
+    height: 26px;
+  }
+  .flow-world .pass-sky h2 {
+    font-size: 1.4rem;
+  }
+  .flow-world .pass-main .p-5 {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .flow-world .pass-label b {
+    font-size: 1.6rem;
+  }
+  .flow-world .pass-code {
+    display: none;
+  }
+}
+
+/* Phone: two header rows instead of three. */
+@media (max-width: 480px) {
+  .flow-world .flow-card[data-step] .flow-card-head {
+    padding-left: 10px;
+  }
+  .flow-world .flow-card[data-step] .flow-card-head > div > div {
+    gap: 6px;
+  }
+  .flow-world .flow-card[data-step] .flow-card-head > div > div button {
+    padding-inline: 8px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
+/* ---- wide screens: the whole flow is drawn in rem, so it grows with them ---- */
+@media (min-width: 1500px) and (min-height: 800px) {
+  :root:has(.flow-world) {
+    font-size: clamp(16px, min(1.05vw, 1.85vh), 22px);
+  }
+}

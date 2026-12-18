@@ -37,7 +37,7 @@ export const canAdd = (steps: readonly WelcomeStep[], type: WelcomeStepType): Ad
   return null
 }
 
-export const newRouteStop = () => ({ title: '', question: '', options: ['', ''], correct: 0 })
+export const newRouteStop = () => ({ title: '', text: '' })
 
 // A new step. Only steps the editor creates start mandatory.
 export const createStep = (

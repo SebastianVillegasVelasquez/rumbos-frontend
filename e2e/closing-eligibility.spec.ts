@@ -108,6 +108,9 @@ test.describe('eligibility on entry', () => {
     await expect(dialog(page)).toHaveCount(0)
     await expect(hudButton(page)).toHaveCount(0)
     expect(backend.reads.every((read) => !read.fresh)).toBe(true)
+    // The course's welcome bubble opens by itself and is modal: the card waits behind it.
+    const bubble = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
+    await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
     await card.getByRole('button', { name: 'Continuar al cierre' }).press('Enter')
     await expect(dialog(page)).toBeVisible()
   })

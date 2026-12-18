@@ -255,14 +255,14 @@ export interface VideoWord {
 
 export interface RouteStop {
   title: string
-  question: string
-  options: string[]
-  correct: number
+  // What this point of the way explains.
+  text?: string | null
 }
 
-// Welcome flow only: stops with one question each.
+// Welcome flow only: how the student will go through the course, stop by stop.
 export interface WelcomeRouteStep extends StepCommon {
   type: 'route'
+  intro?: string | null
   stops: RouteStop[]
 }
 
@@ -315,6 +315,7 @@ export interface WelcomeAssessmentStep extends StepCommon {
   // What the boarding pass reads; unset: the default words.
   passFrom?: string | null
   passTo?: string | null
+  passBrand?: string | null
 }
 
 // The two guided flows built from the same steps and the same editor.

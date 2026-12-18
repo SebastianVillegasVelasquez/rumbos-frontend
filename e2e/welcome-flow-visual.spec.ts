@@ -177,11 +177,11 @@ test.describe('flow visuals: the waiting state', () => {
     await next(page).click()
     await dialog(page).getByRole('button', { name: 'Atrás' }).click()
     await expect(dialog(page).getByText('Paso 1 de 5 · Bienvenida', { exact: true })).toBeVisible()
-    await expect(dialog(page).locator('.flow-seg[data-kind="current"]')).toHaveCount(1)
-    await expect(dialog(page).locator('.flow-seg[data-kind="current"]')).toHaveAttribute(
+    await expect(dialog(page).locator('.route-node[data-kind="current"]')).toHaveCount(1)
+    await expect(dialog(page).locator('.route-node[data-kind="current"]')).toHaveAttribute(
       'aria-label',
       /Paso 1:/
     )
-    await expect(dialog(page).locator('.flow-seg[data-kind="visited"]')).toHaveCount(1)
+    await expect(dialog(page).locator('.route-node[data-kind="visited"]')).toHaveCount(1)
   })
 })
