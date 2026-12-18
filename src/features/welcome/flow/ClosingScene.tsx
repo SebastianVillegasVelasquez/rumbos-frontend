@@ -31,7 +31,7 @@ import { closingRoad, ROAD_BOX } from './closingRoad.ts'
 import type { FlowEvent, FlowState } from './flowReducer.ts'
 import { burst, calm, useFlowGame } from './game.ts'
 import { stepperSegments } from './stepperModel.ts'
-import { Traveller } from './Traveller.tsx'
+import { Hiker } from './RouteScenery.tsx'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
 
 const text = es.flow
@@ -474,7 +474,7 @@ export const ClosingScene = ({
       </ol>
 
       <div ref={me} className="cv-me" aria-hidden>
-        <Traveller />
+        <Hiker />
       </div>
 
       {up && kind !== 'welcome' && (

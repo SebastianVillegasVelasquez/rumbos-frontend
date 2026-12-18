@@ -194,11 +194,14 @@
 }
 .cv-me {
   position: absolute;
-  width: 3rem;
-  height: 3.5rem;
-  margin: -6rem 0 0 -1.5rem;
+  width: 2.9rem;
+  aspect-ratio: 50 / 66;
+  margin: -6rem 0 0 -1.45rem;
   pointer-events: none;
   filter: drop-shadow(0 6px 4px #0004);
+}
+.cv-me .scene-hiker {
+  animation: none;
 }
 .cv.is-walking .cv-me svg {
   animation: cv-step 0.28s ease-in-out infinite alternate;
