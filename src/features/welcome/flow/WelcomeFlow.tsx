@@ -378,6 +378,7 @@ const WelcomeFlow = ({
             state={state}
             dispatch={dispatch}
             certificate={certificate}
+            embedded={flowKey === 'closing'}
             // Only where "Continuar" is closed: elsewhere the footer already moves on.
             onLeave={
               mode === 'normal' && step.mandatory ? () => dispatch({ type: 'close' }) : undefined

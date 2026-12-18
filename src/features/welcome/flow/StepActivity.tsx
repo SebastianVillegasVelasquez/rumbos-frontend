@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch } from 'react'
+import { useCallback, useEffect, useRef, useState, type Dispatch } from 'react'
 import { CheckCircle2, ExternalLink, Info, Loader2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
@@ -8,6 +8,7 @@ import { useActivityList, useActivityView } from '../../embed/hostActivities.ts'
 import {
   useHostActivitiesListable,
   useHostActivityAvailable,
+  useHostEmbedAvailable,
 } from '../../embed/hostCapabilities.ts'
 import { useHostState } from '../../embed/hostState.ts'
 import {
@@ -16,6 +17,7 @@ import {
   type ActivityMessage,
 } from './activityStepView.ts'
 import type { FlowEvent, FlowState } from './flowReducer.ts'
+import { EmbeddedFileView } from './EmbeddedFileView.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
 import { PreviewActivity } from './PreviewActivity.tsx'
 
@@ -42,6 +44,9 @@ interface StepActivityProps {
   certificate?: boolean
   // Closes the flow and records nothing, offered when a mandatory step cannot be passed.
   onLeave?: () => void
+  // The closing sheet: a file resource is shown inside it (contract v5.15) when the host can hand
+  // it over, and opens in the overlay otherwise.
+  embedded?: boolean
 }
 
 export const StepActivity = (props: StepActivityProps) =>
@@ -86,16 +91,26 @@ const PreviewStepActivity = ({ step }: { step: WelcomeMoodleActivityStep }) => {
   )
 }
 
-const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivityProps) => {
+const LiveStepActivity = ({
+  step,
+  dispatch,
+  certificate,
+  onLeave,
+  embedded,
+}: StepActivityProps) => {
   const embed = useEmbed()
   const hostCanOpen = useHostActivityAvailable()
+  // A certificate keeps its own page: Moodle issues the PDF when its button is pressed.
+  const canEmbed = useHostEmbedAvailable() && embedded === true && !certificate && embed !== null
+  // Where a reopen goes: the page, until a file could not be shown there.
+  const route = useRef<'page' | 'overlay'>('page')
   const view = useActivityView(step.cmid)
   const activityName = useActivityName(step.cmid)
   const hidden = useHostState()?.unavailableCmids.includes(step.cmid) ?? false
   const [silentFor, setSilentFor] = useState<number | null>(null)
 
   // The host got the request and never answered: say so and give the button back.
-  const opening = view.status === 'opening'
+  const opening = view.status === 'opening' || view.status === 'embedding'
   useEffect(() => {
     if (!opening) return
     const id = window.setTimeout(() => setSilentFor(step.cmid), ACTIVITY_OPEN_WAIT_MS)
@@ -106,7 +121,7 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
   }, [opening, step.cmid])
 
   const model = activityStepModel({
-    capability: embed !== null && hostCanOpen,
+    capability: embed !== null && (hostCanOpen || canEmbed),
     view,
     silent: silentFor === step.cmid,
     certificate,
@@ -124,6 +139,36 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
     if (model.seen) dispatch({ type: 'activity-seen' })
   }, [model.seen, dispatch])
 
+  // The file is asked for as the step is shown: the student came here for it.
+  const embedFlowActivity = embed?.embedFlowActivity
+  useEffect(() => {
+    if (canEmbed && view.status === 'idle' && !hidden) embedFlowActivity?.(step.cmid)
+  }, [canEmbed, view.status, hidden, embedFlowActivity, step.cmid])
+  useEffect(() => {
+    if (view.status === 'embed_failed') route.current = 'overlay'
+  }, [view.status])
+
+  // The file was shown: the student may say they are done. Leaving the sheet with it shown is
+  // the same, so the host counts a file that was on screen and then closed, as for the overlay.
+  const shownRef = useRef(false)
+  const onShown = useCallback(() => {
+    shownRef.current = true
+  }, [])
+  const finishEmbedded = embed?.finishEmbeddedActivity
+  useEffect(
+    () => () => {
+      if (shownRef.current) finishEmbedded?.(step.cmid)
+    },
+    [finishEmbedded, step.cmid]
+  )
+  const embeddedView = view.status === 'embedded' ? view : null
+
+  const press = () => {
+    if (view.status === 'seen' && route.current === 'page' && canEmbed)
+      embed?.embedFlowActivity(step.cmid)
+    else embed?.openFlowActivity(step.cmid)
+  }
+
   const label = model.openLabel === null ? null : text[model.openLabel]
 
   return (
@@ -137,12 +182,21 @@ const LiveStepActivity = ({ step, dispatch, certificate, onLeave }: StepActivity
         {activityName !== null && (
           <p className="text-sm font-semibold text-ink-soft">{text.activityName(activityName)}</p>
         )}
+        {embeddedView !== null && (
+          <>
+            <EmbeddedFileView file={embeddedView.file} title={step.title} onShown={onShown} />
+            <Button variant="secondary" onClick={() => embed?.finishEmbeddedActivity(step.cmid)}>
+              <CheckCircle2 size={16} strokeWidth={2.5} aria-hidden />
+              {text.embed.done}
+            </Button>
+          </>
+        )}
         {label !== null && (
           <Button
             variant={model.seen ? 'surface' : 'secondary'}
             disabled={model.openDisabled}
             aria-label={`${label}: ${step.title}`}
-            onClick={() => embed?.openFlowActivity(step.cmid)}
+            onClick={press}
           >
             {model.busy ? (
               <Loader2
