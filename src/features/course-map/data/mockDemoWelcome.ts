@@ -1,4 +1,5 @@
 import type { MapClosing, MapWelcome, WelcomeStep } from './types.ts'
+import { MOCK_SEED_STAMP_ID } from './mockAssetUrls.ts'
 
 // Mock mode only (VITE_MOCK_DEMO_FLOW=true): a welcome shaped like a real
 // language course, to see the flow designs without a backend.
@@ -96,6 +97,12 @@ export const DEMO_CLOSING: MapClosing = {
       'Audiolibro del viajero',
       '<h2>Para seguir practicando</h2><p>Escúchalo de camino a clase o al trabajo.</p>'
     ),
-    step({ key: 'democlose5', type: 'stamp' as const, title: 'Tu pasaporte' }),
+    // The PNG stamp is for who passes; who only visits gets the drawn stamp.
+    step({
+      key: 'democlose5',
+      type: 'stamp' as const,
+      title: 'Tu pasaporte',
+      passedAssetId: MOCK_SEED_STAMP_ID,
+    }),
   ] as WelcomeStep[],
 }
