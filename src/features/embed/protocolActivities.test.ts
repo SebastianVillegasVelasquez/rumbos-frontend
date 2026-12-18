@@ -12,6 +12,7 @@ describe('the capabilities of v5.11', () => {
       tutor: false,
       brujula: false,
       tour: false,
+      embed: false,
       activities: true,
       activity: true,
     })

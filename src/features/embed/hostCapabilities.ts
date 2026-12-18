@@ -26,7 +26,8 @@ export const setHostCapabilities = (next: HostCapabilities) => {
     next.activities === current.activities &&
     next.activity === current.activity &&
     next.brujula === current.brujula &&
-    next.tour === current.tour
+    next.tour === current.tour &&
+    next.embed === current.embed
   )
     return
   current = next
@@ -53,6 +54,14 @@ export const useHostActivitiesListable = () =>
   useSyncExternalStore(
     subscribe,
     () => current.activities,
+    () => false
+  )
+
+// Contract v5.15: the host hands over the file of a resource, to show inside the closing sheet.
+export const useHostEmbedAvailable = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => current.embed,
     () => false
   )
 
