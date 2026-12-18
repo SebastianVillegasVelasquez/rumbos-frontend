@@ -1,4 +1,5 @@
 import { esJourney } from '../../../i18n/closingJourney.es.ts'
+import { useSuitcase } from '../../suitcase/useSuitcase.ts'
 import { ClosingScene } from './ClosingScene.tsx'
 import {
   useCallback,
@@ -116,6 +117,10 @@ const WelcomeFlow = ({
   const embed = useEmbed()
   // A preview blocks nobody either: it exists to look at every step, and it launches nothing.
   const editorRole = embed?.role === 'editor' || mode === 'preview'
+  // A student's real visit keeps its suitcase on the server; a preview or a simulation does not.
+  const suitcase = useSuitcase(
+    flowKey === 'closing' && mode === 'normal' && !editorRole && simulation === null
+  )
   const courseCertificates = useCertificateCmids()
   const certificates = knownCertificates ?? courseCertificates
   const infos = () => steps.map((item) => toStepInfo(item, certificates))
@@ -543,6 +548,7 @@ const WelcomeFlow = ({
                   canNext={!blocked}
                   nextLabel={nextLabel}
                   noteId={noteId}
+                  suitcase={suitcase}
                 />
               ) : (
                 <>

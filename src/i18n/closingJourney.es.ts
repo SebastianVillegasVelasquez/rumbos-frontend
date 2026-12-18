@@ -9,6 +9,11 @@ export const esJourney = {
   bag: (n: number, total: number) => `Abrir mi maleta (${n} de ${total})`,
   bagTitle: 'Mi maleta',
   bagEmpty: 'Aún está vacía.',
+  reviewTitle: 'Tu maleta, antes de llegar',
+  reviewCount: (n: number, total: number) =>
+    n === 1 ? `Reuniste 1 recuerdo de ${total}.` : `Reuniste ${n} recuerdos de ${total}.`,
+  reviewFinish: 'Llegar a la meta',
+  reviewBack: 'Seguir mirando',
   save: 'Guardar en mi maleta',
   tap: 'Toca para ver',
   close: 'Cerrar',

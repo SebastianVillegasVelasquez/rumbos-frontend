@@ -9,60 +9,24 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import {
-  Award,
-  FileText,
-  Flag,
-  Gamepad2,
-  Headphones,
-  Luggage,
-  PartyPopper,
-  Play,
-  Stamp,
-  Target,
-  Trophy,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { Flag, Luggage, Trophy, X } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
 import type { WelcomeStep } from '../../course-map/data/types.ts'
+import { BagList } from './BagList.tsx'
+import { ICONS, KEEPSAKES, kindOf } from './closingKinds.ts'
 import { closingRoad, ROAD_BOX } from './closingRoad.ts'
 import type { FlowEvent, FlowState } from './flowReducer.ts'
 import { burst, calm, useFlowGame } from './game.ts'
 import { stepperSegments } from './stepperModel.ts'
 import { Traveller } from './Traveller.tsx'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
+import type { SuitcaseView } from '../../suitcase/useSuitcase.ts'
 
 const text = es.flow
 const words = esJourney
 
-type Kind =
-  'welcome' | 'video' | 'pdf' | 'html' | 'certificate' | 'activity' | 'exam' | 'stamp' | 'quiz'
-
-const ICONS: Record<Kind, LucideIcon> = {
-  welcome: PartyPopper,
-  video: Play,
-  pdf: FileText,
-  html: Headphones,
-  certificate: Award,
-  activity: Gamepad2,
-  exam: Target,
-  stamp: Stamp,
-  quiz: Gamepad2,
-}
-
-// What the traveller takes home: these are counted and go into the suitcase.
-const KEEPSAKES: ReadonlySet<Kind> = new Set(['video', 'pdf', 'html', 'certificate', 'activity'])
-
 const REVEAL_MS = 1700
-
-const kindOf = (step: WelcomeStep, certificate: boolean): Kind => {
-  if (certificate) return 'certificate'
-  if (step.type === 'assessment') return 'exam'
-  if (step.type === 'moodle_activity') return 'activity'
-  return step.type in ICONS ? (step.type as Kind) : 'welcome'
-}
 
 const TREES = [
   [40, 560, 1],
@@ -175,6 +139,8 @@ interface ClosingSceneProps {
   canNext: boolean
   nextLabel: string
   noteId: string
+  // What the student has put in the suitcase, and the way to put one more.
+  suitcase: SuitcaseView
 }
 
 // The closing flow as a road home: one stop per step, the flag at the end. A stop
@@ -193,6 +159,7 @@ export const ClosingScene = ({
   canNext,
   nextLabel,
   noteId,
+  suitcase,
 }: ClosingSceneProps) => {
   const index = state.index
   const step = steps[index]
@@ -207,14 +174,15 @@ export const ClosingScene = ({
   const leaving = going !== null
   const { reward } = useFlowGame()
 
-  const [saved, setSaved] = useState<ReadonlySet<string>>(new Set())
-  const kept = (i: number) => segments[i].done || saved.has(steps[i].key)
+  const kept = (i: number) => segments[i].done || suitcase.keys.has(steps[i].key)
   const count = keepsakes.filter(kept).length
 
   // Which stop the sheet was opened for; it stays mounted once shown, so a video
   // or a document is not loaded again. A welcome step is read on the card.
   const [sheet, setSheet] = useState<{ key: string; view: 'reveal' | 'open' | 'shut' } | null>(null)
   const [bagOpen, setBagOpen] = useState(false)
+  // The last look at the suitcase, before the goal.
+  const [reviewing, setReviewing] = useState(false)
   const view = sheet?.key === step.key ? sheet.view : null
   const up = view === 'open' || view === 'reveal'
 
@@ -247,16 +215,17 @@ export const ClosingScene = ({
 
   const closeSheet = useCallback(() => setSheet({ key: step.key, view: 'shut' }), [step.key])
   useEffect(() => {
-    if (!up && !bagOpen) return
+    if (!up && !bagOpen && !reviewing) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.stopPropagation()
       setBagOpen(false)
+      setReviewing(false)
       if (up) closeSheet()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [up, bagOpen, closeSheet])
+  }, [up, bagOpen, reviewing, closeSheet])
 
   const card = useRef<HTMLDivElement>(null)
   const wasUp = useRef(false)
@@ -269,7 +238,7 @@ export const ClosingScene = ({
   const keep = (from: HTMLElement) => {
     const target = bag.current
     closeSheet()
-    setSaved((old) => new Set(old).add(step.key))
+    suitcase.keep(step.key)
     if (!target) return
     reward(25, from)
     if (calm()) return
@@ -311,6 +280,7 @@ export const ClosingScene = ({
   const walkOn = (to: number, arrive: () => void) => {
     if (up) closeSheet()
     setBagOpen(false)
+    setReviewing(false)
     go(to, arrive)
   }
   const visit = (to: number) => {
@@ -318,11 +288,24 @@ export const ClosingScene = ({
     walkOn(to, () => dispatch({ type: 'goto', index: to }))
   }
 
+  // Walking on to the goal is not one step more: the suitcase is shown first, with everything
+  // gathered, and the traveller reaches the flag from there.
+  const toGoal = nextStop === goal && keepsakes.length > 0
+  const reviewFirst = () => {
+    if (up) closeSheet()
+    setBagOpen(false)
+    setReviewing(true)
+  }
+  const advance = () => (toGoal && canNext ? reviewFirst() : onNext())
   const nextProps = {
     'aria-label': nextLabel,
     'aria-disabled': !canNext || leaving,
     'aria-describedby': canNext ? undefined : noteId,
-    onClick: () => (canNext ? walkOn(nextStop, onNext) : onNext()),
+    onClick: () => (canNext ? (toGoal ? reviewFirst() : walkOn(nextStop, onNext)) : onNext()),
+  }
+  const finish = () => {
+    setReviewing(false)
+    walkOn(goal, onNext)
   }
   const place = ([x, y]: [number, number]) => ({
     left: `${(x / ROAD_BOX.width) * 100}%`,
@@ -356,35 +339,42 @@ export const ClosingScene = ({
       </div>
 
       <div key={step.key} ref={card} className="cv-card" inert={up} aria-hidden={up || undefined}>
-        {bagOpen ? (
+        {bagOpen || reviewing ? (
           <>
-            <h2 className="font-heading text-xl font-extrabold">{words.bagTitle}</h2>
+            <h2 className="font-heading text-xl font-extrabold">
+              {reviewing ? words.reviewTitle : words.bagTitle}
+            </h2>
+            {reviewing && <p>{words.reviewCount(count, keepsakes.length)}</p>}
             {count === 0 ? (
               <p>{words.bagEmpty}</p>
             ) : (
-              <ul className="cv-bag-list">
-                {keepsakes.filter(kept).map((i) => {
-                  const ItemIcon = ICONS[kinds[i]]
-                  return (
-                    <li key={steps[i].key}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBagOpen(false)
-                          if (i === index) open()
-                          else visit(i)
-                        }}
-                      >
-                        <ItemIcon size={22} strokeWidth={2.5} aria-hidden />
-                        {steps[i].title}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
+              <BagList
+                items={keepsakes.filter(kept).map((i) => ({
+                  key: steps[i].key,
+                  title: steps[i].title,
+                  Icon: ICONS[kinds[i]],
+                }))}
+                onPick={(key) => {
+                  const i = steps.findIndex((item) => item.key === key)
+                  setBagOpen(false)
+                  setReviewing(false)
+                  if (i === index) open()
+                  else visit(i)
+                }}
+              />
             )}
-            <Button variant="surface" dense onClick={() => setBagOpen(false)}>
-              {words.close}
+            {reviewing && (
+              <Button variant="secondary" onClick={finish}>
+                <Flag size={18} strokeWidth={2.5} aria-hidden />
+                {words.reviewFinish}
+              </Button>
+            )}
+            <Button
+              variant="surface"
+              dense
+              onClick={() => (reviewing ? setReviewing(false) : setBagOpen(false))}
+            >
+              {reviewing ? words.reviewBack : words.close}
             </Button>
           </>
         ) : (
@@ -517,7 +507,7 @@ export const ClosingScene = ({
                     aria-disabled={!canNext}
                     aria-describedby={canNext ? undefined : noteId}
                     className={canNext ? '' : 'flow-next-waiting'}
-                    onClick={onNext}
+                    onClick={advance}
                   >
                     {nextLabel}
                   </Button>
