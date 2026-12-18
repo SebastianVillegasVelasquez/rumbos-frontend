@@ -66,6 +66,7 @@ import {
   ActivityEditor,
   RouteEditor,
   ShortTextField,
+  StampEditor,
   VideoEditor,
   WelcomeEditor,
 } from './StepEditors.tsx'
@@ -676,14 +677,7 @@ const StepCard = ({
             <RouteEditor step={step} onChange={patch} problems={problems} />
           )}
           {step.type === 'stamp' && (
-            <>
-              <p className="text-sm font-semibold text-ink">{es.studio.flow.stampHint}</p>
-              <ShortTextField
-                label={es.studio.flow.stampLabel}
-                value={step.label}
-                onChange={(label) => patch({ label })}
-              />
-            </>
+            <StampEditor step={step} onChange={patch} problems={problems} />
           )}
           {step.type === 'moodle_activity' && (
             <ActivityEditor step={step} onChange={patch} problems={problems} />

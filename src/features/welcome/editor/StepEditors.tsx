@@ -23,8 +23,11 @@ import {
   type VideoWord,
   type VideoQuestion,
   type WelcomeRouteStep,
+  type WelcomeStampStep,
 } from '../../course-map/data/types.ts'
 import { API_BASE_URL } from '../../course-map/data/client.ts'
+import { resolveImageUrl } from '../../course-map/data/assets.ts'
+import { ApiError } from '../../course-map/data/apiError.ts'
 import { CERTIFICATE_MODNAME, isCertificateStep } from '../flow/certificate.ts'
 import { useCertificateCmids } from '../flow/useCertificates.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
@@ -286,6 +289,124 @@ export const ShortTextField = ({
     </Field>
   )
 }
+
+// ---- stamp -------------------------------------------------------------------------
+
+type StampField = 'passedAssetId' | 'visitedAssetId'
+type StampErrorKey = keyof typeof text.stampPicture.errors
+
+const stampErrorKey = (error: unknown): StampErrorKey => {
+  if (!(error instanceof ApiError)) return 'generic'
+  const code = (error.detail as { code?: string }).code
+  if (code === 'asset_too_large' || code === 'asset_dimensions_too_large') return 'too_large'
+  if (code === 'asset_quota_exceeded') return 'quota'
+  return 'generic'
+}
+
+// One outcome's own picture: a PNG, so its transparency is kept. Uploaded as an image asset.
+const StampPicture = ({
+  field,
+  assetId,
+  onChange,
+}: {
+  field: StampField
+  assetId: string | null | undefined
+  onChange: (assetId: string | null) => void
+}) => {
+  const copy = text.stampPicture
+  const create = useCreateAsset()
+  const [error, setError] = useState<StampErrorKey | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const name = copy[field]
+
+  const upload = (file: File) => {
+    setError(null)
+    if (file.type !== 'image/png') {
+      setError('not_png')
+      return
+    }
+    create.mutate(
+      { file, kind: 'image', title: documentTitle(file.name) },
+      {
+        onSuccess: ({ asset }) => onChange(asset.id),
+        onError: (failure) => setError(stampErrorKey(failure)),
+      }
+    )
+  }
+
+  return (
+    <div className="border-soft space-y-2 rounded-md p-3" data-stamp-field={field}>
+      <p className="text-sm font-bold text-ink">{name}</p>
+      {assetId ? (
+        <img
+          src={resolveImageUrl(`/assets/${assetId}`)}
+          alt={copy.preview(name)}
+          className="h-24 w-24 rounded-md bg-surface object-contain"
+        />
+      ) : (
+        <p className={hintClass}>{copy.drawn}</p>
+      )}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/png"
+        className="sr-only"
+        aria-label={copy.upload(name)}
+        tabIndex={-1}
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          event.target.value = ''
+          if (file) upload(file)
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={create.isPending}
+          onClick={() => fileRef.current?.click()}
+        >
+          {create.isPending ? (
+            <Loader2 size={16} className="animate-spin" aria-hidden />
+          ) : (
+            <Upload size={16} strokeWidth={2.5} aria-hidden />
+          )}
+          {create.isPending ? copy.uploading : assetId ? copy.replace : copy.choose}
+        </Button>
+        {assetId && (
+          <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
+            {copy.remove}
+          </Button>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="text-xs font-bold text-danger">
+          {copy.errors[error]}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export const StampEditor = ({ step, onChange }: EditorProps<WelcomeStampStep>) => (
+  <div className="space-y-3">
+    <p className="text-sm font-semibold text-ink">{text.stampHint}</p>
+    <ShortTextField
+      label={text.stampLabel}
+      value={step.label}
+      onChange={(label) => onChange({ label })}
+    />
+    <p className={hintClass}>{text.stampPicture.hint}</p>
+    {(['passedAssetId', 'visitedAssetId'] as const).map((field) => (
+      <StampPicture
+        key={field}
+        field={field}
+        assetId={step[field]}
+        onChange={(assetId) => onChange({ [field]: assetId })}
+      />
+    ))}
+  </div>
+)
 
 export const RouteEditor = ({ step, onChange, problems }: EditorProps<WelcomeRouteStep>) => {
   const fields = text.routeFields
