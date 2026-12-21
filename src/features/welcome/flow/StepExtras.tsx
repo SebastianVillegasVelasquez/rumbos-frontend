@@ -97,7 +97,8 @@ export const BoardingPass = ({
             </div>
             <div className="pass-stub" ref={stub}>
               <Button
-                variant="surface"
+                // Checking in is the point of this screen; going on is the lesser choice.
+                variant={torn ? 'surface' : 'secondary'}
                 disabled={torn}
                 onClick={() => {
                   setTorn(true)
@@ -125,6 +126,21 @@ export const BoardingPass = ({
 }
 
 // ---- route: the way through the course, explained stop by stop ---------------------
+
+// scrollIntoView would also scroll the Moodle page around the frame.
+const scrollWithin = (item: Element | undefined, smooth: boolean) => {
+  if (!item) return
+  let box = item.parentElement
+  while (
+    box &&
+    !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))
+  )
+    box = box.parentElement
+  box?.scrollBy({
+    top: item.getBoundingClientRect().top - box.getBoundingClientRect().top - 8,
+    behavior: smooth ? 'smooth' : 'auto',
+  })
+}
 
 // Only decoration: the stops carry no icon of their own.
 const STOP_ICONS = [Flag, Ticket, MapIcon, Star]
@@ -175,6 +191,11 @@ export const StepRoute = ({
   }
   const open = reached === count - 1
   const phone = usePhone()
+  // A phone: opening a stop brings it to the top, so the next one shows below it.
+  const list = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    if (at > 0) scrollWithin(list.current?.children[at], !calm())
+  }, [at])
   const stage = count === 1 ? 4 : Math.round((reached / (count - 1)) * 4)
 
   // A phone: the road runs down the screen and the stop being read opens in place.
@@ -183,7 +204,7 @@ export const StepRoute = ({
       <div className="flow-pad route-scene" data-stage={stage}>
         <RouteScenery />
         {step.intro && <p className="flow-prose route-intro">{step.intro}</p>}
-        <ol className="route-list">
+        <ol ref={list} className="route-list">
           {step.stops.map((item, i) => {
             const glows = i === here + 1
             const Icon = STOP_ICONS[i % STOP_ICONS.length]

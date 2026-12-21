@@ -492,7 +492,13 @@ const WelcomeFlow = ({
                     </Button>
                   )}
                   <p className="flow-pill mr-auto text-sm font-bold">
-                    {text.stepLine(state.index + 1, total, kindName)}
+                    {/* A phone has room for the count only; the full line is still read out. */}
+                    <span className="max-sm:sr-only">
+                      {text.stepLine(state.index + 1, total, kindName)}
+                    </span>
+                    <span aria-hidden className="sm:hidden">
+                      {state.index + 1}/{total}
+                    </span>
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <GameControls />
