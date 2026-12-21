@@ -361,7 +361,16 @@ export interface HostActivityEmbedFailedMessage {
   reason: ActivityEmbedReason
 }
 
+// The host page's own accessibility menu (text size, high contrast), mirrored here.
+export type HostDisplayPrefsMessage = {
+  type: 'rumbos:host-display-prefs'
+  v: 1
+  fontScale: number
+  contrast: boolean
+}
+
 export type HostMessage =
+  | HostDisplayPrefsMessage
   | HostFlowProgressMessage
   | HostQuizResultMessage
   | HostStatsMessage
@@ -421,6 +430,8 @@ export const toWireErrorCode = (code: string): WireErrorCode => {
 }
 
 export type AppMessage =
+  // Presses one of the host's accessibility buttons, for when fullscreen hides them.
+  | { type: 'rumbos:set-display-prefs'; v: 1; action: 'font-up' | 'font-down' | 'contrast' }
   | { type: 'rumbos:embed-ready'; v: 1 }
   | { type: 'rumbos:request-state'; v: 1 }
   | { type: 'rumbos:request-launch'; v: 1 }
@@ -818,6 +829,15 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
       return typeof data.on === 'boolean'
         ? { type: 'rumbos:host-fullscreen', v: 1, on: data.on }
         : null
+    case 'rumbos:host-display-prefs': {
+      const { fontScale, contrast } = data
+      return typeof fontScale === 'number' &&
+        fontScale >= 0.5 &&
+        fontScale <= 3 &&
+        typeof contrast === 'boolean'
+        ? { type: 'rumbos:host-display-prefs', v: 1, fontScale, contrast }
+        : null
+    }
     case 'rumbos:host-tutor-closed':
       return { type: 'rumbos:host-tutor-closed', v: 1 }
     case 'rumbos:host-brujula-closed':

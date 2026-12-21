@@ -27,6 +27,8 @@ import {
 import { createHostReports } from './hostReports.ts'
 import { createStateRequester } from './stateRequester.ts'
 import type { EmbedErrorCode } from './protocol.ts'
+import { DisplayPrefsControls } from './DisplayPrefsControls.tsx'
+import { followHostDisplayPrefs } from './displayPrefs.ts'
 import { createEmbedSession, type EmbedPhase } from './session.ts'
 
 // Refreshing the host's CourseState: when the tab comes back into view, on a
@@ -123,6 +125,8 @@ const EmbedSessionView = ({ hostOrigin, bridge }: { hostOrigin: string; bridge: 
     }
   }, [hostOrigin])
   const phase: EmbedPhase = useSyncExternalStore(session.subscribe, session.getPhase)
+
+  useEffect(() => followHostDisplayPrefs(bridge), [bridge])
 
   const ready = phase.name === 'ready'
   const requestState = useHostStateRefresh(bridge, ready)
@@ -241,6 +245,7 @@ const EmbedSessionView = ({ hostOrigin, bridge }: { hostOrigin: string; bridge: 
         <ToastProvider>
           <EmbedErrorToasts />
           <AppShell />
+          <DisplayPrefsControls send={bridge.send} />
           <WriteSyncHost />
         </ToastProvider>
       </MoodleStateContext>

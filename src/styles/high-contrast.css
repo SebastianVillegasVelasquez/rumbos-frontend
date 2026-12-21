@@ -1,0 +1,25 @@
+/* Mirrors the host's high-contrast mode: black, white text, yellow controls.
+   Pictures, drawings, the map canvas and framed documents keep their colours. */
+html.high-contrast,
+html.high-contrast body,
+html.high-contrast body *:not(img, video, canvas, iframe, svg, svg *) {
+  background-color: #000 !important;
+  background-image: none !important;
+  border-color: #fff !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+html.high-contrast :is(a, button, [role='button'], summary) {
+  color: #ff0 !important;
+}
+html.high-contrast :is(button, [role='button'], input, select, textarea) {
+  outline: 1px solid #fff;
+}
+html.high-contrast
+  :is(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #ff0 !important;
+}
+/* State that was only a background colour. */
+html.high-contrast :is([aria-pressed='true'], [aria-current], [aria-selected='true']) {
+  text-decoration: underline;
+}
