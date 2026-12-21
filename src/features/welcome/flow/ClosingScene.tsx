@@ -408,9 +408,9 @@ export const ClosingScene = ({
 
       <ol
         aria-label={text.closingProgress}
-        className="cv-stops"
-        inert={up}
-        aria-hidden={up || undefined}
+        className={`cv-stops ${reviewing ? 'invisible' : ''}`}
+        inert={up || reviewing}
+        aria-hidden={up || reviewing || undefined}
       >
         {segments.map((segment) => {
           const StopIcon = ICONS[kinds[segment.index]]
