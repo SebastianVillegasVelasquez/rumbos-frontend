@@ -481,3 +481,16 @@ describe('the check-in gate when the exam cannot be offered', () => {
     assert.equal(next.done['checkin0001']?.method, 'fallback')
   })
 })
+
+describe('where a flow starts', () => {
+  const optionalVideo = step({ key: 'video002', type: 'video', mandatory: false })
+
+  it('starts at an optional first step when nothing was done yet', () => {
+    assert.equal(start([optionalVideo, welcome]).index, 0)
+    assert.equal(start([optionalVideo, welcome], [], 'preview', true).index, 0)
+  })
+
+  it('still resumes at the first pending mandatory step', () => {
+    assert.equal(start([optionalVideo, welcome, video], [item('welcome1')]).index, 2)
+  })
+})
