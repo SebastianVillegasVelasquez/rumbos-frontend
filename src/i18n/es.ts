@@ -259,6 +259,12 @@ export const es = {
     empty: 'Completa una parada para empacar su lección.',
     lessonLabel: 'Lección de esta parada (va a la maleta)',
   },
+  displayPrefs: {
+    group: 'Accesibilidad',
+    contrast: 'Alto contraste',
+    smaller: 'Reducir el texto',
+    larger: 'Aumentar el texto',
+  },
   canvas: {
     zoomOut: 'Alejar',
     zoomIn: 'Acercar',
