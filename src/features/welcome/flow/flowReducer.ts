@@ -141,7 +141,9 @@ export const createFlowState = (
   // Resume at the first step that counts and is not done at its current revision; when
   // everything is done (a review) start at the beginning.
   const pending = mode === 'review' ? -1 : firstPending(steps, done)
-  const index = pending === -1 ? 0 : pending
+  // A first visit starts at the top, so an optional opening step is not passed over.
+  const started = steps.some((step) => done[step.key] !== undefined)
+  const index = pending === -1 || !started ? 0 : pending
   return {
     mode,
     steps,
