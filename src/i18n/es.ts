@@ -1343,10 +1343,6 @@ export const es = {
         preview: (name: string) => `Vista previa: ${name}`,
         errors: {
           not_png: 'El sello debe ser un archivo PNG.',
-          too_large: 'La imagen es demasiado grande. Reduce su tamaño y vuelve a subirla.',
-          quota:
-            'Se alcanzó el límite de archivos. Borra alguno que no uses y vuelve a intentarlo.',
-          generic: 'No se pudo subir la imagen. Revisa tu conexión e inténtalo de nuevo.',
         },
       },
       refusals: {
@@ -2143,7 +2139,8 @@ export const es = {
         asset_invalid_image: 'El archivo no es una imagen válida.',
         asset_quota_exceeded:
           'Se alcanzó el límite de almacenamiento de imágenes. Elimina alguna que no uses.',
-        uploads_disabled: 'Las subidas están deshabilitadas temporalmente. Inténtalo más tarde.',
+        uploads_disabled:
+          'La subida de archivos está desactivada en tu sitio. Pide al administrador que la active.',
         invalid_asset_metadata: 'Revisa el título (hasta 120 caracteres) y el crédito (hasta 300).',
         unreachable: 'No se pudo contactar al servidor.',
         unknown_error: 'No se pudo subir la imagen. Inténtalo de nuevo.',

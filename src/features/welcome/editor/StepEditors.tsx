@@ -1,4 +1,5 @@
 import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
+import { uploadErrorMessage } from '../../course-map/components/background/assetMessages.ts'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
@@ -27,7 +28,6 @@ import {
 } from '../../course-map/data/types.ts'
 import { API_BASE_URL } from '../../course-map/data/client.ts'
 import { resolveImageUrl } from '../../course-map/data/assets.ts'
-import { ApiError } from '../../course-map/data/apiError.ts'
 import { CERTIFICATE_MODNAME, isCertificateStep } from '../flow/certificate.ts'
 import { useCertificateCmids } from '../flow/useCertificates.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
@@ -293,16 +293,6 @@ export const ShortTextField = ({
 // ---- stamp -------------------------------------------------------------------------
 
 type StampField = 'passedAssetId' | 'visitedAssetId'
-type StampErrorKey = keyof typeof text.stampPicture.errors
-
-const stampErrorKey = (error: unknown): StampErrorKey => {
-  if (!(error instanceof ApiError)) return 'generic'
-  const code = (error.detail as { code?: string }).code
-  if (code === 'asset_too_large' || code === 'asset_dimensions_too_large') return 'too_large'
-  if (code === 'asset_quota_exceeded') return 'quota'
-  return 'generic'
-}
-
 // One outcome's own picture: a PNG, so its transparency is kept. Uploaded as an image asset.
 const StampPicture = ({
   field,
@@ -315,21 +305,21 @@ const StampPicture = ({
 }) => {
   const copy = text.stampPicture
   const create = useCreateAsset()
-  const [error, setError] = useState<StampErrorKey | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const name = copy[field]
 
   const upload = (file: File) => {
     setError(null)
     if (file.type !== 'image/png') {
-      setError('not_png')
+      setError(copy.errors.not_png)
       return
     }
     create.mutate(
       { file, kind: 'image', title: documentTitle(file.name) },
       {
         onSuccess: ({ asset }) => onChange(asset.id),
-        onError: (failure) => setError(stampErrorKey(failure)),
+        onError: (failure) => setError(uploadErrorMessage(failure)),
       }
     )
   }
@@ -381,7 +371,7 @@ const StampPicture = ({
       </div>
       {error && (
         <p role="alert" className="text-xs font-bold text-danger">
-          {copy.errors[error]}
+          {error}
         </p>
       )}
     </div>

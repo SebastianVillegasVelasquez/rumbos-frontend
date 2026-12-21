@@ -27,14 +27,14 @@ const closingEmpty = {
   steps: [],
 }
 
-const openClosingEditor = async (page: Page) => {
+const openClosingEditor = async (page: Page, extra = '') => {
   await page.goto('/mock-host/index.html')
   await page.locator('label:has-text("role") select').selectOption('editor')
   await page.locator('label:has-text("editing on") input').check()
   const input = page.locator('label:has-text("app URL") input')
   const current = await input.inputValue()
   await input.fill(
-    `${current.split('?')[0]}?mockStableIds=1&mockClosingJson=${encodeURIComponent(JSON.stringify(closingEmpty))}`
+    `${current.split('?')[0]}?mockStableIds=1&mockClosingJson=${encodeURIComponent(JSON.stringify(closingEmpty))}${extra}`
   )
   await page.getByRole('button', { name: '(Re)load app' }).click()
   const level = app(page).getByRole('button', { name: /^1/ }).first()
@@ -84,6 +84,12 @@ test.describe('closing stamp image', () => {
     await expect(stamped).toHaveAttribute('alt', 'VISITADO')
     expect(await stamped.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1)
     await expect(flow.locator('.passport-stamp')).toHaveCount(0)
+  })
+
+  test('a server with uploads off says so instead of blaming the connection', async ({ page }) => {
+    const tab = await openClosingEditor(page, '&mockAssets=down')
+    await tab.getByLabel('Subir PNG: Sello de quien aprueba').setInputFiles(png('aprobado.png'))
+    await expect(tab.getByRole('alert')).toContainText(/desactivada en tu sitio/)
   })
 
   test('removing the picture goes back to the stamp the app draws', async ({ page }) => {
