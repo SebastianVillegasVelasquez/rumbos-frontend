@@ -51,10 +51,12 @@ interface StepActivityProps {
 
 export const StepActivity = (props: StepActivityProps) =>
   props.state.mode === 'preview' ? (
-    <PreviewStepActivity step={props.step} />
+    <PreviewStepActivity {...props} />
   ) : (
     <LiveStepActivity {...props} />
   )
+
+const ignore = () => {}
 
 // The editor's preview shows which activity the step points at, from the course's activity
 // list (a read); the activity itself opens only on the button that says so.
@@ -71,10 +73,14 @@ const useActivityName = (cmid: number): string | null => {
     : null
 }
 
-const PreviewStepActivity = ({ step }: { step: WelcomeMoodleActivityStep }) => {
+const PreviewStepActivity = ({ step, certificate, embedded }: StepActivityProps) => {
   const embed = useEmbed()
+  // On the closing sheet "open for real" shows what the student sees: the file in place.
+  const inPlace = useHostEmbedAvailable() && embedded === true && !certificate && embed !== null
+  const [real, setReal] = useState(false)
   const hostCanOpen = useHostActivityAvailable()
   const activityName = useActivityName(step.cmid)
+  if (real) return <LiveStepActivity step={step} dispatch={ignore} embedded />
   return (
     <div className="flow-pad">
       <PreviewActivity
@@ -82,8 +88,11 @@ const PreviewStepActivity = ({ step }: { step: WelcomeMoodleActivityStep }) => {
         detail={activityName === null ? null : text.activityName(activityName)}
         onOpenForReal={
           embed
-            ? () =>
-                hostCanOpen ? embed.openFlowActivity(step.cmid) : embed.openActivity(step.cmid)
+            ? () => {
+                if (inPlace) setReal(true)
+                else if (hostCanOpen) embed.openFlowActivity(step.cmid)
+                else embed.openActivity(step.cmid)
+              }
             : undefined
         }
       />
@@ -91,13 +100,13 @@ const PreviewStepActivity = ({ step }: { step: WelcomeMoodleActivityStep }) => {
   )
 }
 
-const LiveStepActivity = ({
+export const LiveStepActivity = ({
   step,
   dispatch,
   certificate,
   onLeave,
   embedded,
-}: StepActivityProps) => {
+}: Omit<StepActivityProps, 'state'>) => {
   const embed = useEmbed()
   const hostCanOpen = useHostActivityAvailable()
   // A certificate keeps its own page: Moodle issues the PDF when its button is pressed.

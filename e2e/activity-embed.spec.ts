@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, skipTour, walkOn, settle } from './support.ts'
+import { app, openMenu, skipTour, walkOn, settle } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The file of a Moodle resource inside the closing sheet (contract v5.15, plugin
@@ -156,5 +156,56 @@ test.describe('closing sheet: the file inside the page', () => {
     await expect(
       dialog(page).getByText(/^No tienes acceso a esta actividad en este momento/)
     ).toBeVisible()
+  })
+})
+
+test.describe('seeing a keepsake again', () => {
+  const pdfObject = (page: Page) => app(page).locator('object[type="application/pdf"]')
+
+  test('the map suitcase opens the file of a kept activity', async ({ page }) => {
+    await page.context().route(/\/trainer\/closing\/suitcase(\?.*)?$/, (route) =>
+      route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          items: [{ step_key: activityStep.key, kept_at: '2026-12-18T10:00:00Z' }],
+        }),
+      })
+    )
+    await page.goto('/mock-host/index.html')
+    await choose(page, 'embed capability', 'on')
+    await choose(page, 'embed scenario', 'pdf')
+    await serveClosingStatus(page.context(), { value: closingStatus('required') })
+    const level = await load(page, `&mockWelcome=disabled${asJson(closing([activityStep]))}`)
+    await level.click()
+    const bubble = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
+    await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
+    await skipTour(page)
+    await openMenu(page)
+    await app(page).getByRole('button', { name: 'Mi maleta (1)' }).click()
+    await app(page).getByRole('button', { name: 'Guía de inicio', exact: true }).click()
+    await expect(pdfObject(page)).toBeVisible()
+    await app(page).getByRole('button', { name: 'Volver a la maleta' }).click()
+    await expect(pdfObject(page)).toHaveCount(0)
+  })
+
+  test('the trial run shows the file once the editor asks for it', async ({ page }) => {
+    await page.goto('/mock-host/index.html')
+    await page.locator('label:has-text("role") select').selectOption('editor')
+    await page.locator('label:has-text("editing on") input').check()
+    await choose(page, 'embed capability', 'on')
+    await choose(page, 'embed scenario', 'pdf')
+    const level = await load(page, asJson(closing([activityStep])))
+    await level.click()
+    await app(page)
+      .getByRole('button', { name: /^Apariencia/ })
+      .first()
+      .click()
+    await app(page).getByRole('button', { name: 'Cierre', exact: true }).first().click()
+    await app(page).getByRole('button', { name: 'Probar el flujo' }).click()
+    const flow = dialog(page)
+    await flow.getByRole('button', { name: /Toca para ver/ }).click({ force: true })
+    await expect(pdfObject(page)).toHaveCount(0)
+    await flow.getByRole('button', { name: /^Abrir de verdad/ }).click()
+    await expect(pdfObject(page)).toBeVisible()
   })
 })
