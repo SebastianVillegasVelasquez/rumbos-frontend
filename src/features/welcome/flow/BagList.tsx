@@ -11,14 +11,17 @@ export interface BagItem {
 export const BagList = ({
   items,
   onPick,
+  opens = () => true,
 }: {
   items: readonly BagItem[]
   onPick?: (key: string) => void
+  // Which rows can be picked; the others stay plain.
+  opens?: (key: string) => boolean
 }) => (
   <ul className="cv-bag-list">
     {items.map(({ key, title, Icon }) => (
       <li key={key}>
-        {onPick ? (
+        {onPick && opens(key) ? (
           <button type="button" onClick={() => onPick(key)}>
             <Icon size={22} strokeWidth={2.5} aria-hidden />
             {title}

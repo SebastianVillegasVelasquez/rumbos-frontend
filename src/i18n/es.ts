@@ -1013,6 +1013,7 @@ export const es = {
     brujula: 'Brújula',
     closing: 'Cierre',
     suitcase: (count: number) => `Mi maleta (${count})`,
+    suitcaseBack: 'Volver a la maleta',
     suitcaseTitle: 'Mi maleta',
     suitcaseHint: 'Lo que guardaste del cierre del curso.',
     tutorNotEnabled: 'El tutor no está habilitado en este sitio',
