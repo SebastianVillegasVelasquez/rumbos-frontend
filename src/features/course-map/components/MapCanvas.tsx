@@ -22,6 +22,7 @@ import { deriveVisualState, nextIncompleteSequence, type VisualState } from '../
 import { countsTowardProgress, progressCounts } from '../progress.ts'
 import { resolveSkin } from '../resolveSkin.ts'
 import type { RenderableBubble as BubbleModel, MapFit, MapSettings } from '../data/types.ts'
+import { PortraitMapControls } from './PortraitMapControls.tsx'
 import { es } from '../../../i18n/es.ts'
 import { IconButton } from '../../../components/ui/Button.tsx'
 import { useAnimationQuality } from '../../../fx/quality.ts'
@@ -67,6 +68,9 @@ const computeBaseScale = (
       return viewport.width / design.width
   }
 }
+
+const isPortraitPhoneSize = ({ width, height }: { width: number; height: number }) =>
+  width > 0 && width < 768 && height > width * 1.2
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -330,25 +334,44 @@ export const MapCanvas = ({
     controller.setBaseScale(computeBaseScale(fit, size, designSize))
   }, [controller, designSize, fit, size])
 
+  // A student on a tall phone would see a thin strip of the map: it starts zoomed to
+  // fill it, on the stop that comes next. "See the whole map" zooms back out.
+  const isPortraitPhone = !editable && isPortraitPhoneSize(size)
+  const [showsWholeMap, setShowsWholeMap] = useState(false)
+  const frameNextStop = (): boolean => {
+    const zoom =
+      (size.height * 0.65) / (designSize.height * computeBaseScale(fit, size, designSize))
+    const next = sortedBubbles.find((b) => b.id === nextId) ?? sortedBubbles[0]
+    if (zoom <= 1.2 || !next) return false
+    const target = toDesignSpace({ x: next.x, y: next.y }, designSize)
+    controller.flyTo(target.x, target.y, zoom, 0)
+    return true
+  }
+  const toggleWholeMap = () => {
+    if (showsWholeMap) frameNextStop()
+    else controller.resetView()
+    setShowsWholeMap(!showsWholeMap)
+  }
+
   // Applies the map's saved initial view once, the first time the
   // viewport actually has a real size to fly within - never again after
   // that (so it doesn't fight the user's own panning/zooming later).
   const appliedInitialViewRef = useRef(false)
+  const wasPortraitPhoneRef = useRef(false)
   useEffect(() => {
-    if (appliedInitialViewRef.current || size.width <= 0 || size.height <= 0) return
-    appliedInitialViewRef.current = true
-    // A student on a tall phone would see a thin strip of the map: start zoomed to
-    // fill it, on the stop that comes next. Zooming out still shows the whole map.
-    if (!editable && size.width < 640 && size.height > size.width * 1.2) {
-      const base = computeBaseScale(fit, size, designSize)
-      const zoom = (size.height * 0.65) / (designSize.height * base)
-      const next = sortedBubbles.find((b) => b.id === nextId) ?? sortedBubbles[0]
-      if (zoom > 1.2 && next) {
-        const target = toDesignSpace({ x: next.x, y: next.y }, designSize)
-        controller.flyTo(target.x, target.y, zoom, 0)
-        return
-      }
+    if (size.width <= 0 || size.height <= 0) return
+    // Turning the phone, or the host resizing the frame, frames the map again.
+    const turnedUpright = isPortraitPhone && !wasPortraitPhoneRef.current
+    const turnedAway = !isPortraitPhone && wasPortraitPhoneRef.current
+    wasPortraitPhoneRef.current = isPortraitPhone
+    if (appliedInitialViewRef.current) {
+      if (turnedUpright) frameNextStop()
+      if (turnedAway) controller.resetView()
+      if (turnedUpright || turnedAway) setShowsWholeMap(false)
+      return
     }
+    appliedInitialViewRef.current = true
+    if (isPortraitPhone && frameNextStop()) return
     if (!initialView) return
     const target = toDesignSpace({ x: initialView.x, y: initialView.y }, designSize)
     if (intro === 'flyin') {
@@ -1128,6 +1151,9 @@ export const MapCanvas = ({
           />
         )}
       </div>
+      {isPortraitPhone && (
+        <PortraitMapControls showsWholeMap={showsWholeMap} onToggle={toggleWholeMap} />
+      )}
       {!hideControls && (
         <div className="border-soft pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-md bg-surface p-1">
           <IconButton

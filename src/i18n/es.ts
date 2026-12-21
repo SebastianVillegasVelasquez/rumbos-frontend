@@ -264,6 +264,10 @@ export const es = {
     zoomIn: 'Acercar',
     resetZoom: 'Restablecer zoom',
     fitToScreen: 'Ajustar a pantalla',
+    wholeMap: 'Ver todo el mapa',
+    nextStop: 'Volver a mi parada',
+    rotateHint: 'Gira tu teléfono para ver el mapa completo.',
+    dismissHint: 'Cerrar aviso',
     ariaLabel: 'Mapa del curso. Usa el resumen de actividades para navegar por teclado.',
     ariaLabelWithProgress: (levelTitle: string, done: number, total: number) =>
       `Mapa de ${levelTitle}. ${done} de ${total} actividades completadas. Usa el resumen de actividades para navegar por teclado.`,
