@@ -229,6 +229,10 @@
   color: var(--color-ink);
   animation: cv-in 0.4s;
 }
+/* The accessibility buttons float at the right edge in fullscreen: keep the sheet clear of them. */
+:root:has([data-display-prefs]) .cv-sheet {
+  padding-right: 2.75rem;
+}
 .cv-sheet > header,
 .cv-sheet > footer {
   display: flex;

@@ -22,6 +22,7 @@ export const DisplayPrefsControls = ({ send }: { send: (message: AppMessage) => 
     <div
       role="group"
       aria-label={text.group}
+      data-display-prefs
       className="border-strong fixed right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col rounded-l-md bg-surface shadow-md"
     >
       {buttons.map(({ action, label, Icon, ...rest }) => (

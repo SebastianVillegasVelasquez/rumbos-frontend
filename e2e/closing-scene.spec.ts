@@ -128,3 +128,29 @@ test('the step changes when the traveller arrives, and a second tap does not ski
   // The sheet takes the focus.
   await expect(flow.getByRole('button', { name: 'Cerrar' })).toBeFocused()
 })
+
+test('the accessibility buttons never cover the sheet close button', async ({ page }) => {
+  await open(page, [hello, note('closenote1', 'Tu guía')])
+  await setFrameSize(page, 390, 700)
+  await page.evaluate(() => {
+    const frame = document.querySelector('iframe')!.contentWindow!
+    frame.postMessage({ type: 'rumbos:host-fullscreen', v: 1, on: true }, '*')
+    frame.postMessage(
+      { type: 'rumbos:host-display-prefs', v: 1, fontScale: 1, contrast: false },
+      '*'
+    )
+  })
+  const flow = dialog(page)
+  await flow.getByRole('button', { name: 'Recoger recuerdos' }).click()
+  await flow.getByRole('button', { name: /Toca para ver/ }).click()
+  const close = flow.getByRole('group', { name: 'Tu guía' }).getByRole('button', { name: 'Cerrar' })
+  const buttons = app(page).getByRole('group', { name: /accesibilidad/i })
+  await expect(buttons).toBeVisible()
+  // The sheet grows with its content, so the whole column of the buttons stays clear.
+  await expect
+    .poll(async () => {
+      const [a, b] = [await close.boundingBox(), await buttons.boundingBox()]
+      return a!.x + a!.width <= b!.x
+    })
+    .toBe(true)
+})
