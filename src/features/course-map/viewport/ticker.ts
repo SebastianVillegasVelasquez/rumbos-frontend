@@ -1,4 +1,5 @@
-import Konva from 'konva'
+import type Konva from 'konva'
+import { konva } from '../../../lib/konva.ts'
 import { qualityStore } from '../../../fx/quality.ts'
 import { isHostOverlayOpen, subscribeHostOverlay } from '../../embed/hostOverlay.ts'
 
@@ -33,7 +34,7 @@ class SharedTicker {
 
   private ensureAnim(stage: Konva.Stage) {
     if (this.anim) return
-    this.anim = new Konva.Animation((frame) => {
+    this.anim = new konva.Animation((frame) => {
       if (!frame) return
       qualityStore.sampleFrame(frame.timeDiff)
       for (const callback of this.callbacks) callback(frame)

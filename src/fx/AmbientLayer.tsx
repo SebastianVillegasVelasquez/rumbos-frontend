@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Layer } from 'react-konva'
-import Konva from 'konva'
+import type Konva from 'konva'
+import { konva, Layer } from '../lib/konva.ts'
 import type { AmbientKind } from '../features/course-map/data/types.ts'
 import type { DesignSize } from '../features/course-map/coordinates.ts'
 import { createPool, particleOpacity, stepPool, type Particle } from './math/particlePool.ts'
@@ -101,7 +101,7 @@ export const AmbientLayer = ({ kind, intensity, designSize, tier }: AmbientLayer
     const rng = createRng(1)
     const pool: Particle[] = createPool(capacity)
     const nodes: Konva.Circle[] = pool.map(() => {
-      const circle = new Konva.Circle({
+      const circle = new konva.Circle({
         radius: 1,
         fill: style.color,
         visible: false,

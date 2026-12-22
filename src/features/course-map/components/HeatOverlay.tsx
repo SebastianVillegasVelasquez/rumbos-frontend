@@ -1,4 +1,4 @@
-import { Circle, Group, Rect, Text } from 'react-konva'
+import { Circle, Group, Rect, Text } from '../../../lib/konva.ts'
 import { heatColor, heatTextColor } from '../../heatmap/insights.ts'
 import type { BubbleHeat } from '../types/course-props.types.ts'
 

@@ -1,7 +1,7 @@
 import { useHostOverlayOpen } from '../../embed/hostOverlay.ts'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import Konva from 'konva'
-import { Stage, Layer, Image as KonvaImage, Line, Circle } from 'react-konva'
+import type Konva from 'konva'
+import { konva, Stage, Layer, Image as KonvaImage, Line, Circle } from '../../../lib/konva.ts'
 import useImage from 'use-image'
 import { Hand, Minus, Plus, Scan, X } from 'lucide-react'
 import {
@@ -452,7 +452,7 @@ export const MapCanvas = ({
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + Math.random() * 0.3
         const distance = 120 + Math.random() * 180
-        const particle = new Konva.Circle({
+        const particle = new konva.Circle({
           x: centerX,
           y: centerY,
           radius: 3 + Math.random() * 3,
@@ -461,13 +461,13 @@ export const MapCanvas = ({
           listening: false,
         })
         burstLayer.add(particle)
-        new Konva.Tween({
+        new konva.Tween({
           node: particle,
           x: centerX + Math.cos(angle) * distance,
           y: centerY + Math.sin(angle) * distance,
           opacity: 0,
           duration: TRANSITIONS.burstDurationS,
-          easing: Konva.Easings.EaseOut,
+          easing: konva.Easings.EaseOut,
           onFinish: () => particle.destroy(),
         }).play()
       }
@@ -508,20 +508,20 @@ export const MapCanvas = ({
       const at = toDesignSpace({ x: bubble.x, y: bubble.y }, designSize)
       for (let i = 0; i < 18; i++) {
         const angle = (i / 18) * Math.PI * 2
-        const particle = new Konva.Circle({
+        const particle = new konva.Circle({
           ...at,
           radius: 4,
           fill: ['#ffc425', '#1f6b4f', '#ffffff'][i % 3],
           listening: false,
         })
         layer.add(particle)
-        new Konva.Tween({
+        new konva.Tween({
           node: particle,
           x: at.x + Math.cos(angle) * 80,
           y: at.y + Math.sin(angle) * 80,
           opacity: 0,
           duration: TRANSITIONS.burstDurationS,
-          easing: Konva.Easings.EaseOut,
+          easing: konva.Easings.EaseOut,
           onFinish: () => particle.destroy(),
         }).play()
       }
