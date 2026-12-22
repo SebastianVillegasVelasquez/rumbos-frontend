@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
-import { ArrowRight, Flag, Map as MapIcon, Stamp, Star, Ticket, Trophy } from 'lucide-react'
+import { ArrowRight, Flag, Map as MapIcon, Star, Ticket, Trophy } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import { useClosingStatus } from '../../assessment/useClosingStatus.ts'
 import type { WelcomeAssessmentStep, WelcomeRouteStep } from '../../course-map/data/types.ts'
 import { burst, calm, chime, useFlowGame } from './game.ts'
 import { routeLayout } from './routeLayout.ts'
-import { resolveImageUrl } from '../../course-map/data/assets.ts'
-import { stampFor, stampPictureId } from './stamp.ts'
 import { Hiker, RouteScenery } from './RouteScenery.tsx'
 import { usePhone } from './usePhone.ts'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
@@ -300,75 +297,6 @@ export const StepRoute = ({
           <Hiker key={here} />
         </span>
       </div>
-    </div>
-  )
-}
-
-// ---- stamp: what really happened -------------------------------------------------
-
-export const StepStamp = ({
-  label,
-  passedAssetId,
-  visitedAssetId,
-  courseName,
-  live,
-}: {
-  label?: string | null
-  passedAssetId?: string | null
-  visitedAssetId?: string | null
-  courseName: string
-  live: boolean
-}) => {
-  const { sound } = useFlowGame()
-  const [stamped, setStamped] = useState(0)
-  const page = useRef<HTMLDivElement>(null)
-  // A preview reads nothing: it shows the plain visit stamp.
-  const status = useClosingStatus(live)
-  const outcome = stampFor(status.data)
-  const passed = outcome === 'passed'
-  // The author's picture, unless it cannot be loaded: then the drawn stamp is the fallback.
-  const pictureId = stampPictureId({ passedAssetId, visitedAssetId }, outcome)
-  const [broken, setBroken] = useState<ReadonlySet<string>>(new Set())
-  const picture = pictureId && !broken.has(pictureId) ? pictureId : null
-  const outcomeText = passed ? text.stamp.passed : text.stamp.visited
-  return (
-    <div className="flow-pad flex flex-col items-center gap-4">
-      <div ref={page} className="passport-page">
-        <p className="font-heading text-2xl font-extrabold">{text.stamp.passport}</p>
-        <p className="text-sm font-bold text-ink-soft">{courseName}</p>
-        {stamped > 0 && picture && (
-          <div key={stamped} role="status" className="passport-stamp-picture">
-            <img
-              src={resolveImageUrl(`/assets/${picture}`)}
-              alt={[label, outcomeText].filter(Boolean).join(' · ')}
-              data-stamp="custom"
-              onError={() => setBroken(new Set(broken).add(picture))}
-            />
-          </div>
-        )}
-        {stamped > 0 && !picture && (
-          <p
-            key={stamped}
-            role="status"
-            className={`passport-stamp ${passed ? 'text-leaf-dark' : 'text-coral-dark'}`}
-          >
-            {label && <span>{label}</span>}
-            <span>{outcomeText}</span>
-          </p>
-        )}
-      </div>
-      <Button
-        variant="secondary"
-        disabled={live && status.isLoading}
-        onClick={() => {
-          setStamped(stamped + 1)
-          if (page.current) burst(page.current, 30)
-          if (sound) chime([196, 392])
-        }}
-      >
-        <Stamp size={18} strokeWidth={2.5} aria-hidden />
-        {stamped ? text.stamp.again : text.stamp.action}
-      </Button>
     </div>
   )
 }

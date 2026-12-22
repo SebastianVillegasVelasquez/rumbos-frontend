@@ -302,55 +302,6 @@
   }
 }
 
-.passport-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  max-width: 32rem;
-  min-height: 18rem;
-  padding: 24px;
-  border-radius: 18px;
-  border: 2px solid var(--color-ink);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-.passport-stamp {
-  display: grid;
-  place-content: center;
-  text-align: center;
-  width: 11rem;
-  height: 11rem;
-  margin-top: 16px;
-  border: 6px double currentColor;
-  border-radius: 50%;
-  rotate: -12deg;
-  font-size: 1.4rem;
-  font-weight: 800;
-  animation: stamp-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-}
-.passport-stamp-picture {
-  display: grid;
-  place-items: center;
-  width: 11rem;
-  margin-top: 16px;
-  rotate: -8deg;
-  animation: stamp-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-}
-.passport-stamp-picture img {
-  display: block;
-  max-width: 100%;
-  max-height: 11rem;
-  object-fit: contain;
-}
-@keyframes stamp-in {
-  from {
-    opacity: 0;
-    scale: 2.6;
-  }
-}
-
 .case-scene {
   overflow-x: hidden;
   padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
@@ -422,8 +373,6 @@
   .pass-plane,
   .pass-ticket,
   .pass-aboard,
-  .passport-stamp,
-  .passport-stamp-picture,
   .case-star,
   .case-svg,
   .case-sticker,

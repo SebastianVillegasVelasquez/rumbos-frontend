@@ -19,3 +19,19 @@ const subscribe = (listener: () => void) => {
 }
 
 export const useHostCourseName = () => useSyncExternalStore(subscribe, () => current)
+
+// Whose passport this is (contract v5.16): the viewer's name and when they
+// completed the course. Sent once with host-init; kept in memory only.
+export interface HostHolder {
+  userName: string | null
+  courseCompletedAt: string | null
+}
+
+let holder: HostHolder = { userName: null, courseCompletedAt: null }
+
+export const setHostHolder = (next: HostHolder) => {
+  holder = { userName: next.userName, courseCompletedAt: next.courseCompletedAt }
+  listeners.forEach((listener) => listener())
+}
+
+export const useHostHolder = () => useSyncExternalStore(subscribe, () => holder)

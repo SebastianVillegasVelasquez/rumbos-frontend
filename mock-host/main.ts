@@ -556,7 +556,14 @@ window.addEventListener('message', (event) => {
         mode: config.role === 'editor' && config.editing ? 'editor' : 'student',
         locale: 'es',
         courseId: config.courseId,
-        ...(config.courseName === 'present' ? { courseName: 'Introducción a la Ecología' } : {}),
+        ...(config.courseName === 'present'
+          ? {
+              courseName: 'Introducción a la Ecología',
+              // Contract v5.16: who the passport stamp belongs to.
+              userName: 'Laura Gómez',
+              courseCompletedAt: '2026-12-01T15:00:00Z',
+            }
+          : {}),
         ...(announcedCapabilities() ? { capabilities: announcedCapabilities() } : {}),
         ...(config.tour === 'host' ? { preferences: { mapTour: hostTourDone } } : {}),
         assertion: assertion(),

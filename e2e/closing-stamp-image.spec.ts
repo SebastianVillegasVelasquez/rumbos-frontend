@@ -1,7 +1,9 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import { app, skipTour } from './support.ts'
 import { closingCard, closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
+// The passport of the closing flow: the stamp falls on its own.
 // The author's own stamp for the closing flow: a PNG per outcome, uploaded in the closing editor
 // (POST /assets, kind=image) and stamped by the player; an outcome without a picture keeps the
 // stamp the app draws.
@@ -13,9 +15,9 @@ const PNG_1X1 = Buffer.from(
 )
 const png = (name: string) => ({ name, mimeType: 'image/png', buffer: PNG_1X1 })
 
-// The closing player draws a road and shows the step in a sheet over it.
+// The closing player draws a road and opens the passport over it.
 const sheetOf = (page: Page, title = 'Sello del pasaporte') =>
-  app(page).getByRole('dialog', { name: 'Cierre', exact: true }).getByRole('group', { name: title })
+  app(page).getByRole('dialog', { name: title, exact: true })
 
 const closingEmpty = {
   enabled: true,
@@ -77,7 +79,6 @@ test.describe('closing stamp image', () => {
     // The preview reads no result, so it stamps a visit: the visit picture.
     await tab.getByRole('button', { name: 'Probar el flujo' }).click()
     const flow = sheetOf(page)
-    await flow.getByRole('button', { name: 'Sellar mi pasaporte' }).click()
     const stamped = flow.locator('img[data-stamp="custom"]')
     await expect(stamped).toBeVisible()
     await expect(stamped).toHaveAttribute('src', /^blob:/)
@@ -104,7 +105,6 @@ test.describe('closing stamp image', () => {
 
     await tab.getByRole('button', { name: 'Probar el flujo' }).click()
     const flow = sheetOf(page)
-    await flow.getByRole('button', { name: 'Sellar mi pasaporte' }).click()
     await expect(flow.locator('.passport-stamp')).toBeVisible()
     await expect(flow.locator('img[data-stamp="custom"]')).toHaveCount(0)
   })
@@ -151,7 +151,6 @@ const openAsStudent = async (page: Page, flow: object, final: 'passed' | 'requir
   }
   await enterFromCard(page)
   const sheet = sheetOf(page, 'Tu pasaporte')
-  await sheet.getByRole('button', { name: 'Sellar mi pasaporte' }).click()
   return sheet
 }
 
@@ -176,5 +175,44 @@ test.describe('closing stamp image: the student', () => {
     const dialog = await openAsStudent(page, stampFlow({ passedAssetId: SEEDED_STAMP }), 'passed')
     await expect(dialog.locator('.passport-stamp')).toContainText('APROBADO')
     await expect(dialog.locator('img[data-stamp="custom"]')).toHaveCount(0)
+  })
+})
+
+// The author's real stamp artwork, a round 100x100 PNG with a transparent corner.
+const SELLO_ENG = fileURLToPath(new URL('./fixtures/sello-eng.png', import.meta.url))
+
+test.describe('closing passport with the ENG stamp', () => {
+  test('the uploaded picture falls on the preview passport', async ({ page }) => {
+    const tab = await openClosingEditor(page)
+    await tab.getByLabel('Subir PNG: Sello de quien solo visita').setInputFiles(SELLO_ENG)
+    await expect(
+      tab.getByRole('img', { name: 'Vista previa: Sello de quien solo visita' })
+    ).toBeVisible()
+
+    await tab.getByRole('button', { name: 'Probar el flujo' }).click()
+    const passport = sheetOf(page)
+    const stamped = passport.locator('img[data-stamp="custom"]')
+    await expect(stamped).toBeVisible()
+    expect(await stamped.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(100)
+    await expect(passport.getByText('Nombre Apellido')).toBeVisible()
+    await expect(passport.getByText(/^Sello de visita/)).toBeVisible()
+  })
+
+  test('who passed sees their name, course, date and the stamp', async ({ page }, testInfo) => {
+    await page.route(/demo\/stamp-a1\.png/, (route) =>
+      route.fulfill({ path: SELLO_ENG, contentType: 'image/png' })
+    )
+    const passport = await openAsStudent(
+      page,
+      stampFlow({ passedAssetId: SEEDED_STAMP, label: 'A1' }),
+      'passed'
+    )
+    await expect(passport.getByText('Laura Gómez')).toBeVisible()
+    await expect(passport.getByText('1 dic 2026')).toBeVisible()
+    await expect(passport.getByText(/¡Sello obtenido! Completaste .+ · A1\./)).toBeVisible()
+    const stamped = passport.locator('img[data-stamp="custom"]')
+    await expect.poll(() => stamped.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(100)
+    await expect(passport.getByRole('button', { name: 'Sellar otra vez' })).toBeEnabled()
+    await page.screenshot({ path: testInfo.outputPath('passport.png') })
   })
 })

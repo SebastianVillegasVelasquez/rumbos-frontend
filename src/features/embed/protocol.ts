@@ -129,6 +129,10 @@ export interface HostInitMessage {
   // Contract v5.6: the course's name as plain text (at most 200 characters), or
   // null from a host that predates it. Untrusted: only ever rendered as text.
   courseName: string | null
+  // Contract v5.16: what the passport stamp prints, or null when unknown. Personal
+  // data: only ever shown, never stored or sent to the backend.
+  userName: string | null
+  courseCompletedAt: string | null
   // Contract v5.10: see HostCapabilities.
   capabilities: HostCapabilities
   // Contract v5.14: see HostPreferences.
@@ -736,6 +740,9 @@ const parseCourseName = (value: unknown): string | null => {
   return name ? name : null
 }
 
+const parseIsoUtc = (value: unknown): string | null =>
+  typeof value === 'string' && ISO_UTC.test(value) ? value : null
+
 const parseFlowItem = (value: unknown): FlowProgressItem | null =>
   isRecord(value) &&
   isStepKey(value.stepKey) &&
@@ -811,6 +818,9 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
         locale,
         courseId: data.courseId,
         courseName: parseCourseName(data.courseName),
+        // Same rules as the course name: plain text, at most 200 characters.
+        userName: parseCourseName(data.userName),
+        courseCompletedAt: parseIsoUtc(data.courseCompletedAt),
         capabilities: parseCapabilities(data.capabilities),
         preferences: parsePreferences(data.preferences),
         assertion,

@@ -247,3 +247,29 @@ describe('courseName (contract v5.6)', () => {
     assert.equal(parseHostMessage(init)?.type, 'rumbos:host-init')
   })
 })
+
+describe('passport holder (contract v5.16)', () => {
+  const parsed = (extra: object) => {
+    const message = parseHostMessage({ ...init, ...extra })
+    assert.equal(message?.type, 'rumbos:host-init')
+    return message as { userName: string | null; courseCompletedAt: string | null }
+  }
+
+  it('keeps the name and the completion date', () => {
+    const message = parsed({ userName: ' Ana Ruiz ', courseCompletedAt: '2026-12-01T15:00:00Z' })
+    assert.equal(message.userName, 'Ana Ruiz')
+    assert.equal(message.courseCompletedAt, '2026-12-01T15:00:00Z')
+  })
+
+  it('reads an older host or a bad value as unknown, without refusing the message', () => {
+    for (const extra of [
+      {},
+      { userName: '', courseCompletedAt: null },
+      { userName: 5, courseCompletedAt: 'ayer' },
+    ]) {
+      const message = parsed(extra)
+      assert.equal(message.userName, null)
+      assert.equal(message.courseCompletedAt, null)
+    }
+  })
+})

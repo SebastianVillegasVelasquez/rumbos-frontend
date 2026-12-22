@@ -41,7 +41,7 @@ import { failureText, type JourneySettings } from '../../assessment/journeyTexts
 import { StepAssessment, type Launch } from './StepAssessment.tsx'
 import { StepPreviewExam } from './StepPreviewExam.tsx'
 import { FlowGameProvider, GameControls } from './GameHud.tsx'
-import { BoardingPass, StepRoute, StepStamp } from './StepExtras.tsx'
+import { BoardingPass, StepRoute } from './StepExtras.tsx'
 import { StepSimulatedExam } from './StepSimulatedExam.tsx'
 import type { FlowSimulation } from './flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
@@ -359,17 +359,9 @@ const WelcomeFlow = ({
             onComplete={() => dispatch({ type: 'ack', checked: true })}
           />
         )
+      // The passport is its own dialog (ClosingScene).
       case 'stamp':
-        return (
-          <StepStamp
-            key={step.key}
-            label={step.label}
-            passedAssetId={step.passedAssetId}
-            visitedAssetId={step.visitedAssetId}
-            courseName={courseName}
-            live={mode !== 'preview' && !simulation}
-          />
-        )
+        return null
       case 'quiz':
         return <StepQuiz key={step.key} step={step} state={state} dispatch={dispatch} />
       case 'moodle_activity':
@@ -558,6 +550,7 @@ const WelcomeFlow = ({
                   nextLabel={nextLabel}
                   noteId={noteId}
                   suitcase={suitcase}
+                  passport={{ courseName, live: mode !== 'preview' && !simulation }}
                 />
               ) : (
                 <>
