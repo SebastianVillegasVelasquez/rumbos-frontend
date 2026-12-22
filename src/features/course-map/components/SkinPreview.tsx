@@ -1,4 +1,4 @@
-import { Stage, Layer } from 'react-konva'
+import { Stage, Layer } from '../../../lib/konva.ts'
 import BubbleVisual from './BubbleVisual.tsx'
 import type { SkinConfig } from '../data/types.ts'
 import type { VisualState } from '../visualState.ts'

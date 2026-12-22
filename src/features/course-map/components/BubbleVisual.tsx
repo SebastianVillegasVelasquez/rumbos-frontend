@@ -1,7 +1,16 @@
 import { useHostOverlayOpen } from '../../embed/hostOverlay.ts'
 import { useEffect, useRef, useState } from 'react'
-import { Circle, Group, Image as KonvaImage, Line, RegularPolygon, Rect, Text } from 'react-konva'
-import Konva from 'konva'
+import type Konva from 'konva'
+import {
+  konva,
+  Circle,
+  Group,
+  Image as KonvaImage,
+  Line,
+  RegularPolygon,
+  Rect,
+  Text,
+} from '../../../lib/konva.ts'
 import useImage from 'use-image'
 import type { BubbleVisualProps } from '../types/course-props.types.ts'
 import { clampRelative, toDesignSpace, toRelativeSpace } from '../coordinates.ts'
@@ -265,7 +274,7 @@ const BubbleVisual = ({
     const group = groupRef.current
     if (!group || animationsOff || prefersReducedMotion()) return
     const to = (x: number, onFinish?: () => void) =>
-      new Konva.Tween({ node: group, x, duration: 0.07, onFinish }).play()
+      new konva.Tween({ node: group, x, duration: 0.07, onFinish }).play()
     to(posX - 7, () => to(posX + 7, () => to(posX)))
   }
   const press = onClick ?? (order !== undefined && visualState === 'locked' ? shake : undefined)
@@ -274,12 +283,12 @@ const BubbleVisual = ({
     if (!isHovered) return
     const group = groupRef.current
     if (!group) return
-    const tween = new Konva.Tween({
+    const tween = new konva.Tween({
       node: group,
       scaleX: HOVER_SCALE,
       scaleY: HOVER_SCALE,
       duration: tweenDuration(0.12),
-      easing: Konva.Easings.EaseOut,
+      easing: konva.Easings.EaseOut,
     })
     tween.play()
     return () => tween.destroy()
@@ -298,29 +307,29 @@ const BubbleVisual = ({
     const baseRadius = skin.kind === 'procedural' ? skin.size / 2 : skin.size / 2
     ring.radius(baseRadius)
     ring.opacity(0.8)
-    const ringTween = new Konva.Tween({
+    const ringTween = new konva.Tween({
       node: ring,
       radius: baseRadius * 1.8,
       opacity: 0,
       duration: 0.5,
-      easing: Konva.Easings.EaseOut,
+      easing: konva.Easings.EaseOut,
       onFinish: () => setIsPulsing(false),
     })
     ringTween.play()
 
-    const bounceOut = new Konva.Tween({
+    const bounceOut = new konva.Tween({
       node: group,
       scaleX: PULSE_SCALE,
       scaleY: PULSE_SCALE,
       duration: 0.15,
-      easing: Konva.Easings.EaseOut,
+      easing: konva.Easings.EaseOut,
       onFinish: () => {
-        new Konva.Tween({
+        new konva.Tween({
           node: group,
           scaleX: isHovered ? HOVER_SCALE : 1,
           scaleY: isHovered ? HOVER_SCALE : 1,
           duration: 0.25,
-          easing: Konva.Easings.EaseOut,
+          easing: konva.Easings.EaseOut,
         }).play()
       },
     })
@@ -350,12 +359,12 @@ const BubbleVisual = ({
     onHoverChange?.(false)
     const group = groupRef.current
     if (group && !isPulsing) {
-      new Konva.Tween({
+      new konva.Tween({
         node: group,
         scaleX: 1,
         scaleY: 1,
         duration: tweenDuration(0.12),
-        easing: Konva.Easings.EaseOut,
+        easing: konva.Easings.EaseOut,
       }).play()
     }
     const stage = e.target.getStage()

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Layer } from 'react-konva'
-import Konva from 'konva'
+import type Konva from 'konva'
+import { konva, Layer } from '../lib/konva.ts'
 import { sharedTicker } from '../features/course-map/viewport/ticker.ts'
 import type { DesignSize } from '../features/course-map/coordinates.ts'
 import type { QualityTier } from './quality.ts'
@@ -27,17 +27,17 @@ export const SkyLayer = ({ designSize, tier }: { designSize: DesignSize; tier: Q
     if (!layer || !stage) return
 
     const clouds = CLOUDS.map((c) => {
-      const node = new Konva.Group({ scaleX: c.scale, scaleY: c.scale, opacity: 0.55 })
+      const node = new konva.Group({ scaleX: c.scale, scaleY: c.scale, opacity: 0.55 })
       for (const [x, y, radius] of [
         [0, 6, 22],
         [26, -4, 30],
         [56, 6, 24],
       ])
-        node.add(new Konva.Circle({ x, y, radius, fill: '#ffffff' }))
+        node.add(new konva.Circle({ x, y, radius, fill: '#ffffff' }))
       return { ...c, node, flaps: false }
     })
     const birds = BIRDS.map((b) => {
-      const node = new Konva.Line({
+      const node = new konva.Line({
         points: [-12, 0, -5, -6, 0, 0, 5, -6, 12, 0],
         tension: 0.3,
         stroke: '#12284a',
