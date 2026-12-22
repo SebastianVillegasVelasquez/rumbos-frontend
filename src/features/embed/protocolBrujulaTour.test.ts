@@ -24,6 +24,8 @@ const init = (extra: Record<string, unknown> = {}) =>
     locale: 'es',
     courseId: 7,
     courseName: null,
+    userName: null,
+    courseCompletedAt: null,
     assertion: 'a.b.c',
     state,
     ...extra,

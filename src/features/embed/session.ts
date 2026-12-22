@@ -2,7 +2,7 @@ import { courseMapApi } from '../course-map/data/index.ts'
 import { ApiError, setAuthHooks } from '../course-map/data/client.ts'
 import type { AuthRole, LaunchResult } from '../course-map/data/types.ts'
 import type { HostBridge } from './hostBridge.ts'
-import { setHostCourseName } from './hostCourse.ts'
+import { setHostCourseName, setHostHolder } from './hostCourse.ts'
 import {
   clearHostActivities,
   setHostActivities,
@@ -138,6 +138,7 @@ export const createEmbedSession = (bridge: HostBridge): EmbedSession => {
       setAuthHooks({ getToken: () => token, refresh })
       setHostState(message.state)
       setHostCourseName(message.courseName)
+      setHostHolder(message)
       setHostCapabilities(message.capabilities)
       setHostPreferences(message.preferences)
       setPhase({ name: 'ready', role: result.role, courseId: result.courseId, mode: message.mode })
