@@ -1,0 +1,268 @@
+/* The closing flow's passport (features/welcome/flow/PassportStamp.tsx). It has its own paper
+   and ink colors, like a printed document, whatever the level theme is. */
+.passport-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #0f1f38e6;
+}
+.passport {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 900px;
+  height: min(660px, 100%);
+  overflow: hidden;
+  border-top: 6px solid #ffc425;
+  border-radius: 24px;
+  background: #f5f2ee;
+  color: #12284a;
+  box-shadow: 0 30px 80px #0008;
+}
+/* The accessibility buttons float at the right edge in fullscreen: keep clear of them. */
+:root:has([data-display-prefs]) .passport {
+  padding-right: 2.75rem;
+}
+.passport > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 4px 24px;
+}
+.passport > header h2 {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.passport-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 22px 6px;
+}
+.passport > footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid #12284a;
+  background: #ede9e3;
+}
+.passport-book {
+  container-type: inline-size;
+  flex: none;
+  width: 100%;
+  max-width: 800px;
+  padding: 12px;
+  border-radius: 20px;
+  background: #12284a;
+  box-shadow:
+    inset 0 0 0 5px #12284a,
+    inset 0 0 0 7px #ffc42566,
+    0 9px 0 #0b1a33,
+    0 18px 30px #0004;
+}
+.passport-book.is-hit {
+  animation: passport-shake 0.24s 0.65s;
+}
+.passport-pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.passport-page {
+  min-height: 340px;
+  padding: 22px 28px;
+  background: repeating-linear-gradient(115deg, #12284a08 0 2px, #0000 2px 9px), #fffdf8;
+  overflow-wrap: anywhere;
+}
+.passport-holder {
+  border-right: 2px solid #12284a22;
+  box-shadow: inset -22px 0 24px -18px #12284a40;
+}
+.passport-stamps {
+  text-align: center;
+  box-shadow: inset 22px 0 24px -18px #12284a40;
+}
+.passport-brand {
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.passport-kicker {
+  margin: 2px 0 14px;
+  color: #3b4592;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+.passport-label {
+  display: block;
+  color: #b5432f;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.passport-stamps .passport-label {
+  color: #3b4592;
+}
+.passport-value {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.passport-row {
+  display: flex;
+  gap: 28px;
+}
+.passport-slot {
+  position: relative;
+  width: min(220px, 72%);
+  aspect-ratio: 1;
+  margin: 8px auto 0;
+}
+.passport-slot::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 3px dashed #12284a55;
+  border-radius: 50%;
+}
+.passport-here {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24%;
+  color: #12284a99;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.passport-ink {
+  position: absolute;
+  inset: 0;
+  color: #3b4592;
+  opacity: 0.92;
+  rotate: -8deg;
+  mix-blend-mode: multiply;
+  animation: passport-press 0.18s 0.65s ease-out backwards;
+}
+.passport-ink img,
+.passport-ink svg,
+.passport-stamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.passport-band {
+  fill: #fffdf8;
+}
+.passport-drop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110px;
+  height: 114px;
+  margin: -114px 0 0 -55px;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 8px #0004);
+  animation:
+    passport-fall 0.65s cubic-bezier(0.55, 0, 0.9, 0.5) forwards,
+    passport-lift 0.52s 0.81s ease-out forwards;
+}
+.passport-tool {
+  width: 100%;
+  height: 100%;
+}
+.passport-message {
+  min-height: 26px;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+@keyframes passport-fall {
+  from {
+    opacity: 0;
+    transform: translateY(-220px) rotate(-12deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes passport-lift {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-130px) rotate(6deg);
+  }
+}
+@keyframes passport-press {
+  from {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+@keyframes passport-shake {
+  30% {
+    translate: -2px 3px;
+  }
+  60% {
+    translate: 2px -1px;
+  }
+}
+@container (max-width: 620px) {
+  .passport-pages {
+    grid-template-columns: 1fr;
+  }
+  .passport-page {
+    min-height: 0;
+    padding: 16px 20px;
+  }
+  .passport-holder {
+    border-right: 0;
+    border-bottom: 2px dashed #12284a22;
+    box-shadow: none;
+  }
+  .passport-value {
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+  }
+  .passport-brand,
+  .passport-kicker {
+    display: none;
+  }
+  .passport-slot {
+    width: min(150px, 55%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .passport-book,
+  .passport-ink,
+  .passport-drop {
+    animation: none !important;
+  }
+}

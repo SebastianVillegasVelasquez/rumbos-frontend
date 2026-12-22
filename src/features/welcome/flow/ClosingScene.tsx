@@ -16,6 +16,7 @@ import type { WelcomeStep } from '../../course-map/data/types.ts'
 import { BagList } from './BagList.tsx'
 import { ICONS, KEEPSAKES, kindOf } from './closingKinds.ts'
 import { closingRoad, ROAD_BOX } from './closingRoad.ts'
+import { PassportStamp } from './PassportStamp.tsx'
 import type { FlowEvent, FlowState } from './flowReducer.ts'
 import { burst, calm, useFlowGame } from './game.ts'
 import { stepperSegments } from './stepperModel.ts'
@@ -141,6 +142,8 @@ interface ClosingSceneProps {
   noteId: string
   // What the student has put in the suitcase, and the way to put one more.
   suitcase: SuitcaseView
+  // What the passport of a stamp step prints, and whether it reads the student's result.
+  passport: { courseName: string; live: boolean }
 }
 
 // The closing flow as a road home: one stop per step, the flag at the end. A stop
@@ -160,6 +163,7 @@ export const ClosingScene = ({
   nextLabel,
   noteId,
   suitcase,
+  passport,
 }: ClosingSceneProps) => {
   const index = state.index
   const step = steps[index]
@@ -467,7 +471,23 @@ export const ClosingScene = ({
         <Hiker />
       </div>
 
-      {up && kind !== 'welcome' && (
+      {up && step.type === 'stamp' && (
+        <PassportStamp
+          key={`passport-${step.key}`}
+          step={step}
+          title={title}
+          {...passport}
+          nextLabel={nextLabel}
+          canNext={canNext}
+          noteId={noteId}
+          status={status}
+          onNext={advance}
+          closeLabel={words.close}
+          onClose={closeSheet}
+        />
+      )}
+
+      {up && kind !== 'welcome' && step.type !== 'stamp' && (
         <div className="cv-veil">
           {view === 'reveal' ? (
             <button type="button" className="cv-reveal" autoFocus onClick={open}>
