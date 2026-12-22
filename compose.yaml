@@ -13,7 +13,7 @@ services:
         VITE_SHOW_BUNDLED_BACKGROUNDS: ${VITE_SHOW_BUNDLED_BACKGROUNDS}
         RUMBOS_BUILD_COMMIT: ${RUMBOS_BUILD_COMMIT:-unknown}
     expose:
-      - 8080
+      - 80
     networks:
       - rumbos-network
 
