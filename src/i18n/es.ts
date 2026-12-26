@@ -510,6 +510,7 @@ export const es = {
       quiz: 'Evaluación',
       assessment: 'Evaluación',
       moodle_activity: 'Actividad',
+      shared_module: 'Módulo 0',
       route: 'Ruta',
       stamp: 'Sello',
     },
@@ -560,6 +561,34 @@ export const es = {
       assessment: 'Termina la evaluación para continuar.',
       activity: 'Abre la actividad y ciérrala para continuar.',
       certificate: 'Abre el certificado y ciérralo para continuar.',
+      module: 'Completa el Módulo 0 para continuar.',
+    },
+    // The shared first module, done once per student in the whole Academia.
+    sharedModule: {
+      gate: 'Módulo 0',
+      gateOpen: 'Camino abierto',
+      pillarsLabel: 'Los pilares transversales',
+      pillars: {
+        sustainability: 'Turismo sostenible',
+        culture: 'Cultura y accesibilidad',
+        coexistence: 'Convivencia',
+      },
+      once: 'Se hace una sola vez',
+      lead: 'Tres pilares sostienen todos los cursos de la Academia. Conócelos antes de empezar tu viaje: no tendrás que repetirlos en otro curso.',
+      leadDone: 'Los tres pilares ya sostienen tu viaje. No tendrás que repetirlos en otro curso.',
+      open: 'Empezar el Módulo 0',
+      resume: 'Seguir con el Módulo 0',
+      reopen: 'Verlo otra vez',
+      check: 'Comprobar de nuevo',
+      messages: {
+        pending: 'Se abre sobre esta pantalla. Al terminarlo, ciérralo y sigue tu camino.',
+        unfinished: 'Todavía no está completo. Recórrelo hasta el final y vuelve aquí.',
+        failed: 'No quedó aprobado. Ábrelo de nuevo e inténtalo otra vez.',
+        done: 'Módulo 0 completado.',
+        untracked: 'Puedes verlo ahora. En este curso no se registra si lo terminaste.',
+        restricted: 'El Módulo 0 aún no está disponible para ti. Puedes continuar.',
+        missing: 'El Módulo 0 no está disponible en este curso. Puedes continuar.',
+      },
     },
     // The step that opens an activity of the Moodle course (contract v5.11).
     activity: {
@@ -1292,6 +1321,7 @@ export const es = {
         quiz: 'Evaluación de Moodle',
         assessment: 'Evaluación de Rumbos (check-in)',
         moodle_activity: 'Actividad de Moodle',
+        shared_module: 'Módulo 0 (una sola vez por estudiante)',
         route: 'Ruta de viaje',
         stamp: 'Sello de pasaporte',
       },
@@ -1303,6 +1333,7 @@ export const es = {
         quiz: 'Evaluación',
         assessment: 'Evaluación de entrada',
         moodle_activity: 'Actividad',
+        shared_module: 'Pilares transversales',
         route: 'Ruta de viaje',
         stamp: 'Sello del pasaporte',
       },
@@ -1357,6 +1388,7 @@ export const es = {
         quiz_too_many: 'Un flujo puede tener hasta 3 evaluaciones.',
         welcome_exists: 'Ya hay un mensaje de bienvenida.',
         assessment_exists: 'Un flujo puede tener una sola evaluación.',
+        module_exists: 'La bienvenida ya tiene el Módulo 0.',
       },
       stepLabel: (n: number, type: string, title: string) => `Paso ${n}: ${type}, ${title}`,
       moveUp: 'Subir paso',
@@ -1459,6 +1491,18 @@ export const es = {
           'Si no se puede conectar, el estudiante puede continuar sin hacerla; queda registrado.',
       },
       // The step that opens an activity of the Moodle course.
+      sharedModule: {
+        pick: 'Paquete SCORM del Módulo 0',
+        placeholder: 'Elige el paquete SCORM del Módulo 0.',
+        hint: 'Quien ya lo completó en cualquier curso no verá este paso. Para eso, su «Número ID» en Moodle debe ser el mismo en todos los cursos (U0M1S).',
+        empty: 'Este curso no tiene paquetes SCORM. Agrega el Módulo 0 al curso en Moodle.',
+        missing:
+          'Este paquete no está en el curso. Si duplicaste o restauraste el curso, elígelo de nuevo: los números cambian.',
+        hidden:
+          'Este paquete está oculto para los estudiantes, así que el paso no les pedirá completarlo. Hazlo visible en Moodle.',
+        untracked:
+          'Este paquete no registra finalización, así que el paso no puede saber quién lo terminó. Actívala en Moodle.',
+      },
       activity: {
         pick: 'Actividad del curso',
         pickPlaceholder: 'Elige una actividad',

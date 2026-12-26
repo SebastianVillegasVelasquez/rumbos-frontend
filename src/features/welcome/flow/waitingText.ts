@@ -23,6 +23,8 @@ export const waitingText = (state: FlowState, certificate = false): string | nul
       return text.waiting.assessment
     case 'activity':
       return certificate ? text.waiting.certificate : text.waiting.activity
+    case 'module':
+      return text.waiting.module
     default:
       return null
   }

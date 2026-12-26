@@ -167,7 +167,7 @@ export const createFlowState = (
 // ---- Gating -------------------------------------------------------------------
 
 export type WaitingFor =
-  'route' | 'time' | 'ack' | 'quiz' | 'assessment' | 'activity' | 'time-and-ack'
+  'route' | 'time' | 'ack' | 'quiz' | 'assessment' | 'activity' | 'module' | 'time-and-ack'
 
 export interface Gate {
   // The step's own condition is met (or it needs none).
@@ -236,6 +236,13 @@ export const gateOf = (state: FlowState, index: number = state.index): Gate => {
       if (!satisfied) waitingFor = 'activity'
       break
     }
+    case 'shared_module':
+      // Done only by Moodle's word (`module-done`), which the check below reads. An editor is
+      // usually not a student, so nothing of theirs would ever confirm it.
+      satisfied = state.editor
+      if (satisfied) method = 'fallback'
+      else waitingFor = 'module'
+      break
     case 'quiz': {
       const gate = quizOf(state, step.key)
       if (gate.kind === 'unavailable') {
@@ -299,6 +306,8 @@ export type FlowEvent =
   | { type: 'activity-seen' }
   // "Continuar de todos modos": leave the activity step with a recorded fallback.
   | { type: 'activity-escape' }
+  // Moodle says the shared module of the current step is complete.
+  | { type: 'module-done' }
   // The content of the current step cannot be served.
   | { type: 'unavailable' }
   | { type: 'next' }
@@ -359,6 +368,17 @@ export const flowReducer = (state: FlowState, event: FlowEvent): FlowState => {
       }
       return flowReducer(escaped, { type: 'next' })
     }
+    case 'module-done':
+      if (step.type !== 'shared_module' || state.mode !== 'normal' || isDone(state, step))
+        return state
+      // Recorded now, not at "Continuar": it is a fact already.
+      return {
+        ...state,
+        done: replaceRecord(state.done, step.key, {
+          revision: step.revision,
+          method: 'completed' as const,
+        }),
+      }
     case 'assessment-done': {
       if (step.type !== 'assessment' || state.mode === 'review') return state
       // Recorded now, not at "Continuar": the attempt is over, and closing the tab on
@@ -388,7 +408,10 @@ export const flowReducer = (state: FlowState, event: FlowEvent): FlowState => {
       if (event.type === 'skip' && !gate.canSkip) return state
       // Done only when the step's own condition was met; a skipped optional step
       // leaves no record. Review records nothing.
-      const record = event.type === 'next' && gate.satisfied && state.mode !== 'review'
+      // A shared module that could not be confirmed is asked for again on the next visit.
+      const unconfirmed = step.type === 'shared_module' && gate.method === 'unavailable'
+      const record =
+        event.type === 'next' && gate.satisfied && !unconfirmed && state.mode !== 'review'
       const done =
         record && !isDone(state, step)
           ? replaceRecord(state.done, step.key, { revision: step.revision, method: gate.method })

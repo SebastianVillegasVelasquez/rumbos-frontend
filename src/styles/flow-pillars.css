@@ -1,0 +1,233 @@
+/* The shared first module: a gate on three pillars. They rise from the ground when the step
+   opens, stand in pale stone while the module is pending, and fill with their own colour when
+   Moodle says it is done. The colours of the pillars are the Academia's, not the map's theme. */
+.flow-world .flow-card[data-step='shared_module'] {
+  background: linear-gradient(#9fd4f5, #fff0d2 72%, #f7e4b4);
+}
+.pillar-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+}
+
+.pillar-gate {
+  --rise: clamp(150px, 34vh, 300px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.pillar-beam {
+  position: relative;
+  z-index: 1;
+  border: 3px solid var(--color-ink);
+  border-radius: 14px 14px 6px 6px;
+  padding: clamp(6px, 1.4vh, 12px) 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2.8vh, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow: 0 6px 0 var(--color-ink);
+  transition: background-color 0.5s 0.7s;
+  animation: pillar-beam-in 0.55s 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.is-lit .pillar-beam {
+  background: var(--color-accent);
+}
+.pillar-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.8vw, 26px);
+  padding: 6px clamp(6px, 1.6vw, 22px) 0;
+}
+.pillar {
+  display: flex;
+  height: var(--rise);
+  overflow: hidden;
+}
+.pillar[data-pillar='sustainability'] {
+  --pillar: #6cb33f;
+}
+.pillar[data-pillar='culture'] {
+  --pillar: #0093d0;
+  --late: 0.14s;
+}
+.pillar[data-pillar='coexistence'] {
+  --pillar: #a21984;
+  --late: 0.28s;
+}
+.pillar-shaft {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 18px);
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  border-block-width: 0;
+  padding: 10px 6px;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 16px, #12284a14 16px 19px),
+    color-mix(in srgb, var(--pillar) 20%, #fffdf8);
+  animation: pillar-rise 0.7s var(--late, 0s) cubic-bezier(0.2, 1.1, 0.4, 1) backwards;
+}
+/* The colour climbs the shaft. */
+.pillar-shaft::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(90deg, #0000 0 16px, #fff3 16px 19px), var(--pillar);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.9s var(--late, 0s) cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.is-lit .pillar-shaft::before {
+  transform: none;
+}
+.pillar-medal {
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 9vh, 76px);
+  aspect-ratio: 1;
+  border: 3px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: color-mix(in srgb, var(--pillar) 80%, #12284a);
+  box-shadow: 0 4px 0 var(--color-ink);
+}
+.pillar-medal > svg {
+  width: 54%;
+  height: 54%;
+}
+.pillar-name {
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: clamp(0.75rem, 2vh, 1rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.pillar-floor {
+  height: 16px;
+  border: 3px solid var(--color-ink);
+  border-radius: 6px;
+  background: #f3dcae;
+  box-shadow: 0 6px 0 var(--color-ink);
+}
+@keyframes pillar-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes pillar-beam-in {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 2vh, 18px);
+  border: 2px solid var(--color-ink);
+  border-radius: 24px;
+  padding: clamp(14px, 2.6vh, 28px) clamp(16px, 2vw, 30px);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 7px 0 var(--color-ink);
+}
+.pillar-once {
+  border-radius: var(--radius-pill);
+  padding: 4px 14px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.pillar-lead {
+  font-size: clamp(1rem, 2.6vh, 1.25rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (max-width: 799px) {
+  .pillar-scene {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .pillar-gate {
+    --rise: clamp(120px, 23vh, 190px);
+  }
+  .pillar-shaft {
+    padding-inline: 3px;
+  }
+  .pillar-name {
+    padding-inline: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pillar-shaft,
+  .pillar-beam {
+    animation: none;
+  }
+  .pillar-shaft::before,
+  .pillar-beam {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .is-lit .pillar-beam {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* The button that opens the module stays in sight: the pillars give up their height for it. */
+@media (max-width: 799px) and (max-height: 760px) {
+  .pillar-scene {
+    gap: 16px;
+  }
+  .pillar-gate {
+    --rise: 98px;
+  }
+  .pillar-beam {
+    padding-block: 3px;
+  }
+  .pillar-shaft {
+    gap: 6px;
+    padding-block: 6px;
+  }
+  .pillar-medal {
+    width: 38px;
+  }
+  .pillar-card {
+    gap: 9px;
+    padding: 12px 14px;
+  }
+  .pillar-lead {
+    line-height: 1.35;
+  }
+}
+@media (min-width: 800px) and (max-height: 600px) {
+  .pillar-gate {
+    --rise: clamp(100px, 25vh, 140px);
+  }
+}
+/* A small phone inside Moodle, whose full-screen bar takes 60px more. The lead says "once" too. */
+@media (max-width: 799px) and (max-height: 620px) {
+  .pillar-once {
+    display: none;
+  }
+}

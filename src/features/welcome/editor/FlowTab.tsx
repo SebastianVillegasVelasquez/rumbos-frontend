@@ -69,6 +69,7 @@ import {
   StampEditor,
   VideoEditor,
   WelcomeEditor,
+  SharedModuleEditor,
 } from './StepEditors.tsx'
 import { WelcomeTab } from './WelcomeTab.tsx'
 
@@ -681,6 +682,9 @@ const StepCard = ({
           )}
           {step.type === 'moodle_activity' && (
             <ActivityEditor step={step} onChange={patch} problems={problems} />
+          )}
+          {step.type === 'shared_module' && (
+            <SharedModuleEditor step={step} onChange={patch} problems={problems} />
           )}
           {step.type === 'quiz' && (
             <QuizEditor step={step} onChange={patch} problems={problems} activities={activities} />

@@ -42,6 +42,7 @@ import { StepAssessment, type Launch } from './StepAssessment.tsx'
 import { StepPreviewExam } from './StepPreviewExam.tsx'
 import { FlowGameProvider, GameControls } from './GameHud.tsx'
 import { BoardingPass, StepRoute } from './StepExtras.tsx'
+import { StepSharedModule } from './StepSharedModule.tsx'
 import { StepSimulatedExam } from './StepSimulatedExam.tsx'
 import type { FlowSimulation } from './flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
@@ -364,6 +365,8 @@ const WelcomeFlow = ({
         return null
       case 'quiz':
         return <StepQuiz key={step.key} step={step} state={state} dispatch={dispatch} />
+      case 'shared_module':
+        return <StepSharedModule key={step.key} step={step} state={state} dispatch={dispatch} />
       case 'moodle_activity':
         return (
           <StepActivity

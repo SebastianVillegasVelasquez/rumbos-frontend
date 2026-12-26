@@ -402,3 +402,25 @@ its button label names the button that leaves the result), `exhausted` and `rout
 empty is Rumbos' copy. Plain text. `failure` takes `{attempt}`, `{attempts_max}`, `{attempts_left}` and
 `{threshold}`; the other two take none. The congratulations take `{score}` and `{threshold}`, each exam its own
 (`outcome.checkin` or `outcome.final`). A field is offered only if the backend's map has the key.
+
+## The shared module step (`shared_module`)
+
+"Módulo 0 · Pilares transversales" is one SCORM uploaded to every course and done **once per
+student**. The step holds the student until Moodle reports it complete, and is not in the path of
+one who completed it in any course.
+
+- **Welcome only, one per flow.** Fields: `{ type, key, title, mandatory, revision, cmid }`, where
+  `cmid` is this course's copy of the SCORM.
+- **Who decides:** Moodle. `completion: complete` (this course) or `completedElsewhere` (another
+  one, contract v5.17). Opening the package is not enough. Nothing is sent to the backend.
+- **When the flow loads** (`flow/sharedModule.ts`, not again while it is open): done elsewhere, the
+  step leaves the path and is recorded as completed in Moodle; done here, it stays, marked done;
+  hidden, missing or restricted, it leaves the path **without** a record, so it is asked for on the
+  first visit where it can be opened. If no step is left, the flow does not open.
+- **Without completion tracking** nothing can confirm the module, so the step does not hold the
+  student and is asked for again. The editor warns about it.
+- **Editors and previews** are never held.
+- It gates the Rumbos app only. It is not a Moodle access restriction.
+
+To set it up in a course: upload the SCORM with ID number `U0M1S`, completion on "passed or
+completed", available to students (it may be hidden from the course page), and choose it in the step.

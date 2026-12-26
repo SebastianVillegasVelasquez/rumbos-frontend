@@ -125,7 +125,7 @@ export const SHARED_STEP_TYPES = [
 
 // What each flow may contain, in the order the add-step menu lists it.
 export const STEP_TYPES_BY_FLOW: Record<FlowKey, readonly WelcomeStepType[]> = {
-  welcome: ['welcome', ...SHARED_STEP_TYPES, 'quiz', 'assessment', 'route'],
+  welcome: ['welcome', 'shared_module', ...SHARED_STEP_TYPES, 'quiz', 'assessment', 'route'],
   closing: [...SHARED_STEP_TYPES, 'assessment', 'stamp'],
 }
 export const PURPOSE_BY_FLOW: Record<FlowKey, 'check_in' | 'final'> = {
@@ -210,6 +210,7 @@ const validateStep = (
         add('stops', 'step_field_invalid')
       break
     case 'moodle_activity':
+    case 'shared_module':
       // The backend takes any integer above zero and cannot know whether it exists.
       if (!Number.isSafeInteger(step.cmid) || step.cmid <= 0) add('cmid', 'step_field_invalid')
       break
