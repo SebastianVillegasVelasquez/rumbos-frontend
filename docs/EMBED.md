@@ -337,6 +337,14 @@ App to host:
 The app never requests the microphone and does not track the tutor. (Naming follows the existing
 `rumbos:` prefix and `v: 1` rather than the bare `tutor.open` of the brief; see DECISIONS-trainer.md.)
 
+## Contract v5.17 (a shared activity done in another course, additive)
+
+Each activity of the course state may carry `completedElsewhere: true`: the user completed the same
+shared activity (same module type and ID number, from the plugin's `sharedactivities` setting,
+`U0M1S` by default) in **another** course. It is absent otherwise, and always from an older plugin,
+so the app then asks for the module once per course. `completion` still speaks of this course only.
+The `shared_module` step of the welcome uses it; see [WELCOME-FLOW.md](WELCOME-FLOW.md).
+
 ## Contract v5.15 (the file of a resource inside the closing sheet, additive)
 
 A closing step that points at a **file resource** (a PDF, an audiobook, an image) used to ask the host for its
