@@ -29,6 +29,7 @@ const names: NewStepLabels = {
   quiz: 'Q',
   assessment: 'A',
   moodle_activity: 'M',
+  shared_module: 'S',
 }
 const FLOWS: FlowKey[] = ['welcome', 'closing']
 const ALL_TYPES = [
@@ -39,6 +40,7 @@ const ALL_TYPES = [
   'quiz',
   'assessment',
   'moodle_activity',
+  'shared_module',
 ] as const
 const DOCUMENT = 'doc00000-0000-4000-8000-000000000001'
 
@@ -69,7 +71,7 @@ const valid = (
   if (step.type === 'video')
     return { ...step, video: { provider: 'youtube' as const, videoId: 'dQw4w9WgXcQ' } }
   if (step.type === 'pdf') return { ...step, assetId: DOCUMENT }
-  if (step.type === 'moodle_activity') return { ...step, cmid: 41 }
+  if (step.type === 'moodle_activity' || step.type === 'shared_module') return { ...step, cmid: 41 }
   return step
 }
 const validate = (steps: WelcomeStep[], flowKey: FlowKey) =>
@@ -84,7 +86,8 @@ describe('the step types of both flows', () => {
     assert.deepEqual(
       STEP_TYPES_BY_FLOW.closing.filter((type) => type !== 'stamp'),
       STEP_TYPES_BY_FLOW.welcome.filter(
-        (type) => type !== 'welcome' && type !== 'quiz' && type !== 'route'
+        (type) =>
+          type !== 'welcome' && type !== 'quiz' && type !== 'route' && type !== 'shared_module'
       )
     )
   })
@@ -115,7 +118,8 @@ describe('the step types of both flows', () => {
         it('can be added, duplicated, moved and removed like any other', () => {
           const first = valid('html', flowKey)
           const steps = addStep([first], valid(type, flowKey, [first]))
-          if (type === 'welcome') return
+          // Both start at the front (see sharedModule.test.ts for the second).
+          if (type === 'welcome' || type === 'shared_module') return
           assert.equal(canMove(steps, 1, -1), true)
           assert.deepEqual(
             moveStep(steps, 1, -1).map((step) => step.type),

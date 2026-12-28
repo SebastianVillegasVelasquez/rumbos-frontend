@@ -24,6 +24,7 @@ import {
   type VideoWord,
   type VideoQuestion,
   type WelcomeRouteStep,
+  type WelcomeSharedModuleStep,
   type WelcomeStampStep,
 } from '../../course-map/data/types.ts'
 import { API_BASE_URL } from '../../course-map/data/client.ts'
@@ -33,6 +34,7 @@ import { useCertificateCmids } from '../flow/useCertificates.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { useActivityList } from '../../embed/hostActivities.ts'
 import { useHostActivitiesListable } from '../../embed/hostCapabilities.ts'
+import { useHostState } from '../../embed/hostState.ts'
 import { assetsOrigin, htmlStepFrameAttributes } from '../flow/htmlStepDocument.ts'
 import { documentErrorKey, documentTitle, type DocumentErrorKey } from './documentErrors.ts'
 import { applyTemplate, newRouteStop, type TemplateId } from './flowEdit.ts'
@@ -834,6 +836,64 @@ export const QuizEditor = ({
           onChange={(event) => onChange({ outcomeBelow: event.target.value || null })}
         />
       </Field>
+    </>
+  )
+}
+
+// ---- shared module --------------------------------------------------------------------
+
+// The SCORM packages of the course, from the state the host already sent.
+export const SharedModuleEditor = ({
+  step,
+  onChange,
+  problems,
+}: EditorProps<WelcomeSharedModuleStep>) => {
+  const id = useId()
+  const packages = (useHostState()?.activities ?? []).filter((item) => item.modname === 'scorm')
+  const chosen = packages.find((item) => item.cmid === step.cmid)
+  const warning =
+    step.cmid <= 0
+      ? null
+      : !chosen
+        ? text.sharedModule.missing
+        : chosen.availability === 'hidden'
+          ? text.sharedModule.hidden
+          : chosen.completion === 'none'
+            ? text.sharedModule.untracked
+            : null
+  return (
+    <>
+      <Field label={text.sharedModule.pick} htmlFor={id} hint={text.sharedModule.hint}>
+        <Select
+          id={id}
+          value={step.cmid > 0 ? String(step.cmid) : ''}
+          aria-invalid={problems.has('cmid')}
+          onChange={(event) => onChange({ cmid: Number(event.target.value) })}
+        >
+          <option value="" disabled>
+            {text.sharedModule.placeholder}
+          </option>
+          {step.cmid > 0 && !chosen && (
+            <option value={step.cmid}>{text.activity.missingOption(step.cmid)}</option>
+          )}
+          {packages.map((item) => (
+            <option key={item.cmid} value={item.cmid}>
+              {item.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {packages.length === 0 && <p className={hintClass}>{text.sharedModule.empty}</p>}
+      {warning && (
+        <p role="note" className="border-soft rounded-md bg-surface p-2 text-xs font-bold text-ink">
+          {warning}
+        </p>
+      )}
+      {problems.has('cmid') && (
+        <p role="alert" className="text-xs font-bold text-danger">
+          {text.sharedModule.placeholder}
+        </p>
+      )}
     </>
   )
 }

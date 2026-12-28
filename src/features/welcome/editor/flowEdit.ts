@@ -20,11 +20,13 @@ export interface NewStepLabels {
   quiz: string
   assessment: string
   moodle_activity: string
+  shared_module?: string
   route?: string
   stamp?: string
 }
 
-export type AddRefusal = 'too_many' | 'quiz_too_many' | 'welcome_exists' | 'assessment_exists'
+export type AddRefusal =
+  'too_many' | 'quiz_too_many' | 'welcome_exists' | 'assessment_exists' | 'module_exists'
 
 export const canAdd = (steps: readonly WelcomeStep[], type: WelcomeStepType): AddRefusal | null => {
   if (steps.length >= FLOW_LIMITS.stepsMax) return 'too_many'
@@ -34,6 +36,8 @@ export const canAdd = (steps: readonly WelcomeStep[], type: WelcomeStepType): Ad
   // The backend allows one native exam per flow (`assessment_too_many`).
   if (type === 'assessment' && steps.some((step) => step.type === 'assessment'))
     return 'assessment_exists'
+  if (type === 'shared_module' && steps.some((step) => step.type === 'shared_module'))
+    return 'module_exists'
   return null
 }
 
@@ -52,7 +56,7 @@ export const createStep = (
       steps.map((step) => step.key),
       random
     ),
-    title: labels[type] ?? (type === 'route' ? 'Ruta' : 'Sello'),
+    title: labels[type] ?? type,
     mandatory: true,
     revision: 1,
   }
@@ -73,6 +77,7 @@ export const createStep = (
     case 'assessment':
       return { ...common, type, purpose: flowKey === 'closing' ? 'final' : 'check_in' }
     case 'moodle_activity':
+    case 'shared_module':
       // No activity chosen yet: 0 is refused by the validation until the editor picks one.
       return { ...common, type, cmid: 0 }
     case 'route':
@@ -84,9 +89,19 @@ export const createStep = (
   }
 }
 
-// Insert a step: a welcome step starts first (it can be moved), the others at the end.
-export const addStep = (steps: readonly WelcomeStep[], step: WelcomeStep): WelcomeStep[] =>
-  step.type === 'welcome' ? [step, ...steps] : [...steps, step]
+// Insert a step: a welcome step starts first (it can be moved), the shared module right after it
+// (it comes before the course and its check-in), the others at the end.
+export const addStep = (steps: readonly WelcomeStep[], step: WelcomeStep): WelcomeStep[] => {
+  const at =
+    step.type === 'welcome'
+      ? 0
+      : step.type !== 'shared_module'
+        ? steps.length
+        : steps[0]?.type === 'welcome'
+          ? 1
+          : 0
+  return [...steps.slice(0, at), step, ...steps.slice(at)]
+}
 
 export const duplicateStep = (
   steps: readonly WelcomeStep[],

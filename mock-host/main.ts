@@ -15,6 +15,8 @@ interface Row {
   availability: Availability
   info: string
   completion: Completion
+  // Contract v5.17: a shared activity the user completed in another course.
+  elsewhere?: boolean
 }
 
 // The activities the mock API knows (cmids 101-109, all on a level) and some it does not place.
@@ -37,6 +39,8 @@ const rows: Row[] = [
   [115, 'Foro de preguntas', 'forum', 2, 'available', 'none'],
   // The closing's certificate (mod_customcert): a flow step opens it, no level places it.
   [116, 'Certificado de cierre', 'customcert', 4, 'available', 'none'],
+  // The SCORM every course of the Academia shares: the welcome's shared_module step opens it.
+  [117, 'Unidad 0 · Pilares transversales del programa', 'scorm', 1, 'available', 'incomplete'],
 ].map(([cmid, name, modname, sectionId, availability, completion]) => ({
   cmid: cmid as number,
   name: name as string,
@@ -161,6 +165,7 @@ const toHostActivity = (row: Row, availability: string) => ({
   availability,
   availabilityInfo: availability === 'restricted' ? row.info || null : null,
   completion: row.completion,
+  ...(row.elsewhere && { completedElsewhere: true }),
 })
 
 // ---- Messaging --------------------------------------------------------------------
@@ -1039,6 +1044,15 @@ const buildControls = () => {
         pushState()
       }, 600)
     }),
+    // The shared module (v5.17): done in another course, whatever this one says.
+    labelled(
+      'module 0 (117) in another course (v5.17)',
+      select(['not done', 'done'] as const, 'not done', (value) => {
+        const row = rows.find((item) => item.cmid === 117)
+        if (row) row.elsewhere = value === 'done'
+        pushState()
+      })
+    ),
     // The welcome flow (v5.8): what the plugin does with progress, and the quiz.
     labelled(
       'flow progress (v5.8)',

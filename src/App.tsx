@@ -870,7 +870,7 @@ export function AppShell() {
       flowGate.state.status === 'run' ? (
         <LazyWelcomeFlow
           key={`${renderable.id}:${flowGate.state.mode}`}
-          steps={flowSteps}
+          steps={flowGate.state.steps}
           mode={flowGate.state.mode}
           entries={flowGate.state.entries}
           persistence={flowGate.state.persistence}

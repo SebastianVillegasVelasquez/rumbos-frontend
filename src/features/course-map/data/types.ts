@@ -208,6 +208,7 @@ export type WelcomeStepType =
   | 'quiz'
   | 'assessment'
   | 'moodle_activity'
+  | 'shared_module'
   | 'route'
   | 'stamp'
 
@@ -310,6 +311,14 @@ export interface WelcomeMoodleActivityStep extends StepCommon {
   cmid: number
 }
 
+// Welcome flow only: a SCORM that is the same in several courses ("Unidad 0 · Pilares
+// transversales") and is done once per student. `cmid` is this course's copy; whether the student
+// did it, here or in another course, is Moodle's word (see flow/sharedModule.ts).
+export interface WelcomeSharedModuleStep extends StepCommon {
+  type: 'shared_module'
+  cmid: number
+}
+
 // The native check-in (contract v2, /trainer/assessments). It replaces the Moodle quiz
 // step when the editor chooses it; the quiz step stays as the fallback.
 export interface WelcomeAssessmentStep extends StepCommon {
@@ -340,6 +349,7 @@ export type WelcomeStep =
   | WelcomeQuizStep
   | WelcomeAssessmentStep
   | WelcomeMoodleActivityStep
+  | WelcomeSharedModuleStep
   | WelcomeRouteStep
   | WelcomeStampStep
 
