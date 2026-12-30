@@ -19,20 +19,22 @@ export const countWords = (value: string): number =>
     .split(/\s+/)
     .filter((token) => /[\p{L}\p{N}]/u.test(token)).length
 
-const BLANK = /\{([A-Za-z0-9_]+)\}/g
+const BLANK = /\{([A-Za-z0-9_]+)\}|_{6}/g
 
 export interface TemplatePiece {
   kind: 'text' | 'blank'
   value: string
 }
 
-// The template as alternating pieces; blanks are written {id}.
+// The template as alternating pieces. The server writes a blank as `______` and reads its answer
+// as b1, b2, … in order (blank_ids in the backend rubric); {id} names its own.
 export const splitTemplate = (template: string): TemplatePiece[] => {
   const pieces: TemplatePiece[] = []
   let last = 0
+  let unnamed = 0
   for (const match of template.matchAll(BLANK)) {
     if (match.index > last) pieces.push({ kind: 'text', value: template.slice(last, match.index) })
-    pieces.push({ kind: 'blank', value: match[1] })
+    pieces.push({ kind: 'blank', value: match[1] ?? `b${++unnamed}` })
     last = match.index + match[0].length
   }
   if (last < template.length) pieces.push({ kind: 'text', value: template.slice(last) })
