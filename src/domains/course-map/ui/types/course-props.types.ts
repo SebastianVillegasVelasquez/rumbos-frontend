@@ -38,6 +38,8 @@ export interface BubbleVisualProps {
   // is the one to do next.
   order?: number
   isNext?: boolean
+  // The name goes over the stop, for want of room under it.
+  labelAbove?: boolean
   // Editor only: Moodle does not track this activity's completion.
   warning?: boolean
 }

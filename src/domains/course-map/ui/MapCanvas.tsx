@@ -36,7 +36,13 @@ import { ZoomControls } from './canvas/ZoomControls.tsx'
 import { useCelebrations } from './canvas/useCelebrations.ts'
 import { useMapRoute } from './canvas/useMapRoute.ts'
 import { usePathAnimation } from './canvas/usePathAnimation.ts'
-import { computeBaseScale, isPortraitPhoneSize, onScreen } from './viewport/fit.ts'
+import {
+  computeBaseScale,
+  isPortraitPhoneSize,
+  labelFitsBelow,
+  labelOffset,
+  onScreen,
+} from './viewport/fit.ts'
 import {
   BACKGROUND_NODE_NAME,
   MAX_ZOOM,
@@ -543,6 +549,15 @@ export const MapCanvas = ({
                     visualState={visualState}
                     order={studentMap ? orderById.get(bubble.id) : undefined}
                     isNext={bubble.id === nextId}
+                    labelAbove={
+                      studentMap &&
+                      !labelFitsBelow(
+                        placeOf(bubble).y,
+                        labelOffset(skin.size, bubble.id === nextId),
+                        scale,
+                        size.height
+                      )
+                    }
                     skin={skin}
                     icon={iconFor(bubble)}
                     label={getResolvedActivity?.(bubble)?.name ?? bubble.content?.title}

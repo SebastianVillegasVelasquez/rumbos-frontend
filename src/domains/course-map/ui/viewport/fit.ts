@@ -33,3 +33,20 @@ export const onScreen = (
   const point = toDesignSpace({ x: at.x, y: at.y }, design)
   return { x: viewport.x + point.x * viewport.scale, y: viewport.y + point.y * viewport.scale }
 }
+
+const LABEL_GAP = 10
+const LABEL_HEIGHT = 22
+// The strip of the map under "Continuar" and the corner buttons, in pixels.
+const BOTTOM_STRIP = 60
+
+// From a stop's centre to the middle of its name, in stage units.
+export const labelOffset = (skinSize: number, isNext: boolean) =>
+  (skinSize / 2) * (isNext ? 1.5 : 1) + LABEL_GAP
+
+// A map that fits its frame cannot be moved, so a name down there would stay under the buttons.
+export const labelFitsBelow = (
+  stopY: number,
+  offset: number,
+  scale: number,
+  viewportHeight: number
+) => stopY + (offset + LABEL_HEIGHT / 2) * scale <= viewportHeight - BOTTOM_STRIP

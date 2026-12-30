@@ -21,6 +21,7 @@ import type { ImageSkin, ImageSkinState, SkinPalette } from '../../../shared/mod
 import { sharedTicker } from '../../../fx/ticker.ts'
 import { useAnimationQuality } from '../../../fx/quality.ts'
 import { IDLE } from '../../../fx/constants.ts'
+import { labelOffset } from './viewport/fit.ts'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -151,6 +152,7 @@ const BubbleVisual = ({
   warning = false,
   order,
   isNext = false,
+  labelAbove = false,
 }: BubbleVisualProps) => {
   const { x: posX, y: posY } = toDesignSpace({ x, y }, designSize)
   const muted = isMuted(visualState)
@@ -374,6 +376,11 @@ const BubbleVisual = ({
   const showLabel =
     label && (skin.label.mode === 'always' || (skin.label.mode === 'hover' && isHovered))
 
+  const nameOffset = labelOffset(skin.size, isNext)
+  // Art that stands on its point reaches twice as high over it.
+  const standsUp = skin.kind !== 'procedural' && skin.anchor === 'bottom'
+  const nameY = labelAbove ? -nameOffset - (standsUp ? skin.size / 2 : 0) : nameOffset
+
   return (
     <Group
       ref={groupRef}
@@ -471,7 +478,7 @@ const BubbleVisual = ({
         </Group>
       )}
       {(showLabel || (isNext && label)) && (
-        <Group y={(skin.size / 2) * (isNext ? 1.5 : 1) + 10} listening={false}>
+        <Group y={nameY} listening={false}>
           <Rect
             x={-label!.length * 3.4 - 8}
             width={label!.length * 6.8 + 16}
