@@ -239,6 +239,8 @@ export const ClosingScene = ({
     if (picked !== null || (!up && !bagOpen && !reviewing)) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      // So does a document enlarged over the sheet.
+      if (event.target instanceof Element && event.target.closest('[data-own-escape]')) return
       event.stopPropagation()
       setBagOpen(false)
       setReviewing(false)

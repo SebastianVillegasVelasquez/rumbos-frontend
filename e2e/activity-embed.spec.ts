@@ -126,6 +126,39 @@ test.describe('closing sheet: the file inside the page', () => {
     await expect(dialog(page).getByRole('heading', { name: 'Lo que lograste' })).toBeVisible()
   })
 
+  test('the document can be read over the whole app, and closing it goes back to the sheet', async ({
+    page,
+  }, info) => {
+    await studentAtActivity(page, 'on', 'pdf')
+    const small = dialog(page).getByRole('region', { name: 'Documento: Guía de inicio' })
+    await expect(small.getByText('Página 1 de 1. Cartilla')).toBeAttached({ timeout: 15_000 })
+    const before = (await small.boundingBox())!
+    const enlarge = dialog(page).getByRole('button', { name: 'Ampliar', exact: true })
+    await enlarge.click()
+
+    const large = app(page).getByTestId('pdf-large')
+    const pages = large.getByRole('region', { name: 'Documento: Guía de inicio' })
+    await expect(pages.getByText('Página 1 de 1. Cartilla')).toBeAttached({ timeout: 15_000 })
+    await expect(pages).toBeFocused()
+    const frame = (await page.locator('iframe').first().boundingBox())!
+    const after = (await pages.boundingBox())!
+    expect(after.width).toBeGreaterThan(frame.width * 0.95)
+    expect(after.height).toBeGreaterThan(before.height * 1.3)
+    // On a wide screen the page keeps a width that can be read.
+    expect((await large.locator('[data-pdf-page]').boundingBox())!.width).toBeLessThanOrEqual(1024)
+    await page.screenshot({ path: info.outputPath('large.png') })
+
+    // Escape closes the large document only.
+    await page.keyboard.press('Escape')
+    await expect(large).toHaveCount(0)
+    await expect(small).toBeVisible()
+    await expect(enlarge).toBeFocused()
+    await enlarge.click()
+    await large.getByRole('button', { name: 'Reducir' }).click()
+    await expect(large).toHaveCount(0)
+    await expect(done(page)).toBeVisible()
+  })
+
   test('plays an audio file in the sheet and downloads it under its own name', async ({ page }) => {
     await studentAtActivity(page, 'on', 'audio')
     const audio = dialog(page).locator('audio')
