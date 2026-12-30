@@ -1,3 +1,4 @@
+import type { ContinueAction } from '../domain/continueAction.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { subscribeHostBrujulaClosed, subscribeHostTutorClosed } from '../../embed/index.ts'
@@ -91,12 +92,6 @@ export interface TrainerEntry {
   // Editors keep the note on screen; students see it when they press the button.
   persistentNote: boolean
 }
-
-export type ContinueAction =
-  | { kind: 'continue'; label: string; onClick: () => void }
-  | { kind: 'next-level'; onClick: () => void }
-  | { kind: 'done' }
-  | { kind: 'none' }
 
 interface StudentStageProps {
   levelTitle: string
