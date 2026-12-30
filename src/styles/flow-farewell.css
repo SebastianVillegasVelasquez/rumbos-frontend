@@ -181,6 +181,22 @@
 .fw[data-level='B2'] .fw-land {
   height: clamp(90px, 38vh, 420px);
 }
+/* A wide screen shows the scene higher than its box: what stands tall moves out from behind the
+   words, to the side. */
+@container (min-width: 1100px) {
+  .fw-land .fw-summit {
+    translate: 420px 0;
+  }
+  .fw-land .fw-sail {
+    translate: 250px 0;
+  }
+  .fw-land .fw-range {
+    translate: -330px 0;
+  }
+  .fw-land .fw-cable {
+    translate: 0 40px;
+  }
+}
 .fw-sun {
   fill: #ffc425;
 }

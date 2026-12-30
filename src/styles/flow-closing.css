@@ -24,8 +24,16 @@
   animation-duration: 85s;
   animation-delay: -50s;
 }
+/* Not in the drawing, which stretches with the window: the sun stays round. */
 .cv-sun {
-  fill: #ffc425;
+  position: absolute;
+  left: 9%;
+  top: 29%;
+  width: clamp(3.25rem, 7cqw, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffc425;
+  translate: -50% -50%;
 }
 .cv-mountains {
   fill: #a9c3d9;
@@ -217,9 +225,12 @@
   color: var(--color-ink);
   animation: cv-in 0.4s;
 }
-/* The accessibility buttons float at the right edge in fullscreen: keep the sheet clear of them. */
-:root:has([data-display-prefs]) .cv-sheet {
-  padding-right: 2.75rem;
+/* The accessibility buttons float at the right edge in fullscreen: keep the sheet clear of them
+   where its own margin does not. */
+@media (max-width: 1240px) {
+  :root:has([data-display-prefs]) .cv-sheet {
+    padding-right: 2.75rem;
+  }
 }
 .cv-sheet > header,
 .cv-sheet > footer {

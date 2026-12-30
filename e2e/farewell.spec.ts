@@ -135,3 +135,33 @@ test('it fits a phone, upright and on its side', async ({ page }, info) => {
     await screen.screenshot({ path: info.outputPath(`${width}.png`) })
   }
 })
+
+for (const [level, tall] of [
+  ['A2', '.fw-sail'],
+  ['B1', '.fw-range path + path'],
+  ['B2', '.fw-flag'],
+]) {
+  test(`${level}: the scene leaves the words alone in a low, wide window`, async ({
+    page,
+  }, info) => {
+    await finish(page, { level, nextCourseId: 12 })
+    await setFrameSize(page, 1376, 520)
+    const screen = farewell(page)
+    await screen.screenshot({ path: info.outputPath('low.png') })
+    const box = async (selector: string) => (await screen.locator(selector).first().boundingBox())!
+    const scene = await box(tall)
+    for (const selector of [
+      '.fw-message',
+      '.fw-actions button',
+      ...(level === 'B2' ? [] : ['.fw-ticket']),
+    ]) {
+      const words = await box(selector)
+      const apart =
+        scene.x >= words.x + words.width ||
+        scene.x + scene.width <= words.x ||
+        scene.y >= words.y + words.height ||
+        scene.y + scene.height <= words.y
+      expect(apart, `${tall} covers ${selector}`).toBe(true)
+    }
+  })
+}
