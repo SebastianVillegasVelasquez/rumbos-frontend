@@ -68,7 +68,9 @@ describe('stats code is isolated (static)', () => {
       'domains/embed/index.ts',
       'domains/embed/application/session.ts',
       'app/embed/EmbedRoot.tsx',
-      'app/App.tsx',
+      'app/level/useHeat.ts',
+      'app/level/MapPane.tsx',
+      'app/level/editorSections.tsx',
     ])
     const importers = files
       .filter((path) => !statsCode.includes(path))
