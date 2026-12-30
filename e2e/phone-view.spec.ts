@@ -82,3 +82,37 @@ test('the closing on a phone: header in place, a wide button, no sideways scroll
   await expect(save).toBeHidden()
   await fits(page)
 })
+
+const openWelcome = async (page: Page, steps: object[]) => {
+  const welcome = {
+    enabled: true,
+    title: null,
+    message: null,
+    video: null,
+    playOnEnter: null,
+    show: 'always',
+    steps,
+  }
+  await page.goto('/mock-host/index.html')
+  await page.locator('label:has-text("frame") select').first().selectOption('phone')
+  const input = page.locator('label:has-text("app URL") input')
+  const current = await input.inputValue()
+  await input.fill(
+    `${current.split('?')[0]}?mockStableIds=1&mockWelcomeJson=${encodeURIComponent(JSON.stringify(welcome))}`
+  )
+  await page.getByRole('button', { name: '(Re)load app' }).click()
+  await app(page).getByRole('button', { name: /^1/ }).first().click()
+  await expect(app(page).locator('.flow-card[data-step]')).toBeVisible({ timeout: 15_000 })
+}
+
+test('the text of a formatted-text step starts right under its title', async ({ page }, info) => {
+  await openWelcome(page, [note('welcnote01', 'Recomendaciones')])
+  const card = app(page).locator('.flow-card[data-step="html"]')
+  const title = (await card.getByRole('heading', { name: 'Recomendaciones' }).boundingBox())!
+  const frame = card.locator('.flow-frame')
+  const text = (await frame.boundingBox())!
+  expect(text.y - (title.y + title.height)).toBeLessThan(60)
+  // And it takes the room that is left.
+  expect(text.height).toBeGreaterThan(240)
+  await page.locator('#frame-wrap iframe').screenshot({ path: info.outputPath('text.png') })
+})
