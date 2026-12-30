@@ -35,6 +35,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Dependency rules
+        run: pnpm lint:deps
+
       - name: Unit tests
         run: pnpm test
 

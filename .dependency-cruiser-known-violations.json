@@ -1,0 +1,739 @@
+[
+  {
+    "type": "dependency",
+    "from": "src/features/assessment/closingJourney.ts",
+    "to": "src/features/welcome/flow/certificate.ts",
+    "unresolvedTo": "../welcome/flow/certificate.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "assessment-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/assessment/closingResume.ts",
+    "to": "src/features/welcome/flow/certificate.ts",
+    "unresolvedTo": "../welcome/flow/certificate.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "assessment-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/assessment/closingResume.ts",
+    "to": "src/features/welcome/flow/flowReducer.ts",
+    "unresolvedTo": "../welcome/flow/flowReducer.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "assessment-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/assessment/useClosingProgress.ts",
+    "to": "src/features/welcome/flow/flowPersistence.ts",
+    "unresolvedTo": "../welcome/flow/flowPersistence.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "assessment-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/assessment/useClosingProgress.ts",
+    "to": "src/features/welcome/flow/flowReducer.ts",
+    "unresolvedTo": "../welcome/flow/flowReducer.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "assessment-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/ContentBlocks.tsx",
+    "to": "src/features/course-map/data/assets.ts",
+    "unresolvedTo": "../course-map/data/assets.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/editor/BlocksEditor.tsx",
+    "to": "src/features/course-map/data/assets.ts",
+    "unresolvedTo": "../../course-map/data/assets.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/editor/ContentImagePicker.tsx",
+    "to": "src/features/course-map/components/background/AssetLibrary.tsx",
+    "unresolvedTo": "../../course-map/components/background/AssetLibrary.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/editor/ContentImagePicker.tsx",
+    "to": "src/features/course-map/components/background/AssetUploader.tsx",
+    "unresolvedTo": "../../course-map/components/background/AssetUploader.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/editor/ContentImagePicker.tsx",
+    "to": "src/features/course-map/data/types.ts",
+    "unresolvedTo": "../../course-map/data/types.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/useAuthFeatures.ts",
+    "to": "src/features/course-map/data/index.ts",
+    "unresolvedTo": "../course-map/data/index.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/useAuthFeatures.ts",
+    "to": "src/features/course-map/data/queryKeys.ts",
+    "unresolvedTo": "../course-map/data/queryKeys.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/useAuthFeatures.ts",
+    "to": "src/features/course-map/data/types.ts",
+    "unresolvedTo": "../course-map/data/types.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/useAuthFeatures.ts",
+    "to": "src/features/embed/EmbedContext.ts",
+    "unresolvedTo": "../embed/EmbedContext.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/videoPlaceholder.ts",
+    "to": "src/features/welcome/videoControls.ts",
+    "unresolvedTo": "../welcome/videoControls.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/content/widget/WidgetFrame.tsx",
+    "to": "src/features/course-map/data/client.ts",
+    "unresolvedTo": "../../course-map/data/client.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "content-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/CongratulationsEditor.tsx",
+    "unresolvedTo": "../../assessment/editor/CongratulationsEditor.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/JourneyTextsEditor.tsx",
+    "unresolvedTo": "../../assessment/editor/JourneyTextsEditor.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/settingsIssues.ts",
+    "unresolvedTo": "../../assessment/editor/settingsIssues.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/SettingsIssues.tsx",
+    "unresolvedTo": "../../assessment/editor/SettingsIssues.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/trainingForm.ts",
+    "unresolvedTo": "../../assessment/editor/trainingForm.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/TrainingTab.tsx",
+    "unresolvedTo": "../../assessment/editor/TrainingTab.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/useAssessmentForms.ts",
+    "unresolvedTo": "../../assessment/editor/useAssessmentForms.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/assessment/editor/useSettingsIssues.ts",
+    "unresolvedTo": "../../assessment/editor/useSettingsIssues.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/audio/editor/audioErrors.ts",
+    "unresolvedTo": "../../audio/editor/audioErrors.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/audio/editor/MusicTab.tsx",
+    "unresolvedTo": "../../audio/editor/MusicTab.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/editor-shell/SubNavLayout.tsx",
+    "unresolvedTo": "../../editor-shell/SubNavLayout.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/embed/EmbedContext.ts",
+    "unresolvedTo": "../../embed/EmbedContext.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/view3d/editor/View3dTab.tsx",
+    "unresolvedTo": "../../view3d/editor/View3dTab.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/AppearanceStudio.tsx",
+    "to": "src/features/welcome/editor/FlowTab.tsx",
+    "unresolvedTo": "../../welcome/editor/FlowTab.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/BubbleVisual.tsx",
+    "to": "src/features/embed/hostOverlay.ts",
+    "unresolvedTo": "../../embed/hostOverlay.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/CourseLevels.tsx",
+    "to": "src/features/embed/EmbedContext.ts",
+    "unresolvedTo": "../../embed/EmbedContext.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/CourseLevels.tsx",
+    "to": "src/features/embed/hostState.ts",
+    "unresolvedTo": "../../embed/hostState.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/HeatOverlay.tsx",
+    "to": "src/features/heatmap/insights.ts",
+    "unresolvedTo": "../../heatmap/insights.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/IconPickerPopover.tsx",
+    "to": "src/features/embed/EmbedContext.ts",
+    "unresolvedTo": "../../embed/EmbedContext.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/MapCanvas.tsx",
+    "to": "src/features/embed/hostOverlay.ts",
+    "unresolvedTo": "../../embed/hostOverlay.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/components/SuitcaseScene.tsx",
+    "to": "src/features/welcome/flow/game.ts",
+    "unresolvedTo": "../../welcome/flow/game.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/courseMapApi.ts",
+    "to": "src/features/transfer/types.ts",
+    "unresolvedTo": "../../transfer/types.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/draftMutations.ts",
+    "to": "src/features/welcome/welcomeWire.ts",
+    "unresolvedTo": "../../welcome/welcomeWire.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/mockAuth.ts",
+    "to": "src/features/embed/mockAssertion.ts",
+    "unresolvedTo": "../../embed/mockAssertion.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/mockCourseMapApi.ts",
+    "to": "src/features/welcome/flow/flowSteps.ts",
+    "unresolvedTo": "../../welcome/flow/flowSteps.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/mockCourseMapApi.ts",
+    "to": "src/features/welcome/welcome.ts",
+    "unresolvedTo": "../../welcome/welcome.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/mockCourseMapApi.ts",
+    "to": "src/features/welcome/welcomeWire.ts",
+    "unresolvedTo": "../../welcome/welcomeWire.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/mockTrainerSettings.ts",
+    "to": "src/features/assessment/journeyTexts.ts",
+    "unresolvedTo": "../../assessment/journeyTexts.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/data/mockTransfer.ts",
+    "to": "src/features/transfer/types.ts",
+    "unresolvedTo": "../../transfer/types.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/types/course-props.types.ts",
+    "to": "src/features/tour/bubbleLayout.ts",
+    "unresolvedTo": "../../tour/bubbleLayout.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/course-map/viewport/ticker.ts",
+    "to": "src/features/embed/hostOverlay.ts",
+    "unresolvedTo": "../../embed/hostOverlay.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "course-map-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/embed/EmbedRoot.tsx",
+    "to": "src/App.tsx",
+    "unresolvedTo": "../../App.tsx",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "nothing-imports-the-app"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/quests/QuestLog.tsx",
+    "to": "src/features/hud/ids.ts",
+    "unresolvedTo": "../hud/ids.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "quests-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/quests/QuestLog.tsx",
+    "to": "src/features/hud/metrics.ts",
+    "unresolvedTo": "../hud/metrics.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "quests-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/components/Logo.tsx",
+    "to": "src/features/theme/store.ts",
+    "unresolvedTo": "../features/theme/store.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/fx/AmbientLayer.tsx",
+    "to": "src/features/course-map/coordinates.ts",
+    "unresolvedTo": "../features/course-map/coordinates.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/fx/AmbientLayer.tsx",
+    "to": "src/features/course-map/data/types.ts",
+    "unresolvedTo": "../features/course-map/data/types.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/fx/AmbientLayer.tsx",
+    "to": "src/features/course-map/viewport/ticker.ts",
+    "unresolvedTo": "../features/course-map/viewport/ticker.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/fx/path.ts",
+    "to": "src/features/course-map/visualState.ts",
+    "unresolvedTo": "../features/course-map/visualState.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/fx/SkyLayer.tsx",
+    "to": "src/features/course-map/coordinates.ts",
+    "unresolvedTo": "../features/course-map/coordinates.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/fx/SkyLayer.tsx",
+    "to": "src/features/course-map/viewport/ticker.ts",
+    "unresolvedTo": "../features/course-map/viewport/ticker.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "shared-knows-no-feature"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/brand.ts",
+    "to": "src/features/course-map/data/canonicalJson.ts",
+    "unresolvedTo": "../course-map/data/canonicalJson.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/editor/ThemeTab.tsx",
+    "to": "src/features/course-map/data/client.ts",
+    "unresolvedTo": "../../course-map/data/client.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/editor/ThemeTab.tsx",
+    "to": "src/features/course-map/data/queries.ts",
+    "unresolvedTo": "../../course-map/data/queries.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/palette.ts",
+    "to": "src/features/course-map/color.ts",
+    "unresolvedTo": "../course-map/color.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/skins.ts",
+    "to": "src/features/course-map/data/types.ts",
+    "unresolvedTo": "../course-map/data/types.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/store.ts",
+    "to": "src/features/course-map/data/assets.ts",
+    "unresolvedTo": "../course-map/data/assets.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/theme/useHtmlTheme.ts",
+    "to": "src/features/course-map/data/assets.ts",
+    "unresolvedTo": "../course-map/data/assets.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "theme-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/tour/GuidedTour.tsx",
+    "to": "src/features/hud/coachTarget.ts",
+    "unresolvedTo": "../hud/coachTarget.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "tour-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/tour/GuidedTour.tsx",
+    "to": "src/features/hud/ids.ts",
+    "unresolvedTo": "../hud/ids.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "tour-uses-only-what-is-below"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/features/tour/GuidedTour.tsx",
+    "to": "src/features/hud/metrics.ts",
+    "unresolvedTo": "../hud/metrics.ts",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "tour-uses-only-what-is-below"
+    }
+  }
+]
