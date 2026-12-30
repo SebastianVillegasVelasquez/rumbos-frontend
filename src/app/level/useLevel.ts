@@ -16,6 +16,7 @@ import {
   publishedToRenderable,
   useBackendMoodleState,
   MoodleStateContext,
+  withoutCodes,
 } from '../../domains/course-map/index.ts'
 import { useEmbed } from '../../domains/embed/index.ts'
 import { use, useEffect, useMemo } from 'react'
@@ -70,7 +71,7 @@ export const useLevel = ({
   }, [showPublished, publishedQuery.data, draftQuery.data, skinsQuery.data])
   const moodleCourseId = storedRenderable?.moodleCourseId ?? null
 
-  const moodle = useMoodleState({
+  const source = useMoodleState({
     draftId,
     publishedId,
     showPublished,
@@ -78,6 +79,13 @@ export const useLevel = ({
     moodleCourseId,
     bubbles: storedRenderable?.bubbles ?? NO_BUBBLES,
   })
+  const { activities: sourceActivities, resolved: sourceResolved } = source
+  // Students, and the editor's preview, read the names without the course team's codes.
+  const names = useMemo(() => {
+    const own = { activities: sourceActivities, resolved: sourceResolved }
+    return isEditor ? own : withoutCodes(own)
+  }, [isEditor, sourceActivities, sourceResolved])
+  const moodle = { ...source, ...names }
   // The map with each bubble's status as the Moodle source reports it.
   const renderable = useMemo(
     () => (storedRenderable ? { ...storedRenderable, bubbles: moodle.bubbles } : null),
