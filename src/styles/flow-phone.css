@@ -68,10 +68,14 @@
   }
 
   /* ---- a text step scrolls once: its document takes the room that is left ---- */
-  .flow-world .flow-card[data-step='html'] .flow-scene-body,
-  .flow-world .flow-card[data-step='html'] .flow-scene-body > div {
+  .flow-world .flow-card[data-step='html'] .flow-scene-body {
     flex: 1 0 auto;
     height: 100%;
+    min-height: 0;
+  }
+  /* Not the title, which is the other div of the welcome's steps. */
+  .flow-world .flow-card[data-step='html'] .flow-scene-body > div:not(.flow-title-zone) {
+    flex: 1 0 auto;
     min-height: 0;
   }
   .flow-world .flow-card[data-step='html'] .flow-frame {
