@@ -40,6 +40,8 @@ export interface BubbleVisualProps {
   isNext?: boolean
   // The name goes over the stop, for want of room under it.
   labelAbove?: boolean
+  // How much larger the name is drawn, so a small map does not shrink it.
+  labelScale?: number
   // Editor only: Moodle does not track this activity's completion.
   warning?: boolean
 }
