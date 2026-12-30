@@ -1,6 +1,7 @@
 import * as RadixPopover from '@radix-ui/react-popover'
 import type { ReactNode } from 'react'
 
+// Over the unfolded groups of the HUD (z-60), whose cards open it.
 export const Popover = ({
   open,
   onOpenChange,
@@ -21,7 +22,7 @@ export const Popover = ({
         align={align}
         sideOffset={8}
         collisionPadding={16}
-        className="z-50 max-w-[calc(100vw-2rem)] border-soft rounded-lg bg-surface p-3 shadow-sm focus:outline-none"
+        className="z-[70] max-w-[calc(100vw-2rem)] border-soft rounded-lg bg-surface p-3 shadow-sm focus:outline-none"
       >
         {children}
         <RadixPopover.Arrow className="fill-ink" />

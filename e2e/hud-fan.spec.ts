@@ -121,6 +121,45 @@ for (const [name, size] of sizes) {
   })
 }
 
+test('the panel a card opens is drawn over the cards', async ({ page }) => {
+  // A low window: the panel has no room under its card and opens over the others.
+  await ready(page, [1065, 420])
+  await menuButton(page).click()
+  await app(page)
+    .getByRole('button', { name: /^Ajustes/ })
+    .click()
+  const panel = app(page).locator('[data-radix-popper-content-wrapper]')
+  await expect(panel.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  // At every point of the panel, the panel itself is what a press reaches.
+  const covered = () =>
+    panel.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      let hidden = 0
+      for (let row = 1; row < 10; row++)
+        for (let column = 1; column < 10; column++) {
+          const top = document.elementFromPoint(
+            box.left + (box.width * column) / 10,
+            box.top + (box.height * row) / 10
+          )
+          if (!element.contains(top)) hidden++
+        }
+      return hidden
+    })
+  const onCards = await panel.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    return [...document.querySelectorAll('.hud-fan-panel[data-open="true"] .hud-fan-card')].some(
+      (card) => {
+        const other = card.getBoundingClientRect()
+        return other.top < box.bottom - 8 && other.bottom > box.top + 8
+      }
+    )
+  })
+  expect(onCards).toBe(true)
+  await expect.poll(covered, { timeout: 4000 }).toBe(0)
+  await panel.getByRole('switch').click()
+  await expect(panel.getByRole('switch')).toBeChecked()
+})
+
 test('reduced motion: the cards appear without a transition', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await ready(page, [1280, 720])
