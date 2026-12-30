@@ -11,6 +11,7 @@ import {
   templateWordCount,
   unpair,
   wordLimit,
+  writtenLimits,
   type Pair,
 } from '../domain/answers.ts'
 import { SceneIcon } from './SceneIcons.tsx'
@@ -250,15 +251,11 @@ const WrittenAnswers = ({
   const id = useId()
   const counterId = useId()
   const values = valuesOf(response)
-  const { max_chars: maxChars } = item
-  const words =
-    item.min_words !== undefined && item.max_words !== undefined
-      ? { min: item.min_words, max: item.max_words }
-      : null
+  const { words, maxChars } = writtenLimits(item)
   const typed = item.questions.map((q) => values[q.q_id] ?? '')
   const count = countWords(typed.join(' '))
   const limit = words ? wordLimit(count, words.min, words.max) : null
-  const hasCounter = words !== null || maxChars !== undefined
+  const hasCounter = words !== null || maxChars !== null
   return (
     <div className="flex flex-col gap-3">
       <Question number={number} prompt={item.prompt} id={id} />
@@ -269,7 +266,7 @@ const WrittenAnswers = ({
             className="exam-field min-h-[88px] text-base font-medium"
             autoComplete="off"
             rows={3}
-            maxLength={maxChars}
+            maxLength={maxChars ?? undefined}
             aria-describedby={hasCounter ? counterId : undefined}
             value={values[question.q_id] ?? ''}
             onChange={(event) =>
@@ -291,7 +288,7 @@ const WrittenAnswers = ({
                   : `✓ ${text.wordsWithin}`}
             </span>
           )}
-          {maxChars !== undefined && (
+          {maxChars !== null && (
             <span>{text.charsCounter(Math.max(...typed.map((v) => v.length)), maxChars)}</span>
           )}
         </p>
