@@ -197,6 +197,10 @@ const EmbedSessionView = ({ hostOrigin, bridge }: { hostOrigin: string; bridge: 
               }),
             requestQuizResult: (cmid) =>
               bridge.send({ type: 'rumbos:request-quiz-result', v: 1, cmid }),
+            requestNextLevel: (nextId) =>
+              bridge.send({ type: 'rumbos:request-next-level', v: 1, courseId: nextId }),
+            openNextLevel: (nextId) =>
+              bridge.send({ type: 'rumbos:open-next-level', v: 1, courseId: nextId }),
             resetFlowProgress: (mapId) => {
               // Editor mode only; the host would answer readonly otherwise.
               if (mode === 'editor') bridge.send({ type: 'rumbos:flow-reset', v: 1, mapId })

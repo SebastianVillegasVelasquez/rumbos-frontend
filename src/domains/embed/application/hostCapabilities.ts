@@ -27,7 +27,8 @@ export const setHostCapabilities = (next: HostCapabilities) => {
     next.activity === current.activity &&
     next.brujula === current.brujula &&
     next.tour === current.tour &&
-    next.embed === current.embed
+    next.embed === current.embed &&
+    next.nextLevel === current.nextLevel
   )
     return
   current = next
@@ -62,6 +63,14 @@ export const useHostEmbedAvailable = () =>
   useSyncExternalStore(
     subscribe,
     () => current.embed,
+    () => false
+  )
+
+// Contract v5.18: the host can say which course follows this level and go there.
+export const useHostNextLevelAvailable = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => current.nextLevel,
     () => false
   )
 

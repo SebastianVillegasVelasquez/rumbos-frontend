@@ -26,6 +26,7 @@ import { reportToHost, type FailureKind } from '../domain/escalation.ts'
 import { startReadyRetry } from '../domain/readyRetry.ts'
 import { setHostOverlayOpen } from '../../../shared/hostOverlay.ts'
 import { clearHostFlow, setHostFlowProgress, setHostQuizResult } from './hostFlow.ts'
+import { clearHostNextLevel, setHostNextLevel } from './hostNextLevel.ts'
 import { clearHostStats, setHostStatsResult } from './hostStats.ts'
 import type { EmbedErrorCode, HostInitMessage, HostMessage, HostMode } from '../domain/protocol.ts'
 
@@ -226,6 +227,9 @@ export const createEmbedSession = (bridge: HostBridge): EmbedSession => {
       case 'rumbos:host-quiz-result':
         if (identity) setHostQuizResult(message)
         return
+      case 'rumbos:host-next-level':
+        if (identity) setHostNextLevel(message)
+        return
       case 'rumbos:host-activities':
         // The list is for the map editor's picker; a student session drops it.
         if (identity?.role === 'editor' && hostMode === 'editor') setHostActivities(message)
@@ -286,6 +290,7 @@ export const createEmbedSession = (bridge: HostBridge): EmbedSession => {
         setHostOverlayOpen(false)
         clearHostStats()
         clearHostFlow()
+        clearHostNextLevel()
         clearHostActivities()
         initHandled = false
         identity = null

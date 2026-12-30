@@ -337,6 +337,20 @@ App to host:
 The app never requests the microphone and does not track the tutor. (Naming follows the existing
 `rumbos:` prefix and `v: 1` rather than the bare `tutor.open` of the brief; see DECISIONS-trainer.md.)
 
+## Contract v5.18 (the next level, additive)
+
+The last screen of the closing may take the student to the course of the next level.
+
+- `request-next-level { courseId }`: whether this user can enter it. `courseId` is what the author wrote in the
+  "Cierre" tab, or `null` to let the plugin follow its "Chain of levels" setting.
+- `host-next-level { courseId, available, name }`: the answer, with the same `courseId`. `available: false` comes
+  without a reason, so the app never learns whether a course exists.
+- `open-next-level { courseId }`: go there. Moodle is asked again and builds the address; if the user can no longer
+  enter, `host-next-level` comes back with `available: false` and the page stays.
+
+Sent only when `capabilities.nextLevel` is true. With an older plugin the screen has no button to the next level.
+The mock host plays it (`next level`).
+
 ## Contract v5.17 (a shared activity done in another course, additive)
 
 Each activity of the course state may carry `completedElsewhere: true`: the user completed the same

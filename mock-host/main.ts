@@ -85,6 +85,9 @@ const config = {
   // Contract v5.15: host-init.capabilities.embed, the file of a resource handed over as bytes.
   // "off" plays a plugin that predates it (the default, so the overlay flows stay as they were).
   embed: 'off' as 'on' | 'off',
+  // Contract v5.18: the course of the next level. "no access" is a student who cannot enter it;
+  // "off" plays a plugin that predates it.
+  nextLevel: 'open' as 'open' | 'no access' | 'off',
   // What the mock backend reports for this tenant (GET /auth/me) and supports.
   widgets: false,
   contentSupport: true,
@@ -413,9 +416,20 @@ const announcedCapabilities = () => {
   if (config.tour === 'host') capabilities.tour = true
   if (config.activities !== 'off') capabilities.activity = true
   if (config.embed === 'on') capabilities.embed = true
+  if (config.nextLevel !== 'off') capabilities.nextLevel = true
   if (config.activities === 'full' && config.role === 'editor' && config.editing)
     capabilities.activities = true
   return Object.keys(capabilities).length > 0 ? capabilities : null
+}
+
+const answerNextLevel = (courseId: unknown) => {
+  const available = config.nextLevel === 'open'
+  const name = available
+    ? courseId === null
+      ? 'Inglés: siguiente nivel'
+      : `Curso ${courseId}`
+    : ''
+  send({ type: 'rumbos:host-next-level', v: 1, courseId, available, name })
 }
 
 const answerActivities = () => {
@@ -614,6 +628,15 @@ window.addEventListener('message', (event) => {
     }
     case 'rumbos:request-quiz-result':
       answerQuizResult(data.cmid)
+      return
+    case 'rumbos:request-next-level':
+      answerNextLevel(data.courseId)
+      return
+    case 'rumbos:open-next-level':
+      log('host', {
+        type: 'note',
+        text: `Would go to the next level: course ${String(data.courseId)}`,
+      })
       return
     case 'rumbos:flow-reset': {
       // Own progress only, and only while Moodle editing mode is on.
@@ -935,6 +958,13 @@ const buildControls = () => {
       'embed capability (v5.15)',
       select(['off', 'on'] as const, config.embed, (value) => {
         config.embed = value
+        mountFrame()
+      })
+    ),
+    labelled(
+      'next level (v5.18)',
+      select(['open', 'no access', 'off'] as const, config.nextLevel, (value) => {
+        config.nextLevel = value
         mountFrame()
       })
     ),

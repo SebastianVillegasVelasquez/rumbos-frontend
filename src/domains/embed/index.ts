@@ -17,6 +17,7 @@ export {
   useHostActivityAvailable,
   useHostBrujulaAvailable,
   useHostEmbedAvailable,
+  useHostNextLevelAvailable,
   useHostTutorAvailable,
 } from './application/hostCapabilities.ts'
 export { useHostCourseName, useHostHolder } from './application/hostCourse.ts'
@@ -28,6 +29,7 @@ export {
   type HostQuizView,
   subscribeHostFlow,
 } from './application/hostFlow.ts'
+export { type HostNextLevel, useHostNextLevel } from './application/hostNextLevel.ts'
 export {
   getHostFullscreen,
   RESERVED_CORNER_PX,

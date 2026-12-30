@@ -50,6 +50,10 @@ export interface EmbedContextValue {
   requestFlowProgress: (mapId: string) => void
   reportFlowStepDone: (mapId: string, stepKey: string, revision: number, method: FlowMethod) => void
   requestQuizResult: (cmid: number) => void
+  // Contract v5.18: ask whether the user can enter the course of the next level, and go there (null:
+  // the site's chain of levels says which). Only offered when capabilities.nextLevel is on.
+  requestNextLevel: (courseId: number | null) => void
+  openNextLevel: (courseId: number | null) => void
   // Editor mode only: resets the own progress of the current user on that map.
   resetFlowProgress: (mapId: string) => void
 }
