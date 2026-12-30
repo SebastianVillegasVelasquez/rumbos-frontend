@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import type { MapSettings } from '../../shared/model/maps.ts'
 import type { MapWelcome } from '../../shared/model/welcome.ts'
 import { useEmbed } from '../embed/EmbedContext.ts'
-import { viewerStorage } from '../quests/viewerStorage.ts'
+import { viewerStorage } from '../../shared/viewerStorage.ts'
 import {
   markWelcomeHandled,
   rememberWelcomeSeen,

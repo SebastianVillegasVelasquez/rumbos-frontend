@@ -3,7 +3,7 @@ import type { WelcomeShow, WelcomeStep } from '../../../shared/model/welcome.ts'
 import type { EmbedContextValue } from '../../embed/EmbedContext.ts'
 import { getHostState } from '../../embed/hostState.ts'
 import { getHostFlowProgress, subscribeHostFlow } from '../../embed/hostFlow.ts'
-import { viewerStorage } from '../../quests/viewerStorage.ts'
+import { viewerStorage } from '../../../shared/viewerStorage.ts'
 import { markWelcomeHandled, wasWelcomeHandled } from '../welcome.ts'
 import {
   browserLocalStore,

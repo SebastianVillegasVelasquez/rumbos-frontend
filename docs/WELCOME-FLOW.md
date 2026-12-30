@@ -332,7 +332,7 @@ backend's `docs/DECISIONS-trainer.md`).
   a step is done stays Moodle's word and whether the exam is passed the backend's; the bag shows a step when
   it was saved **or** Moodle has it done, and writes neither.
 - **Where it shows:** on the road (the bag button), in the HUD of the map as "Mi maleta (n)" once there is
-  something in it (`suitcase/useSuitcase.ts`, `suitcase/suitcase.ts`), and once more before the goal: asking for
+  something in it (`src/domains/suitcase`), and once more before the goal: asking for
   the way past the last stop opens "Tu maleta, antes de llegar" with the same list, and "Llegar a la meta" walks
   on. It appears only when the closing has keepsakes.
 - **Not persisted:** an editor's preview and the simulation keep the bag in the component only.

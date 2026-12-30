@@ -379,18 +379,24 @@ app is not promised there.
 
 ## Structure
 
-- `src/features/course-map/data/`: API types, the fetch client (`ApiError`),
-  the real and mock API implementations, the asset URL resolver
-  (`assets.ts`), and the TanStack Query hooks. Components use only the
+- `src/domains/<name>/`: one part of the product each. `domain/` has the rules (no React, no
+  network), `infrastructure/` the backend and browser storage, `application/` the hooks that
+  join them, `ui/` the screens; only the ones it needs. Everyone else imports its `index.ts`.
+- `src/features/`: the parts that have not moved to `src/domains` yet.
+- `src/app/` puts them together, `src/shared/` is what they all use, `src/mocks/` is the
+  stand-in backend.
+- `src/shared/api/`: the fetch client (`ApiError`) and the backend's calls;
+  `src/shared/model/`: its JSON shapes.
+- `src/features/course-map/data/`: the TanStack Query hooks. Components use only the
   hooks, never fetch.
 - `src/features/course-map/viewport/`: the single viewport controller
-  (`useViewportController`) that owns pan/zoom/fly-to for the canvas, its
-  pure math (`math.ts`), and the shared animation ticker (`ticker.ts`).
+  (`useViewportController`) that owns pan/zoom/fly-to for the canvas,
+  and its pure math (`math.ts`). The shared animation ticker is `src/fx/ticker.ts`.
 - `src/fx/`: the procedural animation engine - quality tiers
   (`quality.ts`), tunable constants (`constants.ts`), pure math
   (`math/`: easing, seeded RNG, polyline point sampling, a particle-pool
   stepper), the ambient weather layer (`AmbientLayer.tsx`), path-effect
-  helpers (`path.ts`), and the dev FPS meter (`FpsMeter.tsx`).
+  helpers, and the dev FPS meter (`FpsMeter.tsx`).
 - `src/features/course-map/visualState.ts`: `deriveVisualState`, the single
   pure function from a bubble's status/sequence/map-mode/resolved
   availability/viewer role to its on-screen state

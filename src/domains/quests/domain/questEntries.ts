@@ -1,14 +1,14 @@
-import type { RenderableBubble } from '../../shared/model/bubbles.ts'
-import type { MapMode } from '../../shared/model/maps.ts'
-import type { Activity, Availability } from '../../shared/model/moodle.ts'
-import { isContentBubble } from '../../shared/model/content.ts'
-import { continueTarget } from '../course-map/continueTarget.ts'
-import { countsTowardProgress } from '../course-map/progress.ts'
+import type { RenderableBubble } from '../../../shared/model/bubbles.ts'
+import type { MapMode } from '../../../shared/model/maps.ts'
+import type { Activity, Availability } from '../../../shared/model/moodle.ts'
+import { isContentBubble } from '../../../shared/model/content.ts'
+import { continueTarget } from '../../../features/course-map/continueTarget.ts'
+import { countsTowardProgress } from '../../../features/course-map/progress.ts'
 import {
   deriveVisualState,
   nextIncompleteSequence,
   type VisualState,
-} from '../course-map/visualState.ts'
+} from '../../../features/course-map/visualState.ts'
 
 export type QuestGroup = 'next' | 'available' | 'complete' | 'locked' | 'upcoming' | 'info'
 
