@@ -5,7 +5,8 @@ import { es } from '../../../i18n/es.ts'
 import type { HudMetrics } from '../../../shared/hud/metrics.ts'
 import { inset } from './inset.ts'
 
-// "Continuar", or that the level is done.
+// "Continuar", or that the level is done. It is the way forward, so it never fades with the
+// rest of the HUD.
 export const ContinueButton = ({
   action: continueAction,
   metrics,
@@ -31,7 +32,7 @@ export const ContinueButton = ({
       <Button
         variant="surface"
         size="sm"
-        className="hud-dimmable pointer-events-auto max-w-full"
+        className="pointer-events-auto max-w-full"
         onClick={continueAction.onClick}
       >
         <CheckCircle2 size={18} strokeWidth={2.5} aria-hidden className="shrink-0 text-leaf-dark" />
@@ -50,7 +51,7 @@ export const ContinueButton = ({
       <Button
         size="sm"
         data-tour="next"
-        className="hud-dimmable pointer-events-auto max-w-full"
+        className="pointer-events-auto max-w-full"
         onClick={continueAction.onClick}
         aria-label={
           continueAction.kind === 'continue' ? continueAction.label : es.levels.goToNextLevel
