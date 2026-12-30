@@ -353,7 +353,7 @@ export const EMBED_FILE_TYPES = [
 export type EmbedFileType = (typeof EMBED_FILE_TYPES)[number]
 
 // The most bytes of a file the app takes (the host's own limit, checked again here).
-export const MAX_EMBED_BYTES = 32 * 1024 * 1024
+export const MAX_EMBED_BYTES = 64 * 1024 * 1024
 
 export interface HostActivityEmbeddedMessage {
   type: 'rumbos:host-activity-embedded'

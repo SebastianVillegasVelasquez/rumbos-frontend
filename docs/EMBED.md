@@ -376,7 +376,7 @@ host -> app : { type: 'rumbos:host-activity-closed', v: 1, cmid }            // 
 ```
 
 - **The app checks again** (`embeddedFile.ts`): the type is on the list (PDF, mp3/m4a/aac/ogg/wav audio, png/jpeg/gif/webp),
-  at most 32 MiB, and the first bytes are what the type says (a PDF may start with up to 1024 stray bytes). A file that
+  at most 64 MiB, and the first bytes are what the type says (a PDF may start with up to 1024 stray bytes). A file that
   fails is treated as `unsupported`. It becomes a `blob:` address that is revoked with the view; no HTML of the file is
   ever rendered, and the name is only a text node or a download name (`downloadName`).
 - **Seen is never decided by the app.** The step is seen only on the host's `activity-closed`, which the host sends after
@@ -390,7 +390,7 @@ host -> app : { type: 'rumbos:host-activity-closed', v: 1, cmid }            // 
 - **Known limit:** a PDF is shown with `<object type="application/pdf">`. The app runs in the host's sandboxed iframe, and
   a browser may refuse its built-in PDF viewer there (iOS Safari shows one page); the object's own content then says so
   and the download and the overlay button remain. Rendering the pages with pdf.js would be a new dependency and is not
-  done. Audio larger than 32 MiB needs streaming, which needs an address the app can use: not covered.
+  done. Audio larger than 64 MiB needs streaming, which needs an address the app can use: not covered.
 - The mock host plays it (`embed capability` and `embed scenario` in its panel; off by default, so the overlay flows keep
   being tested as they were). End to end: `e2e/activity-embed.spec.ts`.
 
