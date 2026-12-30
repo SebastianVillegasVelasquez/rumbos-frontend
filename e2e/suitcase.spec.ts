@@ -112,8 +112,13 @@ test('what is kept is still there after a reload, and the map opens the suitcase
   await expect(list.getByText('Tu guía')).toBeVisible()
   await expect(list.getByText('Audiolibro')).toHaveCount(0)
 
+  // Touching it opens it again.
+  await list.screenshot({ path: info.outputPath('map-bag.png') })
+  await list.getByRole('button', { name: 'Tu guía', exact: true }).click()
+  await expect(list.locator('iframe')).toBeVisible()
+  await list.getByRole('button', { name: 'Volver a la maleta' }).click()
+
   // The flow, entered again, counts it from the first stop.
-  await page.screenshot({ path: info.outputPath('map-bag.png') })
   await page.keyboard.press('Escape')
   await expect(list).toHaveCount(0)
   await enter(page)

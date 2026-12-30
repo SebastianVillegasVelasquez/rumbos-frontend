@@ -1,15 +1,10 @@
-import { useState } from 'react'
-import * as RadixDialog from '@radix-ui/react-dialog'
+import { useState, type ElementType, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { es } from '../../../i18n/es.ts'
 import { confettiRain } from '../../../fx/confetti.ts'
+import type { Keepsake } from '../domain/keepsake.ts'
+import { KeepsakeArt } from './KeepsakeArt.tsx'
 import { SuitcaseArt } from './SuitcaseArt.tsx'
-
-export interface Lesson {
-  id: string
-  name: string | null
-  text: string
-}
 
 const STARS = Array.from({ length: 30 }, (_, i) => ({
   left: `${(i * 37) % 100}%`,
@@ -18,13 +13,50 @@ const STARS = Array.from({ length: 30 }, (_, i) => ({
   delay: `-${(i % 7) * 0.4}s`,
 }))
 
-// Mounted with each opening, so the packing plays again.
-const SuitcaseScene = ({ lessons, total }: { lessons: Lesson[]; total: number }) => {
+// How far each object hangs from its row, so they read as afloat and not as a grid. The rows
+// leave that room, so nothing overlaps.
+const LIFTS = [0, 18, 6, 24, 10]
+
+interface SuitcaseSceneProps {
+  title: string
+  subtitle?: string
+  // What is said while nothing has been kept.
+  empty: string
+  items: readonly Keepsake[]
+  // A keepsake without a note was touched; absent: those are only looked at.
+  onPick?: (key: string) => void
+  onClose: () => void
+  // The way on, under the suitcase.
+  actions?: ReactNode
+  // Something opened from the suitcase: it takes the place of what floats.
+  children?: ReactNode
+  heading?: ElementType
+}
+
+// The one suitcase, wherever it is opened from: what the student gathered on the road floats out
+// of it, and what is missing is a silhouette. Mounted with each opening, so it plays again.
+const SuitcaseScene = ({
+  title,
+  subtitle,
+  empty,
+  items,
+  onPick,
+  onClose,
+  actions,
+  children,
+  heading: Heading = 'h2',
+}: SuitcaseSceneProps) => {
   const [shut, setShut] = useState(false)
-  const full = total > 0 && lessons.length >= total
-  const share = total > 0 ? (lessons.length / total) * 100 : 0
+  const [noted, setNoted] = useState<string | null>(null)
+  const total = items.length
+  const count = items.filter((item) => item.kept).length
+  const full = total > 0 && count === total
+  const share = total > 0 ? (count / total) * 100 : 0
+  const note = items.find((item) => item.key === noted && item.kept)
+  const touch = (item: Keepsake) =>
+    item.note === undefined ? onPick?.(item.key) : setNoted(noted === item.key ? null : item.key)
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col">
+    <div className="case-stage">
       {STARS.map((star, i) => (
         <i
           key={i}
@@ -41,10 +73,8 @@ const SuitcaseScene = ({ lessons, total }: { lessons: Lesson[]; total: number })
       ))}
       <header className="relative flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <RadixDialog.Title className="font-heading text-2xl font-extrabold">
-            {es.suitcase.title}
-          </RadixDialog.Title>
-          <p className="text-sm opacity-85">{es.suitcase.subtitle}</p>
+          <Heading className="font-heading text-2xl font-extrabold">{title}</Heading>
+          {subtitle && <p className="text-sm opacity-85">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-2">
           {total > 0 && (
@@ -53,56 +83,86 @@ const SuitcaseScene = ({ lessons, total }: { lessons: Lesson[]; total: number })
               style={{ background: `conic-gradient(#ffc425 ${share}%, #ffffff26 0)` }}
             >
               <b className="grid size-12 place-items-center rounded-full bg-ink">
-                {lessons.length}/{total}
+                {count}/{total}
               </b>
             </div>
           )}
-          <RadixDialog.Close
+          <button
+            type="button"
             aria-label={es.suitcase.close}
+            onClick={onClose}
             className="inline-flex size-11 items-center justify-center rounded-md bg-surface text-ink"
           >
-            <X size={20} strokeWidth={3} />
-          </RadixDialog.Close>
+            <X size={20} strokeWidth={3} aria-hidden />
+          </button>
         </div>
       </header>
-      <div className="flex flex-1 flex-col justify-center">
-        <button
-          type="button"
-          aria-pressed={shut}
-          aria-label={es.suitcase.toggle}
-          onClick={() => {
-            if (!shut && full) confettiRain()
-            setShut(!shut)
-          }}
-          className="relative mt-2 block w-full"
-        >
-          <SuitcaseArt packed={lessons.length} total={total} shut={shut} />
-        </button>
-        {full && (
-          <p
-            role="status"
-            className="game-pop relative block text-center text-3xl font-extrabold text-accent"
-          >
-            {es.suitcase.ready}
-          </p>
-        )}
-        {lessons.length === 0 ? (
-          <p className="relative mt-3 text-center text-sm font-bold">{es.suitcase.empty}</p>
-        ) : (
-          <ul className="relative mt-3 space-y-2">
-            {lessons.map((lesson, i) => (
+      {children ?? (
+        <>
+          <ul className={`case-sky ${shut ? 'is-packed' : ''}`} inert={shut}>
+            {items.map((item, i) => (
               <li
-                key={lesson.id}
-                className="case-lesson rounded-2xl border border-white/30 bg-white/10 p-3"
-                style={{ animationDelay: `${0.2 + i * 0.18}s` }}
+                key={item.key}
+                className={`case-item ${item.kept ? '' : 'is-missing'}`}
+                style={{
+                  marginTop: LIFTS[i % LIFTS.length],
+                  animationDelay: `${0.15 + i * 0.12}s`,
+                }}
               >
-                {lesson.name && <p className="text-sm font-extrabold text-accent">{lesson.name}</p>}
-                <p className="text-sm whitespace-pre-line">{lesson.text}</p>
+                {!item.kept ? (
+                  <div className="case-thing">
+                    <KeepsakeArt kind={item.kind} />
+                    <span>{es.suitcase.missing}</span>
+                  </div>
+                ) : item.note !== undefined || onPick ? (
+                  <button
+                    type="button"
+                    className="case-thing"
+                    aria-expanded={item.note === undefined ? undefined : noted === item.key}
+                    onClick={() => touch(item)}
+                  >
+                    <KeepsakeArt kind={item.kind} />
+                    <span>{item.title}</span>
+                  </button>
+                ) : (
+                  <div className="case-thing">
+                    <KeepsakeArt kind={item.kind} />
+                    <span>{item.title}</span>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
-        )}
-      </div>
+          {note && !shut && (
+            <div role="status" className="case-note">
+              <b>{note.title}</b>
+              <p>{note.note}</p>
+            </div>
+          )}
+          {count === 0 && <p className="relative text-center text-sm font-bold">{empty}</p>}
+          {full && (
+            <p
+              role="status"
+              className="game-pop relative text-center text-2xl font-extrabold text-accent"
+            >
+              {es.suitcase.ready}
+            </p>
+          )}
+          <button
+            type="button"
+            aria-pressed={shut}
+            aria-label={es.suitcase.toggle}
+            onClick={() => {
+              if (!shut && full) confettiRain()
+              setShut(!shut)
+            }}
+            className="case-trunk"
+          >
+            <SuitcaseArt packed={count} total={total} shut={shut} />
+          </button>
+          {actions && <div className="case-actions">{actions}</div>}
+        </>
+      )}
     </div>
   )
 }

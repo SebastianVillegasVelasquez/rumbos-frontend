@@ -6,6 +6,7 @@ import {
   useHostBrujulaAvailable,
   useHostTutorAvailable,
 } from '../../domains/embed/index.ts'
+import { isKeepsake } from '../../domains/suitcase/index.ts'
 import { LazyBagDialog } from '../../domains/welcome/ui/index.ts'
 import {
   simAllDone,
@@ -212,7 +213,9 @@ export const StudentView = ({
           setSuitcaseOpen(open)
           if (!open) focusHudControl(SUITCASE_BUTTON_ID, QUESTS_BUTTON_ID)
         }}
-        steps={bag}
+        steps={closingSteps.filter(isKeepsake)}
+        kept={new Set(bag.map((step) => step.key))}
+        documents={renderable.welcomeDocuments ?? []}
         certificates={certificates}
       />
       <ConfirmDialog

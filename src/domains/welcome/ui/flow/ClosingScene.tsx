@@ -13,12 +13,12 @@ import { Flag, Luggage, Trophy, X } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
 import type { WelcomeStep } from '../../../../shared/model/welcome.ts'
-import { BagList } from './BagList.tsx'
-import { ICONS, KEEPSAKES, kindOf } from '../../domain/closingKinds.ts'
+import { ICONS, KEEPSAKES, keepsakeKind, kindOf } from '../../domain/closingKinds.ts'
 import { closingRoad, ROAD_BOX } from '../../domain/closingRoad.ts'
 import { PassportStamp } from './PassportStamp.tsx'
 import type { FlowEvent, FlowState } from '../../../flow/index.ts'
 import type { SuitcaseView } from '../../../suitcase/index.ts'
+import { LazySuitcaseScene } from '../../../suitcase/ui/index.ts'
 import { burst, calm } from '../../../../fx/confetti.ts'
 import { useFlowGame } from '../../application/game.ts'
 import { stepperSegments } from '../../domain/stepperModel.ts'
@@ -190,6 +190,9 @@ export const ClosingScene = ({
   const [reviewing, setReviewing] = useState(false)
   const view = sheet?.key === step.key ? sheet.view : null
   const up = view === 'open' || view === 'reveal'
+  const packing = bagOpen || reviewing
+  // Something is in front of the road.
+  const covered = up || packing
 
   const open = useCallback(() => {
     setBagOpen(false)
@@ -235,9 +238,9 @@ export const ClosingScene = ({
   const card = useRef<HTMLDivElement>(null)
   const wasUp = useRef(false)
   useEffect(() => {
-    if (wasUp.current && !up) card.current?.querySelector('button')?.focus()
-    wasUp.current = up
-  }, [up])
+    if (wasUp.current && !covered) card.current?.querySelector('button')?.focus()
+    wasUp.current = covered
+  }, [covered])
 
   const bag = useRef<HTMLButtonElement>(null)
   const keep = (from: HTMLElement) => {
@@ -312,6 +315,10 @@ export const ClosingScene = ({
     setReviewing(false)
     walkOn(goal, onNext)
   }
+  const closeBag = () => {
+    setBagOpen(false)
+    setReviewing(false)
+  }
   const place = ([x, y]: [number, number]) => ({
     left: `${(x / ROAD_BOX.width) * 100}%`,
     top: `${(y / ROAD_BOX.height) * 100}%`,
@@ -324,7 +331,7 @@ export const ClosingScene = ({
     >
       <Landscape road={path} lit={lit} />
 
-      <div className="cv-top" inert={up} aria-hidden={up || undefined}>
+      <div className="cv-top" inert={covered} aria-hidden={covered || undefined}>
         <span className="cv-chip">{words.chip}</span>
         {keepsakes.length > 0 && (
           <button
@@ -343,79 +350,43 @@ export const ClosingScene = ({
         )}
       </div>
 
-      <div key={step.key} ref={card} className="cv-card" inert={up} aria-hidden={up || undefined}>
-        {bagOpen || reviewing ? (
-          <>
-            <h2 className="font-heading text-xl font-extrabold">
-              {reviewing ? words.reviewTitle : words.bagTitle}
-            </h2>
-            {reviewing && <p>{words.reviewCount(count, keepsakes.length)}</p>}
-            {count === 0 ? (
-              <p>{words.bagEmpty}</p>
-            ) : (
-              <BagList
-                items={keepsakes.filter(kept).map((i) => ({
-                  key: steps[i].key,
-                  title: steps[i].title,
-                  Icon: ICONS[kinds[i]],
-                }))}
-                onPick={(key) => {
-                  const i = steps.findIndex((item) => item.key === key)
-                  setBagOpen(false)
-                  setReviewing(false)
-                  if (i === index) open()
-                  else visit(i)
-                }}
-              />
-            )}
-            {reviewing && (
-              <Button variant="secondary" onClick={finish}>
-                <Flag size={18} strokeWidth={2.5} aria-hidden />
-                {words.reviewFinish}
-              </Button>
-            )}
-            <Button
-              variant="surface"
-              dense
-              onClick={() => (reviewing ? setReviewing(false) : setBagOpen(false))}
-            >
-              {reviewing ? words.reviewBack : words.close}
+      <div
+        key={step.key}
+        ref={card}
+        className="cv-card"
+        inert={covered}
+        aria-hidden={covered || undefined}
+      >
+        <small>{kicker}</small>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="flow-title font-heading font-extrabold outline-none"
+        >
+          {title}
+          {optional && (
+            <span className="ml-2 align-middle text-sm font-bold text-ink-soft">
+              ({text.optionalTag})
+            </span>
+          )}
+        </h1>
+        {kind === 'welcome' ? body : <p>{words.about[kind]}</p>}
+        {kind !== 'welcome' && (
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button variant={toSave ? 'secondary' : 'surface'} onClick={open}>
+              <Icon size={18} strokeWidth={2.5} aria-hidden />
+              {words.open[kind]}
             </Button>
-          </>
-        ) : (
-          <>
-            <small>{kicker}</small>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="flow-title font-heading font-extrabold outline-none"
-            >
-              {title}
-              {optional && (
-                <span className="ml-2 align-middle text-sm font-bold text-ink-soft">
-                  ({text.optionalTag})
-                </span>
-              )}
-            </h1>
-            {kind === 'welcome' ? body : <p>{words.about[kind]}</p>}
-            {kind !== 'welcome' && (
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <Button variant={toSave ? 'secondary' : 'surface'} onClick={open}>
-                  <Icon size={18} strokeWidth={2.5} aria-hidden />
-                  {words.open[kind]}
-                </Button>
-              </div>
-            )}
-            {!up && status}
-          </>
+          </div>
         )}
+        {!up && status}
       </div>
 
       <ol
         aria-label={text.closingProgress}
-        className={`cv-stops ${reviewing ? 'invisible' : ''}`}
-        inert={up || reviewing}
-        aria-hidden={up || reviewing || undefined}
+        className="cv-stops"
+        inert={covered}
+        aria-hidden={covered || undefined}
       >
         {segments.map((segment) => {
           const StopIcon = ICONS[kinds[segment.index]]
@@ -471,6 +442,42 @@ export const ClosingScene = ({
       <div ref={me} className="cv-me" aria-hidden>
         <Hiker />
       </div>
+
+      {packing && (
+        <div className="case-scene cv-case" role="group" aria-label={words.bagTitle}>
+          <LazySuitcaseScene
+            title={reviewing ? words.reviewTitle : words.bagTitle}
+            subtitle={reviewing ? words.reviewCount(count, keepsakes.length) : undefined}
+            empty={words.bagEmpty}
+            items={keepsakes.map((i) => ({
+              key: steps[i].key,
+              title: steps[i].title,
+              kind: keepsakeKind(kinds[i]),
+              kept: kept(i),
+            }))}
+            onPick={(key) => {
+              const i = steps.findIndex((item) => item.key === key)
+              closeBag()
+              if (i === index) open()
+              else visit(i)
+            }}
+            onClose={closeBag}
+            actions={
+              reviewing && (
+                <>
+                  <Button variant="secondary" autoFocus onClick={finish}>
+                    <Flag size={18} strokeWidth={2.5} aria-hidden />
+                    {words.reviewFinish}
+                  </Button>
+                  <Button variant="surface" onClick={closeBag}>
+                    {words.reviewBack}
+                  </Button>
+                </>
+              )
+            }
+          />
+        </div>
+      )}
 
       {up && step.type === 'stamp' && (
         <PassportStamp

@@ -9,6 +9,7 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react'
+import type { KeepsakeKind } from '../../suitcase/index.ts'
 import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 
 // What each stop of the closing road is, and its icon. Shared by the road and by the suitcase
@@ -36,6 +37,10 @@ export const KEEPSAKES: ReadonlySet<Kind> = new Set([
   'certificate',
   'activity',
 ])
+
+// The same, for the suitcase's drawings.
+export const keepsakeKind = (kind: Kind): KeepsakeKind =>
+  KEEPSAKES.has(kind) ? (kind as KeepsakeKind) : 'activity'
 
 export const kindOf = (step: WelcomeStep, certificate: boolean): Kind => {
   // The current step's own player.

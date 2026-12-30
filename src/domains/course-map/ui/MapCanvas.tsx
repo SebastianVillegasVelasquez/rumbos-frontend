@@ -447,12 +447,14 @@ export const MapCanvas = ({
 
   const lessons = studentMap
     ? sortedBubbles.flatMap((bubble, i) =>
-        sortedVisualStates[i] === 'complete' && bubble.lessonText
+        bubble.lessonText
           ? [
               {
-                id: bubble.id,
-                name: getResolvedActivity?.(bubble)?.name ?? null,
-                text: bubble.lessonText,
+                key: bubble.id,
+                title: getResolvedActivity?.(bubble)?.name ?? es.suitcase.untitled,
+                kind: 'lesson' as const,
+                kept: sortedVisualStates[i] === 'complete',
+                note: bubble.lessonText,
               },
             ]
           : []
@@ -464,7 +466,6 @@ export const MapCanvas = ({
       {studentMap && (
         <Suitcase
           lessons={lessons}
-          total={sortedBubbles.filter((bubble) => bubble.lessonText).length}
           open={suitcaseOpen}
           onOpenChange={setSuitcaseOpen}
           // Above the level pill, and above the touch guard's button when there is one.

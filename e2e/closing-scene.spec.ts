@@ -70,7 +70,10 @@ test('a keepsake is unwrapped, saved in the suitcase and counted', async ({ page
   await expect(save).toBeHidden()
   await flow.getByRole('button', { name: 'Abrir mi maleta (1 de 2)' }).click()
   await expect(flow.getByRole('button', { name: 'Tu guía', exact: true })).toBeVisible()
-  await page.screenshot({ path: info.outputPath('bag.png') })
+  // What is missing is a silhouette: it says so and cannot be opened.
+  await expect(flow.getByText('Por descubrir')).toBeVisible()
+  await expect(flow.getByRole('button', { name: 'Audiolibro' })).toHaveCount(0)
+  await flow.screenshot({ path: info.outputPath('bag.png') })
 })
 
 for (const [width, height] of [

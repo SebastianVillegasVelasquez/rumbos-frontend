@@ -257,6 +257,8 @@ export const es = {
     ready: '¡Maleta lista!',
     open: (count: number) => `Abrir la maleta: ${count} lecciones`,
     empty: 'Completa una parada para empacar su lección.',
+    missing: 'Por descubrir',
+    untitled: 'Lección',
     lessonLabel: 'Lección de esta parada (va a la maleta)',
   },
   displayPrefs: {

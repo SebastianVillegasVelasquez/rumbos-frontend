@@ -303,11 +303,132 @@
 }
 
 .case-scene {
-  overflow-x: hidden;
+  overflow: hidden auto;
   padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
     max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   color: #fff;
   background: radial-gradient(120% 80% at 50% 100%, #2a5a78, #12284a 70%);
+}
+.case-stage {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  width: min(64rem, 100%);
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 10px;
+}
+/* What was gathered, afloat over the suitcase it came out of. */
+.case-sky {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px clamp(10px, 3vw, 36px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}
+.case-sky.is-packed {
+  opacity: 0;
+  transform: translateY(30vh) scale(0.15);
+}
+.case-item {
+  width: clamp(6.5rem, 17vw, 9.5rem);
+  animation: case-out 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.case-thing {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 6px;
+  border-radius: 18px;
+  padding: 6px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.case-art {
+  width: clamp(4rem, 11vw, 6.5rem);
+  filter: drop-shadow(0 12px 10px #0006);
+  animation: case-float 5s ease-in-out infinite;
+}
+.case-item:nth-child(2n) .case-art {
+  animation-duration: 6.2s;
+  animation-delay: -2s;
+}
+.case-item:nth-child(3n) .case-art {
+  animation-duration: 7s;
+  animation-delay: -4s;
+}
+button.case-thing:hover .case-art,
+button.case-thing:focus-visible .case-art {
+  scale: 1.12;
+}
+button.case-thing:focus-visible {
+  outline: 3px solid #ffc425;
+}
+.is-missing .case-art {
+  opacity: 0.45;
+  filter: brightness(0) invert(0.75);
+  animation: none;
+}
+.is-missing span {
+  opacity: 0.8;
+}
+.case-note {
+  position: relative;
+  width: min(36rem, 100%);
+  margin: 0 auto;
+  border-radius: 16px;
+  background: #fffdf8;
+  padding: 12px 16px;
+  color: #12284a;
+  font-size: 0.9375rem;
+  white-space: pre-line;
+}
+.case-trunk {
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(300px, 38vh, 80%);
+  margin: 0 auto;
+}
+.case-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.case-sheet {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 20px;
+  background: #fffdf8;
+  padding: 14px;
+  color: #12284a;
+}
+@keyframes case-out {
+  from {
+    opacity: 0;
+    translate: 0 34vh;
+    scale: 0.2;
+  }
+}
+@keyframes case-float {
+  50% {
+    translate: 0 -10px;
+    rotate: 3deg;
+  }
 }
 .case-star {
   position: absolute;
@@ -324,7 +445,6 @@
 .case-svg {
   display: block;
   width: 100%;
-  max-width: min(460px, 60vh);
   margin: 0 auto;
   overflow: visible;
   animation: case-breathe 4s ease-in-out infinite;
@@ -353,16 +473,6 @@
     rotate: -40deg;
   }
 }
-.case-lesson {
-  animation: case-rise 0.5s ease backwards;
-}
-@keyframes case-rise {
-  from {
-    opacity: 0;
-    translate: 0 -60px;
-    scale: 0.6;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .game-pop,
@@ -376,12 +486,14 @@
   .case-star,
   .case-svg,
   .case-sticker,
-  .case-lesson {
+  .case-item,
+  .case-art {
     animation: none !important;
   }
   .pass-stub,
   .route-walked,
   .route-me,
+  .case-sky,
   .case-lid {
     transition: none !important;
   }
