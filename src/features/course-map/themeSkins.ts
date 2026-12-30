@@ -1,7 +1,6 @@
 import type { MapSettings } from '../../shared/model/maps.ts'
 import type { Skin } from '../../shared/model/skins.ts'
-import { hexToOklch, oklchToHex } from '../theme/oklch.ts'
-import { deriveTheme } from '../theme/palette.ts'
+import { hexToOklch, oklchToHex, deriveTheme } from '../../domains/theme/index.ts'
 import type { LevelTheme } from '../../shared/model/theme.ts'
 
 const shade = (hex: string, delta: number) => {

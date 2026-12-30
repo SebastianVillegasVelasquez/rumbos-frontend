@@ -1,7 +1,7 @@
 import { canonicalJson } from '../../shared/canonicalJson.ts'
 import type { MapSettings } from '../../shared/model/maps.ts'
 import { type MapWelcome, WELCOME_LIMITS } from '../../shared/model/welcome.ts'
-import { isVideoId } from '../content/validateContent.ts'
+import { isVideoId } from '../../domains/content/index.ts'
 
 // The rules of the welcome curtain, free of React and the DOM so they can be
 // tested: what the settings mean with their defaults, the title, the button

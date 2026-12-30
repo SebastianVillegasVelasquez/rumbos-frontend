@@ -1,11 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { isDataSaverActive } from '../../fx/dataSaverStore.ts'
-import { readAudioPrefs } from '../audio/audioPrefs.ts'
+import { loadAudioSession, readAudioPrefs } from '../../domains/audio/index.ts'
 import { viewerStorage } from '../../shared/viewerStorage.ts'
 import { createCurtainMusic, type CurtainMusic, type CurtainSession } from './curtainMusic.ts'
 
-const loadSession = async (): Promise<CurtainSession> =>
-  (await import('../audio/audioSession.ts')).audioSession
+const loadSession = (): Promise<CurtainSession> => loadAudioSession()
 
 // The audio session loads while the viewer reads, so the button can start the
 // music in the same call stack (iOS Safari only allows that). `enabled` is off

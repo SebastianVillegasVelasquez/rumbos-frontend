@@ -187,7 +187,7 @@ export interface HostOverlayMessage {
 
 // Contract v5.7, editor mode only: aggregate completion counts for the course,
 // computed by Moodle. Exactly one of `stats` and `error` is set. The numbers
-// are never sent to the backend or stored (see features/heatmap).
+// are never sent to the backend or stored (see domains/heatmap).
 export type HostStatsError = 'capability' | 'unavailable'
 
 export interface HostStatsActivity {

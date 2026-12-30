@@ -1,4 +1,4 @@
-import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
+import { useHtmlTheme } from '../../../domains/theme/index.ts'
 import { uploadErrorMessage } from '../../../domains/assets/ui/index.ts'
 import {
   useAssets,
@@ -8,13 +8,13 @@ import {
   resolveImageUrl,
 } from '../../../domains/assets/index.ts'
 import { CERTIFICATE_MODNAME, isCertificateStep } from '../../../domains/flow/index.ts'
+import { parseVideoInput } from '../../../domains/content/index.ts'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
 import { Select } from '../../../components/ui/Select.tsx'
 import { es } from '../../../i18n/es.ts'
-import { parseVideoInput } from '../../content/video.ts'
 import type { AssetListParams } from '../../../shared/model/assets.ts'
 import type { Activity } from '../../../shared/model/moodle.ts'
 import {

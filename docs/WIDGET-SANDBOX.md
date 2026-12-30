@@ -11,7 +11,7 @@ widget bubble shows a neutral message and never runs.
 
 ## The sandbox
 
-All of it is built in one function, `src/features/content/widget/sandbox.ts`, and
+All of it is built in one function, `src/domains/content/infrastructure/sandbox.ts`, and
 pinned by `sandbox.test.ts`, which asserts the exact attribute and the full policy
 string. A change that loosens either fails a test.
 

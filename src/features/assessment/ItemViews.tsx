@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { announce } from '../../components/ui/announce.ts'
 import { esAssessment } from '../../i18n/assessment.es.ts'
-import { ClipPlayer } from '../audio/ClipPlayer.tsx'
+import { ClipPlayer } from '../../domains/audio/ui/index.ts'
 import {
   clipAt,
   pairUp,

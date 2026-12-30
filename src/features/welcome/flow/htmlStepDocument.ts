@@ -1,4 +1,4 @@
-import { assetsOrigin } from '../../content/widget/sandbox.ts'
+import { assetsOrigin } from '../../../domains/content/index.ts'
 
 // How an HTML step of the welcome flow is rendered. It reuses the idea of the
 // content widget sandbox (docs/WIDGET-SANDBOX.md) with scripts OFF and without the
@@ -66,7 +66,7 @@ export interface HtmlStepDocumentInput {
   lang?: string
   // The origin Rumbos assets are served from.
   origin: string
-  // The level's theme (features/theme/htmlTheme.ts); none: the base defaults.
+  // The level's theme (domains/theme/domain/htmlTheme.ts); none: the base defaults.
   theme?: { css: string; loadsFonts: boolean }
 }
 

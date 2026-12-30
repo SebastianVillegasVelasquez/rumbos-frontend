@@ -1,4 +1,4 @@
-import { mayAutostart, type AudioPrefs } from '../audio/audioPrefs.ts'
+import { mayAutostart, type AudioPrefs } from '../../domains/audio/index.ts'
 
 // What the welcome curtain does about the music, apart from React so it can be
 // tested with a fake audio session. The audio session (a lazy chunk, a

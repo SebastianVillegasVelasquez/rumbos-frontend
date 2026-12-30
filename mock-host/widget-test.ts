@@ -3,7 +3,7 @@
 import {
   parseWidgetMessage,
   widgetFrameAttributes,
-} from '../src/features/content/widget/sandbox.ts'
+} from '../src/domains/content/infrastructure/sandbox.ts'
 
 const $ = (id: string) => document.getElementById(id)!
 

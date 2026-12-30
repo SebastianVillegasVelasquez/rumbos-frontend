@@ -6,7 +6,7 @@ buttons, 2px outlines) is unchanged; only structure moved.
 
 ## Layout
 
-- `src/features/editor-shell/EditorShell.tsx`: a 48px bar, a 64px rail, and a content area that
+- `src/domains/editor-shell/ui/EditorShell.tsx`: a 48px bar, a 64px rail, and a content area that
   takes the rest of the width and height.
 - Bar, in order: `Rumbos / <level>`, mode switch (Edición | Vista previa), one save status
   (`● v13 guardado`), **Guardar**, `⋯`, `⤢` (Pantalla completa, a `title` tooltip).

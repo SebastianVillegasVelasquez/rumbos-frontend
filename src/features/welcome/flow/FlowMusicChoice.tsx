@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Music2 } from 'lucide-react'
-import { NowPlayingDisc } from '../../audio/NowPlayingDisc.tsx'
-import { coverToLoad } from '../../audio/nowPlaying.ts'
+import { NowPlayingDisc } from '../../../domains/audio/ui/index.ts'
+import { coverToLoad } from '../../../domains/audio/index.ts'
 import { musicChoiceView } from './musicChoice.ts'
 
 // The music control of the welcome step: a labeled switch with the track disc and

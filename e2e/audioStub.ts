@@ -60,10 +60,10 @@ export const embedFrame = (page: Page): Frame =>
 export const snapshot = (page: Page): Promise<AudioSnapshot> =>
   embedFrame(page).evaluate(async () => {
     // Same URL the app imports, so this is the app's own singleton.
-    const url = '/src/features/audio/audioSession.ts'
+    const url = '/src/domains/audio/application/audioSession.ts'
     const { audioSession } = (await import(
       /* @vite-ignore */ url
-    )) as typeof import('../src/features/audio/audioSession.ts')
+    )) as typeof import('../src/domains/audio/application/audioSession.ts')
     const view = audioSession.getView()
     const media = (window as unknown as { __media: HTMLMediaElement[] }).__media
     const audio = media[0]
