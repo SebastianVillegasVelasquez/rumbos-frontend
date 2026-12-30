@@ -11,7 +11,7 @@ import {
   Rect,
   Text,
 } from '../../../lib/konva.ts'
-import useImage from 'use-image'
+import { useImage } from '../../../lib/useImage.ts'
 import type { BubbleVisualProps } from './types/course-props.types.ts'
 import { clampRelative, toDesignSpace, toRelativeSpace } from '../../../shared/coordinates.ts'
 import { ICON_DATA_URIS_DARK, ICON_DATA_URIS_LIGHT, iconDataUri } from '../domain/icons.ts'
@@ -532,7 +532,7 @@ const ProceduralBody = ({
   const fallbackUri = resolvedIcon
     ? (isDarkIcon ? ICON_DATA_URIS_DARK : ICON_DATA_URIS_LIGHT)[resolvedIcon]
     : undefined
-  const [iconImage] = useImage(customUri ?? fallbackUri ?? '')
+  const iconImage = useImage(customUri ?? fallbackUri ?? '')
   const iconSize = skin.size * 0.47
 
   return (
@@ -621,7 +621,7 @@ const ImageBody = ({
   const stateKey = IMAGE_STATE[visualState]
   const hoverAssetId = isHovered ? skin.states.hover : null
   const assetId = hoverAssetId ?? skin.states[stateKey] ?? skin.states.available
-  const [image] = useImage(assetId ? resolveImageUrl(`/assets/${assetId}`) : '')
+  const image = useImage(assetId ? resolveImageUrl(`/assets/${assetId}`) : '')
   const desaturate = stateKey === 'locked' && !skin.states.locked
   const size = skin.size
 
