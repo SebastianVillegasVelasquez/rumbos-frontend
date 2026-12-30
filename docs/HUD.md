@@ -26,7 +26,7 @@ Below 480 px the level chip moves to the top, centered. Below 640 px Misiones is
 sheet instead of a side panel. The placement rules
 are numbers in `src/shared/hud/metrics.ts`; `metrics.test.ts` checks no overlap, no entry
 into the 64 px corner and a 44 px minimum over 16 widths x 7 heights. Controls fade to 45 %
-after 3 s idle and return on pointer, touch or key; the chip stays at 70 % so its text keeps
+after 3 s idle and return on pointer, touch or key, but "Continuar" never fades; the chip stays at 70 % so its text keeps
 AA contrast against its scrim (`contrast.test.ts`).
 
 An editor looking at the student view gets a small "Salir de la vista previa" pill at the
