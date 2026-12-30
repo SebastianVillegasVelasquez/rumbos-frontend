@@ -364,6 +364,9 @@ component) is ~417 KB (~128 KB gzipped) and never touches Konva. Run
 - `pnpm dev`: development server.
 - `pnpm build`: type-check and production build.
 - `pnpm lint`: ESLint.
+- `pnpm lint:deps`: which part of the app may import which (`.dependency-cruiser.cjs`).
+  What already broke a rule is in the known-violations file; after removing one, run
+  `pnpm deps:baseline`.
 - `pnpm test`: unit tests for the pure logic (Node's built-in runner).
 - `pnpm test:e2e`: browser layout tests (Playwright; see docs/E2E.md).
 
