@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { QuizResult } from '../../../features/embed/protocol.ts'
+import type { QuizResult } from '../../embed/domain/protocol.ts'
 import { classifyQuiz, confirmsCompletion, outcomeOfResult } from './quizOutcome.ts'
 
 const result = (patch: Partial<QuizResult> = {}): QuizResult => ({

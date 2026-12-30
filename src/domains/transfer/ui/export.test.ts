@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, describe, it } from 'node:test'
 import { ApiError } from '../../../shared/api/apiError.ts'
-import type { CourseState } from '../../../features/embed/protocol.ts'
+import type { CourseState } from '../../embed/domain/protocol.ts'
 import { descriptorsFor, targetsFromCourseState } from '../domain/courseTargets.ts'
 import { exportFilename, slugify } from '../domain/exportFilename.ts'
 import { describeExportError } from './transferErrors.ts'

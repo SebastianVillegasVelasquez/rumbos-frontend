@@ -1,5 +1,5 @@
 import type { VideoProvider } from '../shared/model/content.ts'
-import { signalOf } from '../features/welcome/videoPlayer.ts'
+import { signalOf } from '../domains/welcome/index.ts'
 
 // The log of the "Probar eventos de video" field of the ?diag=1 panel: what the
 // real player page says to its embedder, with the time. For testing a real

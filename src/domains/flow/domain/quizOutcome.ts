@@ -1,4 +1,4 @@
-import type { FlowMethod, QuizResult } from '../../../features/embed/protocol.ts'
+import type { FlowMethod, QuizResult } from '../../embed/index.ts'
 
 // What a quiz result means for the step, free of React and of the clock. The step
 // is a mandatory convention, never a lock: every cause that keeps a viewer from

@@ -105,7 +105,7 @@ the card never taller than the window, the primary action inside the window and 
 types at 1366, 768 and 412 px in both engines (`e2e/__screenshots__/<spec>/<engine>/`; the
 path has no operating system, and 3% of pixels may differ). After an intended visual change
 run `pnpm exec playwright test e2e/welcome-flow-visual.spec.ts --update-snapshots` and look
-at the pictures before committing them. `src/features/welcome/flow/flowContrast.test.ts`
+at the pictures before committing them. `src/domains/welcome/ui/flow/flowContrast.test.ts`
 computes the contrast of the flow from the tokens.
 
 ### What these do not cover

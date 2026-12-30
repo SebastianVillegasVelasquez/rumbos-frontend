@@ -1,4 +1,4 @@
-import { pairUp, unpair } from '../../../features/assessment/answers.ts'
+import { pairUp, unpair } from '../../assessment/index.ts'
 import type {
   AnswerResult,
   Progress,

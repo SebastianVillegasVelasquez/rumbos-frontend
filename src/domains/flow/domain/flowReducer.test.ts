@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { FlowProgressItem, QuizResult } from '../../../features/embed/protocol.ts'
+import type { FlowProgressItem, QuizResult } from '../../embed/domain/protocol.ts'
 import {
   createFlowState,
   flowReducer,

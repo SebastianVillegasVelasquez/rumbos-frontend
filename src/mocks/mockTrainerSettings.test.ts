@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { defaultAssessments } from '../features/assessment/editor/trainingForm.ts'
+import { defaultAssessments } from '../domains/assessment/domain/trainingForm.ts'
 import { trainerSettingsErrors, trainerSettingsWarnings } from './mockTrainerSettings.ts'
 import type { MapSettings } from '../shared/model/maps.ts'
 import type { WelcomeStep } from '../shared/model/welcome.ts'

@@ -383,14 +383,13 @@ app is not promised there.
   network), `infrastructure/` the backend and browser storage, `application/` the hooks that
   join them, `ui/` the screens; only the ones it needs. Everyone else imports its `index.ts`,
   or its `ui/index.ts` for the screens.
-- `src/features/`: the parts that have not moved to `src/domains` yet.
 - `src/app/` puts them together, `src/shared/` is what they all use, `src/mocks/` is the
   stand-in backend.
 - `src/shared/api/`: the fetch client (`ApiError`) and the backend's calls;
   `src/shared/model/`: its JSON shapes.
-- `src/features/course-map/data/`: the TanStack Query hooks. Components use only the
+- `src/domains/course-map/application/`: the TanStack Query hooks. Components use only the
   hooks, never fetch.
-- `src/features/course-map/viewport/`: the single viewport controller
+- `src/domains/course-map/ui/viewport/`: the single viewport controller
   (`useViewportController`) that owns pan/zoom/fly-to for the canvas,
   and its pure math (`math.ts`). The shared animation ticker is `src/fx/ticker.ts`.
 - `src/fx/`: the procedural animation engine - quality tiers
@@ -398,21 +397,21 @@ app is not promised there.
   (`math/`: easing, seeded RNG, polyline point sampling, a particle-pool
   stepper), the ambient weather layer (`AmbientLayer.tsx`), path-effect
   helpers, and the dev FPS meter (`FpsMeter.tsx`).
-- `src/features/course-map/visualState.ts`: `deriveVisualState`, the single
+- `src/domains/course-map/domain/visualState.ts`: `deriveVisualState`, the single
   pure function from a bubble's status/sequence/map-mode/resolved
   availability/viewer role to its on-screen state
   (locked/available/next/inProgress/complete/teaser/missing/unknown).
-- `src/features/course-map/resolveSkin.ts`: the pure bubble→skin lookup
+- `src/domains/course-map/domain/resolveSkin.ts`: the pure bubble→skin lookup
   (override → per-type rule → map default → built-in default → hard-coded
   fallback).
-- `src/features/course-map/components/`: the home screen (`MapsHome`), the
+- `src/domains/course-map/ui/`: the home screen (`MapsHome`), the
   level carousel and course-entry screen (`LevelCarousel`, `CourseLevels`),
   map canvas, bubble rendering (`BubbleVisual`, shared by the canvas and
   every skin preview), sidebar, popovers, modals, the appearance studio
   (`AppearanceStudio`, `SkinStudio`, `SkinPreview`) and the student HUD.
-- `src/features/course-map/activityOpener.ts`: how a student opens an activity,
+- `src/domains/course-map/infrastructure/activityOpener.ts`: how a student opens an activity,
   and the URL check that guards it.
-- `src/features/course-map/data/recentMaps.ts`: a per-browser localStorage
+- `src/domains/course-map/infrastructure/recentMaps.ts`: a per-browser localStorage
   convenience behind the home screen's "Continuar donde lo dejaste" card —
   not the primary way to find a map now that `GET /course-maps` exists.
 - `src/components/ui/`: the shared design-system primitives (Button, Dialog,

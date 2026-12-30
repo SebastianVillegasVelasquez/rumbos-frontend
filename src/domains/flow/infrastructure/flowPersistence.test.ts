@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { HostFlowProgress } from '../../../features/embed/hostFlow.ts'
+import type { HostFlowProgress } from '../../embed/application/hostFlow.ts'
 import {
   MAX_ATTEMPTS,
   MAX_WRITES_PER_MINUTE,

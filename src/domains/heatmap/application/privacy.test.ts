@@ -6,8 +6,8 @@ import {
   clearHostStats,
   getHostStats,
   setHostStatsResult,
-} from '../../../features/embed/hostStats.ts'
-import { parseHostMessage } from '../../../features/embed/protocol.ts'
+} from '../../embed/application/hostStats.ts'
+import { parseHostMessage } from '../../embed/domain/protocol.ts'
 import { buildHeatRows, computeInsights } from '../domain/insights.ts'
 import { createStatsController } from './statsController.ts'
 
@@ -28,7 +28,9 @@ const rel = (path: string) => relative(SRC, path).split(sep).join('/')
 
 const files = sourceFiles(SRC)
 const statsCode = files.filter(
-  (path) => rel(path).startsWith('domains/heatmap/') || rel(path) === 'features/embed/hostStats.ts'
+  (path) =>
+    rel(path).startsWith('domains/heatmap/') ||
+    rel(path) === 'domains/embed/application/hostStats.ts'
 )
 
 describe('stats code is isolated (static)', () => {
@@ -43,7 +45,7 @@ describe('stats code is isolated (static)', () => {
     [/\bconsole\s*\./, 'the console'],
     [/@tanstack\/react-query|useQuery|useMutation|queryClient/, 'the query cache'],
     [
-      /course-map\/data\/|\.\.\/data\/|shared\/api\/|assetQueries|viewerStorage/,
+      /course-map\/(application|infrastructure)\/|shared\/api\/|domains\/assets\/|\/assets\/index|viewerStorage/,
       'the data layer or viewer storage',
     ],
     [/rumbos:error|reportToHost|escalation|hostReports|errorReason/, 'error reporting'],
@@ -61,11 +63,17 @@ describe('stats code is isolated (static)', () => {
     })
 
   it('only the session, the app shell and the heat map itself import the stats', () => {
-    const allowed = new Set(['features/embed/session.ts', 'app/embed/EmbedRoot.tsx', 'app/App.tsx'])
+    const allowed = new Set([
+      // Passes the names on; whoever uses one is still found here.
+      'domains/embed/index.ts',
+      'domains/embed/application/session.ts',
+      'app/embed/EmbedRoot.tsx',
+      'app/App.tsx',
+    ])
     const importers = files
       .filter((path) => !statsCode.includes(path))
       .filter((path) =>
-        /from '[^']*(hostStats|heatmap\/)[^']*'|import\('[^']*heatmap\/[^']*'\)/.test(
+        /from '[^']*(hostStats|heatmap\/)[^']*'|import\('[^']*heatmap\/[^']*'\)|HostStats\b|markStats/.test(
           readFileSync(path, 'utf8')
         )
       )
@@ -74,7 +82,7 @@ describe('stats code is isolated (static)', () => {
   })
 
   it('the only stats message that leaves the app is the request, with no numbers', () => {
-    const protocol = readFileSync(join(SRC, 'features/embed/protocol.ts'), 'utf8')
+    const protocol = readFileSync(join(SRC, 'domains/embed/domain/protocol.ts'), 'utf8')
     const outgoing = protocol.slice(protocol.indexOf('export type AppMessage'))
     const block = outgoing.slice(0, outgoing.indexOf('export type NoContentReason'))
     assert.match(block, /rumbos:request-stats'; v: 1; groupId\?: number/)

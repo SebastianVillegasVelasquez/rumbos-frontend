@@ -1,8 +1,5 @@
 import type { LocalizedText3d, View3d } from '../../../shared/model/view3d.ts'
-import {
-  DESCRIPTION3D_MAX_LENGTH,
-  TITLE3D_MAX_LENGTH,
-} from '../../../features/course-map/data/view3dLimits.ts'
+import { DESCRIPTION3D_MAX_LENGTH, TITLE3D_MAX_LENGTH } from '../../course-map/index.ts'
 
 // The editor's working copy of a map's 3D view. Texts are plain strings so
 // the inputs stay controlled; empty means "use the scene's built-in text".

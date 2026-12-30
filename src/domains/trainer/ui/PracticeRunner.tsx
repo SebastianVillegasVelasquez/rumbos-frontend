@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleHelp, Flag, X } from
 import { Button } from '../../../components/ui/Button.tsx'
 import { announce } from '../../../components/ui/announce.ts'
 import { esTrainer } from '../../../i18n/trainer.es.ts'
-import { ReportForm } from '../../../features/assessment/ReportForm.tsx'
+import { ReportForm } from '../../assessment/ui/index.ts'
 import { trainerApi } from '../infrastructure/api.ts'
 import { activityInfoOf, nextActivityId } from '../domain/activityInfo.ts'
 import { classifyFailure } from '../application/failure.ts'

@@ -2,9 +2,8 @@
 // belongs somewhere else (lower, in shared, or higher, in app).
 const SHARED = '^src/(assets|components|fx|hooks|i18n|lib|shared)/'
 
-// From the bottom up: each one may import the ones before it. They move one by one from
-// src/features to src/domains and keep their place here.
-const FEATURES = [
+// From the bottom up: each one may import the ones before it.
+const DOMAINS = [
   'embed',
   'assets',
   'suitcase',
@@ -37,35 +36,35 @@ module.exports = {
       to: { circular: true, viaOnly: { pathNot: '^src/mocks/' } },
     },
     {
-      name: 'shared-knows-no-feature',
-      comment: 'Shared code is used by the features; it never imports one.',
+      name: 'shared-knows-no-domain',
+      comment: 'Shared code is used by the domains; it never imports one.',
       severity: 'error',
       from: { path: SHARED },
-      to: { path: '^src/(features|domains)/' },
+      to: { path: '^src/domains/' },
     },
-    ...FEATURES.map((feature, index) => ({
-      name: `${feature}-uses-only-what-is-below`,
-      comment: 'A feature imports the ones listed before it, so there are no cycles.',
+    ...DOMAINS.map((domain, index) => ({
+      name: `${domain}-uses-only-what-is-below`,
+      comment: 'A domain imports the ones listed before it, so there are no cycles.',
       severity: 'error',
-      from: { path: `^src/(features|domains)/${feature}/` },
+      from: { path: `^src/domains/${domain}/` },
       to: {
-        path: '^src/(features|domains)/',
-        pathNot: `^src/(features|domains)/(${FEATURES.slice(0, index + 1).join('|')})/`,
+        path: '^src/domains/',
+        pathNot: `^src/domains/(${DOMAINS.slice(0, index + 1).join('|')})/`,
       },
     })),
     {
-      name: 'feature-is-listed',
-      comment: 'A new feature takes its place in FEATURES.',
+      name: 'domain-is-listed',
+      comment: 'A new domain takes its place in DOMAINS.',
       severity: 'error',
       from: {
-        path: '^src/(features|domains)/',
-        pathNot: `^src/(features|domains)/(${FEATURES.join('|')})/`,
+        path: '^src/domains/',
+        pathNot: `^src/domains/(${DOMAINS.join('|')})/`,
       },
       to: {},
     },
     {
       name: 'nothing-imports-the-app',
-      comment: 'src/app and main put the features together; nothing depends on them.',
+      comment: 'src/app and main put the domains together; nothing depends on them.',
       severity: 'error',
       from: { path: '^src/', pathNot: '^src/(app/|main[.]tsx$)' },
       to: { path: '^src/(app/|main[.]tsx$)' },

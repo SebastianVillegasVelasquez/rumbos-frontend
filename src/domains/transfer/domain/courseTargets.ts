@@ -1,4 +1,4 @@
-import type { CourseState } from '../../../features/embed/protocol.ts'
+import type { CourseState } from '../../embed/index.ts'
 import type { Activity } from '../../../shared/model/moodle.ts'
 import type { Target } from './matching.ts'
 

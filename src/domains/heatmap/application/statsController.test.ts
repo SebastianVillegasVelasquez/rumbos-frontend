@@ -4,7 +4,7 @@ import {
   clearHostStats,
   getHostStats,
   setHostStatsResult,
-} from '../../../features/embed/hostStats.ts'
+} from '../../embed/application/hostStats.ts'
 import { SILENCE_MS, createStatsController } from './statsController.ts'
 
 const harness = () => {

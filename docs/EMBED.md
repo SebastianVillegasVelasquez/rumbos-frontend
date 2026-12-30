@@ -77,7 +77,7 @@ save) is handled inside the app with a friendly message and the map keeps workin
 | Any 4xx/5xx or network error on a feature                         | no (local message)   |
 | `501 moodle_source_not_provided` (a bug in embed mode)            | no (log in dev)      |
 
-The wire codes (v5.1) are unchanged. The policy lives in `features/embed/escalation.ts`.
+The wire codes (v5.1) are unchanged. The policy lives in `domains/embed/domain/escalation.ts`.
 
 ### Mode and overlays (v5.3)
 
@@ -118,7 +118,7 @@ opens or passes URLs.
    equal the one in `host-init`; otherwise the app aborts (`origin_mismatch` /
    `course_mismatch`) and tells the host.
 4. The access token is kept **in memory only** (a closure in
-   `features/embed/session.ts`): never `localStorage`, `sessionStorage`, URLs,
+   `domains/embed/application/session.ts`): never `localStorage`, `sessionStorage`, URLs,
    logs or error reports. The **role comes from the token**, not from `mode`.
 5. No `host-init` within 15 s → `handshake_timeout`.
 
@@ -134,7 +134,7 @@ the app shows "Tu sesión expiró. Recarga la página." and sends
 
 ### Strict message handling
 
-Incoming messages are parsed by hand-written guards (`features/embed/protocol.ts`).
+Incoming messages are parsed by hand-written guards (`domains/embed/domain/protocol.ts`).
 Anything unknown, versionless, malformed, oversize (lists are capped, strings are
 truncated and stripped of control characters) or from the wrong origin/window is
 ignored (a dev-only `console.debug`, never the payload). A malformed `CourseState`

@@ -1,5 +1,5 @@
 import { es } from '../../../i18n/es.ts'
-import type { BubbleHeat } from '../../../features/course-map/types/course-props.types.ts'
+import type { BubbleHeat } from '../../course-map/index.ts'
 import { percent, type HeatRow } from '../domain/insights.ts'
 
 const text = es.heatmap

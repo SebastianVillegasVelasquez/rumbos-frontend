@@ -1,4 +1,4 @@
-import type { CourseStats } from '../../../features/embed/protocol.ts'
+import type { CourseStats } from '../../embed/index.ts'
 
 // What the teacher reads off the completion counts. Pure: numbers in, numbers
 // out. Nothing here reads or writes storage, the network or the console.

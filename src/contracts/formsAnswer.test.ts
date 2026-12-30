@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { parseForms } from '../features/assessment/editor/forms.ts'
+import { parseForms } from '../domains/assessment/infrastructure/parseForms.ts'
 import { check, responseSchema } from './openapiSchema.ts'
 
 // The forms list the picker is written for, against the schema of its answer.

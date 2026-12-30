@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
-import {
-  subscribeHostBrujulaClosed,
-  subscribeHostTutorClosed,
-} from '../../../features/embed/hostCapabilities.ts'
+import { subscribeHostBrujulaClosed, subscribeHostTutorClosed } from '../../embed/index.ts'
+import type { ProgressCounts } from '../../course-map/index.ts'
+import type { MapViewKind } from '../../view3d/index.ts'
+import { GuidedTour } from '../../tour/ui/index.ts'
+import { requestTour, useTourControl, type TourMemory } from '../../tour/index.ts'
+import { PANEL_WIDTH, QUESTS_BUTTON_ID, QUEST_LOG_ID } from '../../quests/ui/index.ts'
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,11 +29,6 @@ import {
 } from 'lucide-react'
 import { IconButton } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import type { ProgressCounts } from '../../../features/course-map/progress.ts'
-import type { MapViewKind } from '../../view3d/index.ts'
-import { GuidedTour } from '../../tour/ui/index.ts'
-import { requestTour, useTourControl, type TourMemory } from '../../tour/index.ts'
-import { PANEL_WIDTH, QUESTS_BUTTON_ID, QUEST_LOG_ID } from '../../quests/ui/index.ts'
 import {
   GAP,
   GUTTER,

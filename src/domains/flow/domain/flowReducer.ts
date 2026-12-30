@@ -1,5 +1,5 @@
 import type { WelcomeStep, WelcomeStepType } from '../../../shared/model/welcome.ts'
-import type { FlowMethod, FlowProgressItem, QuizResult } from '../../../features/embed/protocol.ts'
+import type { FlowMethod, FlowProgressItem, QuizResult } from '../../embed/index.ts'
 
 // What the flow needs of a progress record: the host also sends when it was
 // completed, a local flag does not.

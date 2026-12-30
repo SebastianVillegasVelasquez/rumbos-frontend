@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
-import { createCurtainMusic, type CurtainSession } from '../../../features/welcome/curtainMusic.ts'
+import { createCurtainMusic, type CurtainSession } from '../../welcome/domain/curtainMusic.ts'
 import { wantsMusic, type AudioState } from '../domain/audioState.ts'
 
 // The welcome switch and the HUD audio control are two views of one session: after

@@ -21,10 +21,10 @@
   },
   "include": [
     "src/**/*.test.ts",
-    "src/features/course-map/data/writeQueue.ts",
+    "src/domains/course-map/application/writeQueue.ts",
     "src/shared/canonicalJson.ts",
     "src/domains/assets/domain/assetLimits.ts",
-    "src/features/course-map/publicationText.ts",
+    "src/domains/course-map/domain/publicationText.ts",
     "src/i18n/es.ts"
   ]
 }
