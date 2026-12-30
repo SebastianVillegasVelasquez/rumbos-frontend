@@ -1,4 +1,4 @@
-import { ApiError, isMissingRoute } from '../course-map/data/apiError.ts'
+import { ApiError, isMissingRoute } from '../../shared/api/apiError.ts'
 import type { FailureKind } from './sessionReducer.ts'
 
 // What went wrong, in the terms the practice screens have copy for. A missing route is

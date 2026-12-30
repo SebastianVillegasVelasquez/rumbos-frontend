@@ -1,4 +1,4 @@
-import { resolveImageUrl } from '../course-map/data/assets.ts'
+import { resolveImageUrl } from '../assets/assetUrls.ts'
 import { htmlThemeCss } from './htmlTheme.ts'
 import { useActiveTheme } from './store.ts'
 

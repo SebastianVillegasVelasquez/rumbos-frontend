@@ -1,4 +1,4 @@
-import { ContractError } from '../course-map/data/contract.ts'
+import { ContractError } from '../../shared/api/contract.ts'
 
 // What broke the stage, for the log. The screen says one thing to everyone ("try
 // again or go back"); the console says which thing it was, so a report from

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEmbed } from '../embed/EmbedContext.ts'
-import { courseMapApi } from '../course-map/data/index.ts'
-import { retryTransient } from '../course-map/data/queryKeys.ts'
-import type { AuthMe } from '../course-map/data/types.ts'
+import { courseMapApi } from '../../shared/api/index.ts'
+import { retryTransient } from '../../shared/api/retry.ts'
+import type { AuthMe } from '../../shared/model/auth.ts'
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK_API === 'true'
 

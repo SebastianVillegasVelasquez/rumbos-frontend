@@ -1,4 +1,4 @@
-import { focusHudControl } from '../hud/ids.ts'
+import { focusHudControl } from '../../shared/hud/ids.ts'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import {
   ChevronDown,
@@ -19,7 +19,7 @@ import { Button } from '../../components/ui/Button.tsx'
 import { es } from '../../i18n/es.ts'
 import type { ProgressCounts } from '../course-map/progress.ts'
 import type { VisualState } from '../course-map/visualState.ts'
-import { CORNER, GAP, GUTTER, TOUCH_TARGET } from '../hud/metrics.ts'
+import { CORNER, GAP, GUTTER, TOUCH_TARGET } from '../../shared/hud/metrics.ts'
 import { QUEST_GROUP_ORDER, type QuestEntry, type QuestGroup } from './questEntries.ts'
 
 export const QUESTS_BUTTON_ID = 'hud-quests-button'

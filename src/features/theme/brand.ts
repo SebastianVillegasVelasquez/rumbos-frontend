@@ -1,5 +1,5 @@
-import { sameJson } from '../course-map/data/canonicalJson.ts'
-import type { LevelTheme } from './types.ts'
+import { sameJson } from '../../shared/canonicalJson.ts'
+import type { LevelTheme } from '../../shared/model/theme.ts'
 
 export const DEFAULT_BRAND = 'Rumbos'
 

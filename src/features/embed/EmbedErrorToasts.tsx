@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '../../components/ui/toastContext.ts'
-import { ApiError } from '../course-map/data/client.ts'
+import { ApiError } from '../../shared/api/client.ts'
 import { classifyFeatureError } from './escalation.ts'
 import { friendlyApiMessage } from './localErrors.ts'
 

@@ -1,6 +1,6 @@
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { ExternalLink, X } from 'lucide-react'
-import type { Activity } from '../data/types.ts'
+import type { Activity } from '../../../shared/model/moodle.ts'
 import { isSafeActivityUrl } from '../activityOpener.ts'
 import { es } from '../../../i18n/es.ts'
 

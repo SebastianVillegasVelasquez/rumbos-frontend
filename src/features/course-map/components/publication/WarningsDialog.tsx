@@ -1,7 +1,7 @@
 import { Button } from '../../../../components/ui/Button.tsx'
 import { Dialog } from '../../../../components/ui/Dialog.tsx'
 import { es } from '../../../../i18n/es.ts'
-import type { Warning } from '../../data/types.ts'
+import type { Warning } from '../../../../shared/model/api.ts'
 
 interface WarningsDialogProps {
   warnings: Warning[]

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import type { Content } from './contentTypes.ts'
+import type { Content } from '../../shared/model/content.ts'
 
 // Only students who open a content bubble pay for the viewer.
 const ContentViewer = lazy(() => import('./ContentViewer.tsx'))

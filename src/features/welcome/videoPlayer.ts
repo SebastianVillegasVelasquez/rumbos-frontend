@@ -1,4 +1,4 @@
-import type { VideoProvider } from '../content/contentTypes.ts'
+import type { VideoProvider } from '../../shared/model/content.ts'
 import { isVideoId } from '../content/validateContent.ts'
 
 // The welcome video plays inside the curtain, so the curtain must know when it

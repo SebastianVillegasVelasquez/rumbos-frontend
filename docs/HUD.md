@@ -24,7 +24,7 @@ more (Misiones' footer still has "Reiniciar vista"). The cards scroll if they do
 
 Below 480 px the level chip moves to the top, centered. Below 640 px Misiones is a bottom
 sheet instead of a side panel. The placement rules
-are numbers in `src/features/hud/metrics.ts`; `metrics.test.ts` checks no overlap, no entry
+are numbers in `src/shared/hud/metrics.ts`; `metrics.test.ts` checks no overlap, no entry
 into the 64 px corner and a 44 px minimum over 16 widths x 7 heights. Controls fade to 45 %
 after 3 s idle and return on pointer, touch or key; the chip stays at 70 % so its text keeps
 AA contrast against its scrim (`contrast.test.ts`).

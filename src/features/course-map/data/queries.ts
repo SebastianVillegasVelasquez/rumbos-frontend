@@ -1,28 +1,21 @@
 import {
-  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useMutationState,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { courseMapApi } from './index.ts'
+import { courseMapApi } from '../../../shared/api/index.ts'
 import { fetchDraftConsistently } from './draftCache.ts'
 import { getWriteQueue } from './writeQueues.ts'
-import { assetKeys, courseMapKeys, publishedKeys, retryTransient, view3dKeys } from './queryKeys.ts'
-import type {
-  AssetCreate,
-  AssetListParams,
-  AssetPatch,
-  BubbleCreate,
-  CourseMapDetail,
-  PublishInput,
-  ReorderCourseMapsInput,
-  SkinConfig,
-  SkinPatch,
-} from './types.ts'
+import { courseMapKeys, publishedKeys, view3dKeys } from './queryKeys.ts'
+import { retryTransient } from '../../../shared/api/retry.ts'
+import type { BubbleCreate } from '../../../shared/model/bubbles.ts'
+import type { CourseMapDetail, ReorderCourseMapsInput } from '../../../shared/model/maps.ts'
+import type { PublishInput } from '../../../shared/model/publications.ts'
+import type { SkinConfig, SkinPatch } from '../../../shared/model/skins.ts'
 
-export { assetKeys, courseMapKeys, publishedKeys }
+export { courseMapKeys, publishedKeys }
 
 const LIST_PAGE_SIZE = 24
 
@@ -241,67 +234,6 @@ export const useDeleteSkin = () => {
     mutationFn: (skinId: string) => courseMapApi.deleteSkin(skinId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: courseMapKeys.skins() })
-    },
-  })
-}
-
-export const useAssets = (params: AssetListParams, enabled = true) =>
-  useQuery({
-    queryKey: assetKeys.list(params),
-    queryFn: () => courseMapApi.listAssets(params),
-    placeholderData: keepPreviousData,
-    enabled,
-    retry: retryTransient,
-  })
-
-export const useCreateAsset = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: AssetCreate) => courseMapApi.createAsset(input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: assetKeys.all() })
-    },
-  })
-}
-
-export const usePatchAsset = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ assetId, input }: { assetId: string; input: AssetPatch }) =>
-      courseMapApi.patchAsset(assetId, input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: assetKeys.all() })
-    },
-  })
-}
-
-export const useSetAssetCover = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ assetId, file }: { assetId: string; file: File }) =>
-      courseMapApi.setAssetCover(assetId, file),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: assetKeys.all() })
-    },
-  })
-}
-
-export const useRemoveAssetCover = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (assetId: string) => courseMapApi.removeAssetCover(assetId),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: assetKeys.all() })
-    },
-  })
-}
-
-export const useDeleteAsset = () => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (assetId: string) => courseMapApi.deleteAsset(assetId),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: assetKeys.all() })
     },
   })
 }

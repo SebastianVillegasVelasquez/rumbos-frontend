@@ -1,9 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { resolveImageUrl } from '../course-map/data/assets.ts'
+import { resolveImageUrl } from '../assets/assetUrls.ts'
 import { brandName } from './brand.ts'
 import { fontVars, uploadFamily, uploadedFonts } from './fonts.ts'
 import { deriveTheme } from './palette.ts'
-import type { LevelTheme } from './types.ts'
+import type { LevelTheme } from '../../shared/model/theme.ts'
 
 // Who decides the look, strongest first: the editor's unsaved draft, the open
 // level, the course's level list. A slot that holds undefined has no say; null

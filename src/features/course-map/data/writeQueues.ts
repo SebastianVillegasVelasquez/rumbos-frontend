@@ -1,4 +1,4 @@
-import { isPreconditionRequired, isVersionConflict } from './client.ts'
+import { isPreconditionRequired, isVersionConflict } from '../../../shared/api/client.ts'
 import { WriteQueue, type ConflictEvent } from './writeQueue.ts'
 
 export interface MapConflictEvent extends ConflictEvent {

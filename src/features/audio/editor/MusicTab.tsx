@@ -4,22 +4,17 @@ import { Button } from '../../../components/ui/Button.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl.tsx'
 import { es } from '../../../i18n/es.ts'
-import { resolveCoverUrl, resolveImageUrl } from '../../course-map/data/assets.ts'
-import { ApiError, isUnreachable } from '../../course-map/data/client.ts'
+import { resolveCoverUrl, resolveImageUrl } from '../../assets/assetUrls.ts'
+import { ApiError, isUnreachable } from '../../../shared/api/client.ts'
 import {
   useAssets,
   useCreateAsset,
   useRemoveAssetCover,
   useSetAssetCover,
-} from '../../course-map/data/queries.ts'
-import {
-  DEFAULT_MAP_AUDIO,
-  type Asset,
-  type AssetListItem,
-  type AssetListParams,
-  type MapAudio,
-  type MapSettings,
-} from '../../course-map/data/types.ts'
+} from '../../assets/assetQueries.ts'
+import type { Asset, AssetListItem, AssetListParams } from '../../../shared/model/assets.ts'
+import { DEFAULT_MAP_AUDIO, type MapAudio } from '../../../shared/model/audio.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
 import { isAvailable } from '../audioAvailability.ts'
 import { NowPlayingDisc } from '../NowPlayingDisc.tsx'
 import { PillSurface } from '../NowPlayingPill.tsx'

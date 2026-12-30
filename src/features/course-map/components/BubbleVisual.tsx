@@ -1,4 +1,4 @@
-import { useHostOverlayOpen } from '../../embed/hostOverlay.ts'
+import { useHostOverlayOpen } from '../../../shared/hostOverlay.ts'
 import { useEffect, useRef, useState } from 'react'
 import type Konva from 'konva'
 import {
@@ -13,12 +13,12 @@ import {
 } from '../../../lib/konva.ts'
 import useImage from 'use-image'
 import type { BubbleVisualProps } from '../types/course-props.types.ts'
-import { clampRelative, toDesignSpace, toRelativeSpace } from '../coordinates.ts'
+import { clampRelative, toDesignSpace, toRelativeSpace } from '../../../shared/coordinates.ts'
 import { ICON_DATA_URIS_DARK, ICON_DATA_URIS_LIGHT, iconDataUri } from '../icons.ts'
-import { contrastingTextColor } from '../color.ts'
-import { resolveImageUrl } from '../data/assets.ts'
-import type { ImageSkin, ImageSkinState, SkinPalette } from '../data/types.ts'
-import { sharedTicker } from '../viewport/ticker.ts'
+import { contrastingTextColor } from '../../../shared/color.ts'
+import { resolveImageUrl } from '../../assets/assetUrls.ts'
+import type { ImageSkin, ImageSkinState, SkinPalette } from '../../../shared/model/skins.ts'
+import { sharedTicker } from '../../../fx/ticker.ts'
 import { useAnimationQuality } from '../../../fx/quality.ts'
 import { IDLE } from '../../../fx/constants.ts'
 

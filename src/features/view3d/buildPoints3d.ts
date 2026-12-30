@@ -1,12 +1,13 @@
 import type { RenderableMap } from '../course-map/renderable.ts'
-import type { LocalizedText3d, ResolvedCourseMap, View3d } from '../course-map/data/types.ts'
+import type { ResolvedCourseMap } from '../../shared/model/moodle.ts'
+import type { LocalizedText3d, View3d } from '../../shared/model/view3d.ts'
 import {
   deriveVisualState,
   nextIncompleteSequence,
   type MapView,
   type VisualState,
 } from '../course-map/visualState.ts'
-import { isContentBubble } from '../content/contentTypes.ts'
+import { isContentBubble } from '../../shared/model/content.ts'
 import { countsTowardProgress } from '../course-map/progress.ts'
 import type { Locale3d, PinState, Point3D } from './protocol.ts'
 

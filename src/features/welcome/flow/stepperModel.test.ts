@@ -6,7 +6,7 @@ import {
   type FlowState,
   type FlowStepInfo,
   type ProgressEntry,
-} from './flowReducer.ts'
+} from '../../flow/flowReducer.ts'
 import { stepperSegments } from './stepperModel.ts'
 
 const step = (key: string, type: FlowStepInfo['type'] = 'welcome'): FlowStepInfo => ({

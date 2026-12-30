@@ -1,5 +1,5 @@
-import { apiRequest } from '../course-map/data/client.ts'
-import { checked } from '../course-map/data/contract.ts'
+import { apiRequest } from '../../shared/api/client.ts'
+import { checked } from '../../shared/api/contract.ts'
 import { refuseLeak } from './leakGuard.ts'
 import { FORMS_ENDPOINT, parseForms, type AssessmentForm } from './editor/forms.ts'
 import { parseAssessmentList } from './listContract.ts'

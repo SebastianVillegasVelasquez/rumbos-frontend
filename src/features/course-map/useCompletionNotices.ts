@@ -3,7 +3,7 @@ import { announce } from '../../components/ui/announce.ts'
 import { useToast } from '../../components/ui/toastContext.ts'
 import { es } from '../../i18n/es.ts'
 import { newlyCompleted, snapshotOf, type CompletionSnapshot } from './completionChanges.ts'
-import type { RenderableBubble } from './data/types.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
 
 interface Options {
   // Identifies the level; a different one starts a new baseline.

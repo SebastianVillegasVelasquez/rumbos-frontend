@@ -1,4 +1,4 @@
-import { CONTENT_LIMITS, type Block, type Content } from './contentTypes.ts'
+import { CONTENT_LIMITS, type Block, type Content } from '../../shared/model/content.ts'
 
 // The backend's content rules, mirrored so the editor can say what is wrong
 // before saving and the mock API can answer 422 content_invalid the same way.

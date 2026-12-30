@@ -1,10 +1,10 @@
 import type {
   AssessmentRules,
   MapAssessments,
-  MapSettings,
   MapTrainer,
   TrainerLevel,
-} from '../../course-map/data/types.ts'
+} from '../../../shared/model/assessments.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
 import { assessmentsOf, defaultAssessments, NO_FORM } from '../assessmentDefaults.ts'
 
 export { assessmentsOf, defaultAssessments, NO_FORM }

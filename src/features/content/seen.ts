@@ -1,4 +1,4 @@
-import type { Content } from './contentTypes.ts'
+import type { Content } from '../../shared/model/content.ts'
 
 // Which content bubbles this viewer has opened. A per-viewer convenience only
 // (it dims the entry in Información and keeps a first-visit content from

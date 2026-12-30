@@ -1,7 +1,7 @@
 import { Button } from '../../components/ui/Button.tsx'
 import { Card } from '../../components/ui/Card.tsx'
 import { esCongratulations } from '../../i18n/congratulations.es.ts'
-import type { MapCongratulations } from '../course-map/data/types.ts'
+import type { MapCongratulations } from '../../shared/model/assessments.ts'
 import { congratulationsValues, remainingContent } from './closingJourney.ts'
 import type { ClosingStatus } from './closingStatus.ts'
 import { resolveCongratulations } from './congratulations.ts'

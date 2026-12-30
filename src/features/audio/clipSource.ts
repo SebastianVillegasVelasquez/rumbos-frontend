@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiRequest } from '../course-map/data/client.ts'
+import { API_BASE_URL, apiRequest } from '../../shared/api/client.ts'
 
 // A clip's `url` comes from the API already prefixed (`/api/v1/trainer/audio/<id>?v=..`)
 // and needs the bearer token, which an <audio src> cannot send. So the bytes are fetched

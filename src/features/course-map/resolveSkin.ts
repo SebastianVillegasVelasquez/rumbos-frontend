@@ -1,4 +1,4 @@
-import type { ProceduralSkin, Skin, SkinConfig, SkinRule } from './data/types.ts'
+import type { ProceduralSkin, Skin, SkinConfig, SkinRule } from '../../shared/model/skins.ts'
 
 // Hard-coded last resort when nothing resolves (missing skin id, empty skin
 // list before it loads, etc) - degrades gracefully instead of crashing the

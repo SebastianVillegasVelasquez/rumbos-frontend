@@ -1,5 +1,5 @@
 import type { CourseState } from '../embed/protocol.ts'
-import type { Activity } from '../course-map/data/types.ts'
+import type { Activity } from '../../shared/model/moodle.ts'
 import type { Target } from './matching.ts'
 
 // The course's activities as the matching and the export describe them: name,

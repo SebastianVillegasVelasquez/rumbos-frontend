@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { es } from '../../../i18n/es.ts'
 import type { QuizResult } from '../../embed/protocol.ts'
-import type { QuizGate } from './flowReducer.ts'
+import type { QuizGate } from '../../flow/flowReducer.ts'
 import { checkinReducer, createCheckin, type CheckinEvent } from './quizCheckin.ts'
 import { agoText, quizStepView } from './quizStepView.ts'
 

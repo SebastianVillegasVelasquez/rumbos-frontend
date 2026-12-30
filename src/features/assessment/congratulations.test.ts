@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { MapSettings } from '../course-map/data/types.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
 import { esCongratulations } from '../../i18n/congratulations.es.ts'
 import {
   CONGRATULATIONS_LIMITS,

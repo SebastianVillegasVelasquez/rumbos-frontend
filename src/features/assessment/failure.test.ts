@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError } from '../course-map/data/apiError.ts'
+import { ApiError } from '../../shared/api/apiError.ts'
 import { classifyFailure } from './failure.ts'
 
 const api = (status: number, code?: string) =>

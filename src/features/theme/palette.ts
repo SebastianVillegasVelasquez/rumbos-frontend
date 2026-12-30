@@ -1,6 +1,6 @@
-import { contrastRatio } from '../course-map/color.ts'
+import { contrastRatio } from '../../shared/color.ts'
 import { hexToOklch, oklchToHex } from './oklch.ts'
-import type { LevelTheme, ThemePreset } from './types.ts'
+import type { LevelTheme, ThemePreset } from '../../shared/model/theme.ts'
 
 export const AA_TEXT = 4.5
 export const AA_UI = 3

@@ -1,6 +1,6 @@
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 import type { CourseState } from '../../embed/protocol.ts'
-import type { NewCompletion, ProgressEntry } from './flowReducer.ts'
+import type { NewCompletion, ProgressEntry } from '../../flow/flowReducer.ts'
 
 // The shared first module ("Unidad 0 · Pilares transversales"): one SCORM uploaded to every
 // course of the Academia and done once per student. Moodle is the only word on whether it was

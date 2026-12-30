@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, Info, PartyPopper, Search } from 'lucide-react'
-import type { Activity } from '../data/types.ts'
+import type { Activity } from '../../../shared/model/moodle.ts'
 import { es } from '../../../i18n/es.ts'
 import { Badge } from '../../../components/ui/Card.tsx'
 import { Button } from '../../../components/ui/Button.tsx'

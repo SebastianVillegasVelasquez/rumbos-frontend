@@ -1,4 +1,4 @@
-import { ContractError, Issues, isRecord, kindOf } from '../course-map/data/contract.ts'
+import { ContractError, Issues, isRecord, kindOf } from '../../shared/api/contract.ts'
 import type {
   AnswerResult,
   Option,

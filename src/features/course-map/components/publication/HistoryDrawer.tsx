@@ -9,7 +9,8 @@ import { es } from '../../../../i18n/es.ts'
 import { useRestorePublication } from '../../data/draftMutations.ts'
 import { isWriteDiscarded } from '../../data/writeQueue.ts'
 import { usePublications } from '../../data/queries.ts'
-import type { PublicationSummary, Warning } from '../../data/types.ts'
+import type { Warning } from '../../../../shared/model/api.ts'
+import type { PublicationSummary } from '../../../../shared/model/publications.ts'
 
 interface HistoryDrawerProps {
   open: boolean

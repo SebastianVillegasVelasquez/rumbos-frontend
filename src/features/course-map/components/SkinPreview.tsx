@@ -1,8 +1,8 @@
 import { Stage, Layer } from '../../../lib/konva.ts'
 import BubbleVisual from './BubbleVisual.tsx'
-import type { SkinConfig } from '../data/types.ts'
+import type { SkinConfig } from '../../../shared/model/skins.ts'
 import type { VisualState } from '../visualState.ts'
-import type { DesignSize } from '../coordinates.ts'
+import type { DesignSize } from '../../../shared/coordinates.ts'
 
 const STATES: VisualState[] = ['locked', 'available', 'inProgress', 'complete']
 const SLOT = 64

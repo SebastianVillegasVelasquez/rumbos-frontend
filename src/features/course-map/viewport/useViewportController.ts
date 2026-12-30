@@ -10,7 +10,7 @@ import {
   zoomAtPoint,
   type Camera,
 } from './math.ts'
-import { sharedTicker } from './ticker.ts'
+import { sharedTicker } from '../../../fx/ticker.ts'
 
 const SMOOTH_MS = 120
 // Exponential-decay smoothing: after SMOOTH_MS the remaining gap is this

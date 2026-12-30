@@ -14,8 +14,8 @@ import {
 import { formatClock } from '../../assessment/serverClock.ts'
 
 import type { AssessmentListItem, EnabledAssessmentList } from '../../assessment/types.ts'
-import type { WelcomeAssessmentStep } from '../../course-map/data/types.ts'
-import type { FlowEvent, FlowState } from './flowReducer.ts'
+import type { WelcomeAssessmentStep } from '../../../shared/model/welcome.ts'
+import type { FlowEvent, FlowState } from '../../flow/flowReducer.ts'
 
 const checkInText = esAssessment.step
 

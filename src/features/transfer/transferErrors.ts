@@ -1,4 +1,4 @@
-import { ApiError } from '../course-map/data/apiError.ts'
+import { ApiError } from '../../shared/api/apiError.ts'
 import { es } from '../../i18n/es.ts'
 import { isMissingRoute } from './transferSupport.ts'
 

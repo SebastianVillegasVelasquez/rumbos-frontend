@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { validated } from '../../contracts/openapiExample.ts'
-import type { WelcomeStep } from '../course-map/data/types.ts'
-import type { ProgressEntry } from '../welcome/flow/flowReducer.ts'
+import type { WelcomeStep } from '../../shared/model/welcome.ts'
+import type { ProgressEntry } from '../flow/flowReducer.ts'
 import { closingStepsFor } from './closingJourney.ts'
 import {
   closingFlowStateOf,

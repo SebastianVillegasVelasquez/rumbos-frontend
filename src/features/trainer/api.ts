@@ -1,5 +1,5 @@
-import { apiRequest } from '../course-map/data/client.ts'
-import { checked } from '../course-map/data/contract.ts'
+import { apiRequest } from '../../shared/api/client.ts'
+import { checked } from '../../shared/api/contract.ts'
 import { parseCatalog } from './catalogContract.ts'
 import { readAnswer, readSession, readSummary, type SessionCursor } from './sessionWire.ts'
 import type {

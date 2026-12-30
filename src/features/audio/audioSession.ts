@@ -1,7 +1,7 @@
 import { announce } from '../../components/ui/announce.ts'
 import { es } from '../../i18n/es.ts'
 import { isDataSaverActive } from '../../fx/dataSaverStore.ts'
-import { isHostOverlayOpen, subscribeHostOverlay } from '../embed/hostOverlay.ts'
+import { isHostOverlayOpen, subscribeHostOverlay } from '../../shared/hostOverlay.ts'
 import { viewerStorage } from '../quests/viewerStorage.ts'
 import {
   audioReducer,

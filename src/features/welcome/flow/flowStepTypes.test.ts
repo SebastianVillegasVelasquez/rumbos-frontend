@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { FlowKey, MapWelcome, WelcomeStep } from '../../course-map/data/types.ts'
+import type { FlowKey, MapWelcome, WelcomeStep } from '../../../shared/model/welcome.ts'
 import {
   addStep,
   canAdd,
@@ -10,7 +10,7 @@ import {
   moveStep,
   type NewStepLabels,
 } from '../editor/flowEdit.ts'
-import { toStepInfo } from './flowReducer.ts'
+import { toStepInfo } from '../../flow/flowReducer.ts'
 import {
   PURPOSE_BY_FLOW,
   SHARED_STEP_TYPES,

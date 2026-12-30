@@ -1,5 +1,7 @@
-import type { Activity, Availability, MapMode, RenderableBubble } from '../course-map/data/types.ts'
-import { isContentBubble } from '../content/contentTypes.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
+import type { MapMode } from '../../shared/model/maps.ts'
+import type { Activity, Availability } from '../../shared/model/moodle.ts'
+import { isContentBubble } from '../../shared/model/content.ts'
 import { continueTarget } from '../course-map/continueTarget.ts'
 import { countsTowardProgress } from '../course-map/progress.ts'
 import {

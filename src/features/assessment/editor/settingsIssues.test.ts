@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { es } from '../../../i18n/es.ts'
-import { ApiError } from '../../course-map/data/apiError.ts'
-import type { MapSettings, WelcomeStep } from '../../course-map/data/types.ts'
-import { describeSaveFailure } from '../../course-map/components/appearanceErrors.ts'
+import { ApiError } from '../../../shared/api/apiError.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
+import { describeSaveFailure } from '../../../app/appearance/appearanceErrors.ts'
 import {
   checkTrainingSettings,
   describeIssue,

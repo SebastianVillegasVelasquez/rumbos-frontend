@@ -22,8 +22,8 @@
   "include": [
     "src/**/*.test.ts",
     "src/features/course-map/data/writeQueue.ts",
-    "src/features/course-map/data/canonicalJson.ts",
-    "src/features/course-map/data/assetLimits.ts",
+    "src/shared/canonicalJson.ts",
+    "src/features/assets/assetLimits.ts",
     "src/features/course-map/publicationText.ts",
     "src/i18n/es.ts"
   ]

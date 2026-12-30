@@ -9,7 +9,7 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react'
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 
 // What each stop of the closing road is, and its icon. Shared by the road and by the suitcase
 // the map opens, so both draw a keepsake the same way.

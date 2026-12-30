@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { MapSettings, MapWelcome, WelcomeStep } from '../course-map/data/types.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
+import type { MapWelcome, WelcomeStep } from '../../shared/model/welcome.ts'
 import { closingStepsFor, stageOf } from './closingJourney.ts'
 import {
   SIM_CHECKIN_KEY,

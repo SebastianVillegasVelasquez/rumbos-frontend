@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AuthRole } from '../course-map/data/types.ts'
+import type { AuthRole } from '../../shared/model/auth.ts'
 import type { FlowMethod, HostMode, NoContentReason } from './protocol.ts'
 
 // Present only under the /embed route; null means the standalone app.

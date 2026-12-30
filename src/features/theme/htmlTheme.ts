@@ -1,6 +1,6 @@
 import { fontVars, uploadFamily, uploadedFonts } from './fonts.ts'
 import { deriveTheme } from './palette.ts'
-import type { LevelTheme } from './types.ts'
+import type { LevelTheme } from '../../shared/model/theme.ts'
 
 // Over the frame's base styles and under the author's. Every use falls back to
 // the base value, so a theme that only changes fonts leaves the colors alone.

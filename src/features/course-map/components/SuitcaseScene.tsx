@@ -2,7 +2,7 @@ import { useState } from 'react'
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { es } from '../../../i18n/es.ts'
-import { confettiRain } from '../../welcome/flow/game.ts'
+import { confettiRain } from '../../../fx/confetti.ts'
 import { SuitcaseArt } from './SuitcaseArt.tsx'
 
 export interface Lesson {

@@ -8,9 +8,9 @@ import { Input } from '../../../components/ui/Input.tsx'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog.tsx'
 import { DropdownMenu } from '../../../components/ui/DropdownMenu.tsx'
 import { useCreateSkin, useDeleteSkin, useUpdateSkin } from '../data/queries.ts'
-import { resolveImageUrl } from '../data/assets.ts'
+import { resolveImageUrl } from '../../assets/assetUrls.ts'
 import { ICON_KEYS, ICON_LABELS, type IconKey } from '../icons.ts'
-import { contrastRatio } from '../color.ts'
+import { contrastRatio } from '../../../shared/color.ts'
 import { es } from '../../../i18n/es.ts'
 import type {
   ImageSkin,
@@ -20,7 +20,7 @@ import type {
   SkinConfig,
   SkinPalette,
   SkinShape,
-} from '../data/types.ts'
+} from '../../../shared/model/skins.ts'
 
 // Library + uploader for bubble art only load when someone opens the picker.
 const BubbleArtPicker = lazy(() =>

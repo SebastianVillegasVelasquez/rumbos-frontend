@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import type { MapInitialView } from '../course-map/data/types.ts'
+import type { MapInitialView } from '../../shared/model/maps.ts'
 import { viewerStorage } from '../quests/viewerStorage.ts'
 import { rememberLevel, rememberView } from './resume.ts'
 

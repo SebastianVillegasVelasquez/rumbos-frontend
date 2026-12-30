@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { calm } from './game.ts'
+import { calm } from '../../../fx/confetti.ts'
 
 export const WALK_MS = 900
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'node:test'
-import type { MapWelcome } from '../course-map/data/types.ts'
+import type { MapWelcome } from '../../shared/model/welcome.ts'
 import {
   DEFAULT_WELCOME,
   hasOptionalVideo,

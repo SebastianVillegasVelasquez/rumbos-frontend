@@ -5,12 +5,8 @@ import { Input } from '../../../components/ui/Input.tsx'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl.tsx'
 import { es } from '../../../i18n/es.ts'
 import { parseVideoInput } from '../../content/video.ts'
-import {
-  WELCOME_LIMITS,
-  type MapSettings,
-  type MapWelcome,
-  type WelcomeShow,
-} from '../../course-map/data/types.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
+import { type MapWelcome, WELCOME_LIMITS, type WelcomeShow } from '../../../shared/model/welcome.ts'
 import { useHostCourseName } from '../../embed/hostCourse.ts'
 import { LazyWelcomeCurtain } from '../LazyWelcomeCurtain.tsx'
 import { resolveWelcome, welcomeTitle } from '../welcome.ts'

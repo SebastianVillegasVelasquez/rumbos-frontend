@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiRequest } from '../course-map/data/client.ts'
-import { checked } from '../course-map/data/contract.ts'
+import { apiRequest } from '../../shared/api/client.ts'
+import { checked } from '../../shared/api/contract.ts'
 import { parseSuitcase, SUITCASE_PATH } from './suitcase.ts'
 
 export const SUITCASE_KEY = ['trainer', 'closing', 'suitcase'] as const

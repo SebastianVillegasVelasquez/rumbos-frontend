@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ApiError } from '../../course-map/data/apiError.ts'
+import { ApiError } from '../../../shared/api/apiError.ts'
 import { DOCUMENT_TITLE_MAX, documentErrorKey, documentTitle } from './documentErrors.ts'
 
 const failure = (status: number, code: string, extras: object = {}) =>

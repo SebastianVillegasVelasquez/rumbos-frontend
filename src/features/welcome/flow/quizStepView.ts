@@ -1,7 +1,7 @@
 import { es } from '../../../i18n/es.ts'
 import { escapeVisible, isChecking, type CheckOutcome, type CheckinState } from './quizCheckin.ts'
-import type { QuizGate } from './flowReducer.ts'
-import { classifyQuiz, confirmsCompletion, type QuizKind } from './quizOutcome.ts'
+import type { QuizGate } from '../../flow/flowReducer.ts'
+import { classifyQuiz, confirmsCompletion, type QuizKind } from '../../flow/quizOutcome.ts'
 
 const text = es.flow.quiz
 

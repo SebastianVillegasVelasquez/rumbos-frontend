@@ -1,5 +1,7 @@
-import type { Availability, MapMode, RenderableBubble } from './data/types.ts'
-import { isContentBubble } from '../content/contentTypes.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
+import type { MapMode } from '../../shared/model/maps.ts'
+import type { Availability } from '../../shared/model/moodle.ts'
+import { isContentBubble } from '../../shared/model/content.ts'
 import { countsTowardProgress } from './progress.ts'
 import { deriveVisualState, nextIncompleteSequence, type MapView } from './visualState.ts'
 

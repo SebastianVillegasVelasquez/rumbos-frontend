@@ -1,5 +1,5 @@
-import { ContractError, Issues, isRecord, kindOf } from '../course-map/data/contract.ts'
-import type { WelcomeStep } from '../course-map/data/types.ts'
+import { ContractError, Issues, isRecord, kindOf } from '../../shared/api/contract.ts'
+import type { WelcomeStep } from '../../shared/model/welcome.ts'
 
 // The closing suitcase: what a student chose to keep from the closing flow. The backend stores
 // the choice (GET /trainer/closing/suitcase, PUT /trainer/closing/suitcase/{step_key}) and only

@@ -1,4 +1,4 @@
-import type { AssetListParams } from '../../course-map/data/types.ts'
+import type { AssetListParams } from '../../../shared/model/assets.ts'
 
 // Why an audio upload or a checked field failed, in Spanish. The codes are the
 // contract's: 422 audio_rights_declaration_required, audio_credit_required,

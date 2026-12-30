@@ -1,5 +1,6 @@
-import { canonicalJson } from '../course-map/data/canonicalJson.ts'
-import { WELCOME_LIMITS, type MapSettings, type MapWelcome } from '../course-map/data/types.ts'
+import { canonicalJson } from '../../shared/canonicalJson.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
+import { type MapWelcome, WELCOME_LIMITS } from '../../shared/model/welcome.ts'
 import { isVideoId } from '../content/validateContent.ts'
 
 // The rules of the welcome curtain, free of React and the DOM so they can be

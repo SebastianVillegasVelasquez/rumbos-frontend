@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { themeEs } from '../../../i18n/theme.es.ts'
-import { ApiError } from '../../course-map/data/client.ts'
-import { useAssets, useCreateAsset } from '../../course-map/data/queries.ts'
-import type { LevelTheme, FontRef } from '../types.ts'
+import { ApiError } from '../../../shared/api/client.ts'
+import { useAssets, useCreateAsset } from '../../assets/assetQueries.ts'
+import type { LevelTheme, FontRef } from '../../../shared/model/theme.ts'
 import { ThemeFields, fieldLabel, selectClass } from './ThemeFields.tsx'
 
 const FONT_LIST = { kind: 'font' as const, limit: 100 }

@@ -1,4 +1,4 @@
-import type { AuthRole, LaunchResult } from '../course-map/data/types.ts'
+import type { AuthRole, LaunchResult } from '../../shared/model/auth.ts'
 import { normalizeOrigin } from './hostOrigin.ts'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

@@ -14,8 +14,8 @@ import { ArrowLeft, Hourglass, Maximize2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { useDataSaver } from '../../../fx/dataSaverStore.ts'
 import { es } from '../../../i18n/es.ts'
-import { resolveImageUrl } from '../../course-map/data/assets.ts'
-import type { FlowKey, WelcomeDocument, WelcomeStep } from '../../course-map/data/types.ts'
+import { resolveImageUrl } from '../../assets/assetUrls.ts'
+import type { FlowKey, WelcomeDocument, WelcomeStep } from '../../../shared/model/welcome.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { getHostFullscreen } from '../../embed/hostFullscreen.ts'
 import { useCurtainMusic } from '../useCurtainMusic.ts'
@@ -29,8 +29,8 @@ import {
   type FlowMode,
   type FlowStepInfo,
   type ProgressEntry,
-} from './flowReducer.ts'
-import type { FlowPersistence } from './flowPersistence.ts'
+} from '../../flow/flowReducer.ts'
+import type { FlowPersistence } from '../../flow/flowPersistence.ts'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { CLOSING_STATUS_KEY } from '../../assessment/useClosingStatus.ts'
 import { StepActivity } from './StepActivity.tsx'
@@ -51,7 +51,7 @@ import { FlowRoute } from './FlowRoute.tsx'
 import { mayStartMusic, offersMusicChoice, previewSwitchStart } from './musicChoice.ts'
 import { wantsFullStage } from './stagePolicy.ts'
 import { waitingText } from './waitingText.ts'
-import { isCertificateStep } from './certificate.ts'
+import { isCertificateStep } from '../../flow/certificate.ts'
 import { useCertificateCmids } from './useCertificates.ts'
 
 const text = es.flow

@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { contrastRatio } from '../course-map/color.ts'
+import { contrastRatio } from '../../shared/color.ts'
 import { brandName, sharedTheme } from './brand.ts'
 import { fontVars } from './fonts.ts'
 import { htmlThemeCss } from './htmlTheme.ts'
 import { hexToOklch, oklchToHex } from './oklch.ts'
 import { AA_TEXT, AA_UI, COMPONENT_COLORS, DARK_STAGE, deriveTheme, textOn } from './palette.ts'
-import type { LevelTheme } from './types.ts'
+import type { LevelTheme } from '../../shared/model/theme.ts'
 
 const CHOICES = [
   ...COMPONENT_COLORS.map((c) => c.hex),

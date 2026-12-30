@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { Input } from '../../../components/ui/Input.tsx'
 import { esCongratulations } from '../../../i18n/congratulations.es.ts'
 import { es } from '../../../i18n/es.ts'
-import type { MapCongratulationsText } from '../../course-map/data/types.ts'
+import type { MapCongratulationsText } from '../../../shared/model/assessments.ts'
 import { CONGRATULATIONS_LIMITS } from '../congratulations.ts'
 import { issueMessage, normalizePath, type SettingsIssue } from './settingsIssues.ts'
 

@@ -1,5 +1,5 @@
 import { es } from '../../../i18n/es.ts'
-import { CONTENT_LIMITS, type Content } from '../contentTypes.ts'
+import { CONTENT_LIMITS, type Content } from '../../../shared/model/content.ts'
 import type { ContentProblem } from '../validateContent.ts'
 
 // The validator's problems as sentences the author can act on, in the order

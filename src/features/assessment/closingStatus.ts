@@ -1,4 +1,4 @@
-import { ContractError, Issues, isRecord, kindOf } from '../course-map/data/contract.ts'
+import { ContractError, Issues, isRecord, kindOf } from '../../shared/api/contract.ts'
 import type { AssessmentListItem } from './types.ts'
 
 // GET /trainer/closing, checked at the edge: whether the final exam of the closing flow may be

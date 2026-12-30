@@ -1,4 +1,4 @@
-import { ContractError, Issues, isRecord, kindOf } from '../course-map/data/contract.ts'
+import { ContractError, Issues, isRecord, kindOf } from '../../shared/api/contract.ts'
 import type { Catalog } from './types.ts'
 
 // The catalog as the screens will read it, checked at the edge. `enabled` decides what

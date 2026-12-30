@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { Availability, BubbleStatus, RenderableBubble } from './data/types.ts'
+import type { BubbleStatus, RenderableBubble } from '../../shared/model/bubbles.ts'
+import type { Availability } from '../../shared/model/moodle.ts'
 import { continueTarget } from './continueTarget.ts'
 
 const bubble = (

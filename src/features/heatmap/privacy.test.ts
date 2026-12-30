@@ -38,7 +38,10 @@ describe('stats code is isolated (static)', () => {
     [/localStorage|sessionStorage|indexedDB|document\.cookie/, 'browser storage'],
     [/\bconsole\s*\./, 'the console'],
     [/@tanstack\/react-query|useQuery|useMutation|queryClient/, 'the query cache'],
-    [/course-map\/data\/|\.\.\/data\/|viewerStorage/, 'the data layer or viewer storage'],
+    [
+      /course-map\/data\/|\.\.\/data\/|shared\/api\/|assetQueries|viewerStorage/,
+      'the data layer or viewer storage',
+    ],
     [/rumbos:error|reportToHost|escalation|hostReports|errorReason/, 'error reporting'],
     [/history\.(push|replace)State|location\.(href|search|hash)/, 'the URL'],
   ]
@@ -54,13 +57,7 @@ describe('stats code is isolated (static)', () => {
     })
 
   it('only the session, the app shell and the heat map itself import the stats', () => {
-    const allowed = new Set([
-      'features/embed/session.ts',
-      'features/embed/EmbedRoot.tsx',
-      // Draws a rate and a label, never counts.
-      'features/course-map/components/HeatOverlay.tsx',
-      'App.tsx',
-    ])
+    const allowed = new Set(['features/embed/session.ts', 'app/embed/EmbedRoot.tsx', 'app/App.tsx'])
     const importers = files
       .filter((path) => !statsCode.includes(path))
       .filter((path) =>

@@ -1,10 +1,10 @@
 import {
   FLOW_LIMITS,
-  type WelcomeHtmlStep,
   type FlowKey,
+  type WelcomeHtmlStep,
   type WelcomeStep,
   type WelcomeStepType,
-} from '../../course-map/data/types.ts'
+} from '../../../shared/model/welcome.ts'
 import { newStepKey } from '../flow/flowSteps.ts'
 
 // The editor's operations on the list of steps, pure so they can be tested: add,

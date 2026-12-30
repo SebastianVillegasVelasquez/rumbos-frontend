@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { RenderableBubble } from '../course-map/data/types.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
 import { deriveVisualState } from '../course-map/visualState.ts'
 import {
   applyHostStatus,

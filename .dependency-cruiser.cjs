@@ -1,14 +1,14 @@
-// Which part of the app may import which. What already broke a rule when the rules
-// arrived is listed in .dependency-cruiser-known-violations.json: it is tolerated, new
-// code is not. The list only gets shorter (pnpm deps:baseline after removing one).
-const SHARED = '^src/(assets|components|fx|hooks|i18n|lib)/'
+// Which part of the app may import which. There are no exceptions: code that needs one
+// belongs somewhere else (lower, in shared, or higher, in app).
+const SHARED = '^src/(assets|components|fx|hooks|i18n|lib|shared)/'
 
 // From the bottom up: each one may import the ones before it.
 const FEATURES = [
+  'embed',
+  'assets',
   'content',
   'theme',
   'course-map',
-  'embed',
   'view3d',
   'tour',
   'quests',
@@ -17,6 +17,7 @@ const FEATURES = [
   'heatmap',
   'transfer',
   'suitcase',
+  'flow',
   'assessment',
   'trainer',
   'welcome',
@@ -26,6 +27,13 @@ const FEATURES = [
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
+    {
+      name: 'no-circular',
+      comment: 'Two files that need each other are one file, or need a third.',
+      severity: 'error',
+      from: {},
+      to: { circular: true },
+    },
     {
       name: 'shared-knows-no-feature',
       comment: 'Shared code is used by the features; it never imports one.',
@@ -52,10 +60,20 @@ module.exports = {
     },
     {
       name: 'nothing-imports-the-app',
-      comment: 'App, Root and main put the features together; nothing depends on them.',
+      comment: 'src/app and main put the features together; nothing depends on them.',
       severity: 'error',
-      from: { path: '^src/', pathNot: '^src/(App|Root|main)[.]tsx$' },
-      to: { path: '^src/(App|Root|main)[.]tsx$' },
+      from: { path: '^src/', pathNot: '^src/(app/|main[.]tsx$)' },
+      to: { path: '^src/(app/|main[.]tsx$)' },
+    },
+    {
+      name: 'mocks-have-one-door',
+      comment: 'The stand-in backend is loaded on demand, by the API seam and the embed root only.',
+      severity: 'error',
+      from: {
+        path: '^src/',
+        pathNot: '^src/(mocks/|shared/api/index[.]ts$|app/embed/EmbedRoot[.]tsx$)',
+      },
+      to: { path: '^src/mocks/' },
     },
     {
       name: 'domain-is-pure',

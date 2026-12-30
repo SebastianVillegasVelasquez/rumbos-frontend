@@ -1,5 +1,6 @@
 import { esCongratulations } from '../../i18n/congratulations.es.ts'
-import type { MapJourneyText, MapSettings } from '../course-map/data/types.ts'
+import type { MapJourneyText } from '../../shared/model/assessments.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
 import { CONGRATULATIONS_LIMITS, fillPlaceholders, plain } from './congratulations.ts'
 
 // The journey's messages to a student who has not passed, in one place: what the editor wrote

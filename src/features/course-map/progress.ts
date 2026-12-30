@@ -1,5 +1,6 @@
-import type { Availability, RenderableBubble } from './data/types.ts'
-import { isContentBubble } from '../content/contentTypes.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
+import type { Availability } from '../../shared/model/moodle.ts'
+import { isContentBubble } from '../../shared/model/content.ts'
 import type { MapView } from './visualState.ts'
 
 // What counts as progress. Only activities Moodle tracks can become complete,

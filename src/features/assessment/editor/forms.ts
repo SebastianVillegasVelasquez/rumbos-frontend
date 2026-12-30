@@ -1,4 +1,4 @@
-import { ContractError, Issues, isRecord, kindOf } from '../../course-map/data/contract.ts'
+import { ContractError, Issues, isRecord, kindOf } from '../../../shared/api/contract.ts'
 
 // The exam forms an editor can pick, from GET /trainer/assessments/forms (editors only):
 // every form of the deployed content, drafts included, so a map can be set up before the

@@ -1,5 +1,5 @@
 import { es } from '../../i18n/es.ts'
-import type { PublicationChanges } from './data/types.ts'
+import type { PublicationChanges } from '../../shared/model/publications.ts'
 
 // The `changes` diff as plain Spanish sentences, in a stable order, skipping
 // whatever did not change ("Fondo cambiado", "3 burbujas movidas", ...).

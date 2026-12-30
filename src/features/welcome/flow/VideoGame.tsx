@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Maximize2, X } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import type { WelcomeVideoStep } from '../../course-map/data/types.ts'
+import type { WelcomeVideoStep } from '../../../shared/model/welcome.ts'
 import { useFlowGame } from './game.ts'
 import { GameHud } from './GameHud.tsx'
 

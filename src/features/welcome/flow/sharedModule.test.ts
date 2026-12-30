@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { es } from '../../../i18n/es.ts'
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 import { parseHostMessage, type CourseState, type HostActivity } from '../../embed/protocol.ts'
 import { addStep, canAdd, createStep } from '../editor/flowEdit.ts'
 import {
@@ -11,7 +11,7 @@ import {
   newCompletions,
   toStepInfo,
   type ProgressEntry,
-} from './flowReducer.ts'
+} from '../../flow/flowReducer.ts'
 import { settleSharedModules, sharedModuleStatus } from './sharedModule.ts'
 
 // The shared first module: asked for once per student, whatever the course.

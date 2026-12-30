@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleDashed, PencilLine } from 'lucide-react'
 import { Badge } from '../../../../components/ui/Card.tsx'
 import { es } from '../../../../i18n/es.ts'
-import type { PublicationStatus } from '../../data/types.ts'
+import type { PublicationStatus } from '../../../../shared/model/publications.ts'
 
 interface PublicationChipProps {
   status: PublicationStatus | null

@@ -1,4 +1,6 @@
-import type { Availability, Bubble, BubbleStatus, MapMode } from './data/types.ts'
+import type { Bubble, BubbleStatus } from '../../shared/model/bubbles.ts'
+import type { MapMode } from '../../shared/model/maps.ts'
+import type { Availability } from '../../shared/model/moodle.ts'
 
 // What a bubble actually looks like, derived from its backend status, the
 // map's mode, its place in the guided sequence, the resolved Moodle
