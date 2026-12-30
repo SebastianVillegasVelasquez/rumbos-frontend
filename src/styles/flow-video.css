@@ -237,7 +237,7 @@
     padding-block: 6px;
   }
   .flow-world .flow-card[data-step='video'] .route-strip {
-    padding-block: 6px 32px;
+    padding-block: 6px 40px;
   }
   .flow-world .flow-card[data-step='video'] .route-strip-map {
     height: 2.75rem;
@@ -256,7 +256,7 @@
     font-size: 1.5rem;
   }
   .flow-world .flow-card[data-step='video'] .flow-scene-body {
-    --video-room: 6.75rem;
+    --video-room: 7.25rem;
   }
   .video-under {
     flex-direction: row;
