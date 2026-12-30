@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
-import { computeBaseScale, isPortraitPhoneSize, onScreen } from './fit.ts'
+import {
+  computeBaseScale,
+  isPortraitPhoneSize,
+  labelFitsBelow,
+  labelOffset,
+  onScreen,
+} from './fit.ts'
 
 const design = { width: 1000, height: 500 }
 
@@ -22,4 +28,14 @@ it('tells a phone held upright from other screens', () => {
 it('places a point of the map on the screen after moving and zooming', () => {
   const at = onScreen({ x: 0.5, y: 0.5 }, design, { x: 10, y: -20, scale: 2 })
   assert.deepEqual(at, { x: 1010, y: 480 })
+})
+
+it('keeps the name of a stop out of the strip under the buttons', () => {
+  const offset = labelOffset(40, false)
+  assert.equal(offset, 30)
+  assert.equal(labelOffset(40, true), 40)
+  // 41 px under the stop's centre, and 60 of strip.
+  assert.equal(labelFitsBelow(399, offset, 1, 500), true)
+  assert.equal(labelFitsBelow(400, offset, 1, 500), false)
+  assert.equal(labelFitsBelow(399, offset, 2, 500), false)
 })
