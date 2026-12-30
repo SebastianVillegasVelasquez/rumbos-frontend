@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { es } from '../../i18n/es.ts'
-import { videoPlaceholder } from '../content/videoPlaceholder.ts'
+import { videoPlaceholder } from '../../domains/content/ui/videoPlaceholder.ts'
 import { curtainButtons } from './videoControls.ts'
-import { videoHostNote } from '../content/videoHostNote.ts'
+import { videoHostNote } from '../../domains/content/ui/videoHostNote.ts'
 
 const PROVIDER_WORDS = /vimeo|youtube|se cargará/i
 

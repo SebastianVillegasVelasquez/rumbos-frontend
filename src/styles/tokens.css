@@ -23,7 +23,7 @@
   --color-accent: #ffb703;
   --color-pop: #ff8fa3;
   /* What sits on the accent and the page header. A level theme overrides these
-     together with the colors above (features/theme/palette.ts). */
+     together with the colors above (domains/theme/domain/palette.ts). */
   --color-on-accent: var(--color-ink);
   --color-header: var(--color-accent);
   --color-on-header: var(--color-ink);

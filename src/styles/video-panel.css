@@ -1,5 +1,5 @@
 /* The welcome video panel: the pure-CSS floor of the sizing in
-   features/content/videoPanelFit.ts, valid before any script runs.
+   domains/content/domain/videoPanelFit.ts, valid before any script runs.
    - flex: none, so a flex column never squeezes its height;
    - explicit width, capped by the viewport height only as a maximum;
    - min-width keeps it usable (about 280x158) and always wins over the cap,

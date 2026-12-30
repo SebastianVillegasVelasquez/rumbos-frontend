@@ -49,7 +49,7 @@ const watch = (page: Page) => {
   return problems
 }
 
-const STAGE_CHUNK = '**/features/trainer/TrainerStage*'
+const STAGE_CHUNK = '**/domains/trainer/ui/TrainerStage*'
 
 test.describe('trainer catalog contract', () => {
   test('(a) disabled for the map: no button, no error', async ({ page, context }) => {

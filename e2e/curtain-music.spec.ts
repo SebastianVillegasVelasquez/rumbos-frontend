@@ -14,7 +14,7 @@ const open = async (
   { delayChunk = false } = {}
 ) => {
   if (delayChunk)
-    await context.route('**/features/audio/audioSession.ts*', async (route) => {
+    await context.route('**/domains/audio/application/audioSession.ts*', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 2500))
       await route.continue()
     })

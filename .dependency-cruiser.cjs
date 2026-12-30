@@ -33,7 +33,8 @@ module.exports = {
       comment: 'Two files that need each other are one file, or need a third.',
       severity: 'error',
       from: {},
-      to: { circular: true },
+      // The mocks are loaded on demand, once everything else is.
+      to: { circular: true, viaOnly: { pathNot: '^src/mocks/' } },
     },
     {
       name: 'shared-knows-no-feature',

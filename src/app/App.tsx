@@ -1,6 +1,74 @@
-import { useActiveTheme, useBrandName, useThemeSlot } from '../features/theme/store.ts'
+import { useActiveTheme, useBrandName, useThemeSlot, deriveTheme } from '../domains/theme/index.ts'
+import {
+  EditorShell,
+  type RailItem,
+  ScrollRegion,
+  ActivitySidebar,
+  PublicationBar,
+  TransferMenu,
+} from '../domains/editor-shell/ui/index.ts'
+import {
+  readFullscreenOnOpen,
+  readSection,
+  rememberFullscreenOnOpen,
+  rememberSection,
+  resolveSection,
+  SECTION_IDS,
+  sectionsFor,
+  spreadPlacement,
+  type SectionId,
+} from '../domains/editor-shell/index.ts'
+import {
+  StudentStage,
+  TRAINER_BUTTON_ID,
+  CLOSING_BUTTON_ID,
+  SUITCASE_BUTTON_ID,
+  type ContinueAction,
+  StudentLevelsChrome,
+} from '../domains/hud/ui/index.ts'
+import { LazyTrainerStage } from '../domains/trainer/ui/index.ts'
+import {
+  entryMode,
+  entryReason,
+  entryState,
+  noteIsPersistent,
+  classifyFailure,
+  useCatalog,
+} from '../domains/trainer/index.ts'
+import { LazyHeatmapPanel } from '../domains/heatmap/ui/index.ts'
+import type { StepInput } from '../domains/heatmap/index.ts'
+import {
+  initialMapView,
+  rememberMapView,
+  type MapViewKind,
+  cameraBridge,
+} from '../domains/view3d/index.ts'
+import { resolveCoverUrl, resolveImageUrl } from '../domains/assets/index.ts'
+import { bagSteps, doneKeys, useStoredSuitcase } from '../domains/suitcase/index.ts'
+import { buildQuestEntries, readQuestsOpen, rememberQuestsOpen } from '../domains/quests/index.ts'
+import { QuestLog, QUESTS_BUTTON_ID } from '../domains/quests/ui/index.ts'
+import { LazyMap3DPanel } from '../domains/view3d/ui/index.ts'
+import {
+  LazyContentEditor,
+  contentErrorMessage,
+  LazyContentViewer,
+} from '../domains/content/ui/index.ts'
+import {
+  contentBytes,
+  learnFromBubbles,
+  learnFromCreated,
+  learnFromCreateFailure,
+  useContentSupported,
+  isContentSeen,
+  markContentSeen,
+  shouldAutoOpen,
+  useWidgetsEnabled,
+} from '../domains/content/index.ts'
+import { useResume, readResume } from '../domains/hud/index.ts'
+import { LazyAudioControl } from '../domains/audio/ui/index.ts'
+import type { AudioTrack } from '../domains/audio/index.ts'
+import { Wordmark } from '../domains/theme/ui/index.ts'
 import { themePath as themedPath, themeSkins } from '../features/course-map/themeSkins.ts'
-import { deriveTheme } from '../features/theme/palette.ts'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Suspense,
@@ -25,75 +93,15 @@ import {
 } from 'lucide-react'
 import { ActivityModal } from '../features/course-map/components/ActivityModal.tsx'
 import { ActivitiesOverviewBody } from '../features/course-map/components/ActivitiesOverview.tsx'
-import { EditorShell, type RailItem } from '../features/editor-shell/EditorShell.tsx'
-import { ScrollRegion } from '../features/editor-shell/ScrollRegion.tsx'
-import {
-  readFullscreenOnOpen,
-  readSection,
-  rememberFullscreenOnOpen,
-  rememberSection,
-  resolveSection,
-  SECTION_IDS,
-  sectionsFor,
-  spreadPlacement,
-  type SectionId,
-} from '../features/editor-shell/sections.ts'
 import { useKeepStageThroughTab } from '../features/embed/useKeepStageThroughTab.ts'
 import { MapsHome } from '../features/course-map/components/MapsHome.tsx'
 import { CourseLevels } from '../features/course-map/components/CourseLevels.tsx'
-import {
-  StudentStage,
-  TRAINER_BUTTON_ID,
-  CLOSING_BUTTON_ID,
-  SUITCASE_BUTTON_ID,
-  type ContinueAction,
-} from '../features/hud/StudentStage.tsx'
 import { publishBubbleLayout } from '../features/course-map/bubbleLayout.ts'
-import { LazyTrainerStage } from '../features/trainer/LazyTrainerStage.tsx'
-import {
-  entryMode,
-  entryReason,
-  entryState,
-  noteIsPersistent,
-} from '../features/trainer/availability.ts'
-import { classifyFailure } from '../features/trainer/failure.ts'
-import { useCatalog } from '../features/trainer/useCatalog.ts'
-import { StudentLevelsChrome } from '../features/hud/StudentLevelsChrome.tsx'
 import { WriteSyncHost } from '../features/course-map/components/WriteSyncHost.tsx'
-import { LazyHeatmapPanel } from '../domains/heatmap/ui/index.ts'
-import type { StepInput } from '../domains/heatmap/index.ts'
-import {
-  initialMapView,
-  rememberMapView,
-  type MapViewKind,
-  cameraBridge,
-} from '../domains/view3d/index.ts'
-import { resolveCoverUrl, resolveImageUrl } from '../domains/assets/index.ts'
-import { bagSteps, doneKeys, useStoredSuitcase } from '../domains/suitcase/index.ts'
-import { buildQuestEntries, readQuestsOpen, rememberQuestsOpen } from '../domains/quests/index.ts'
-import { QuestLog, QUESTS_BUTTON_ID } from '../domains/quests/ui/index.ts'
-import { LazyMap3DPanel } from '../domains/view3d/ui/index.ts'
 import { LazyBackgroundPicker } from '../features/course-map/components/background/LazyBackgroundPicker.tsx'
 import { useImageSize } from '../features/course-map/components/background/useImageSize.ts'
 import { preferredAspectRatio } from '../features/embed/preferredSize.ts'
 import { isContentBubble, type Content } from '../shared/model/content.ts'
-import {
-  ActivitySidebar,
-  PublicationBar,
-  TransferMenu,
-} from '../features/editor-shell/LazyEditorTools.tsx'
-import { LazyContentEditor } from '../features/content/editor/LazyContentEditor.tsx'
-import { contentErrorMessage } from '../features/content/editor/contentMessages.ts'
-import { contentBytes } from '../features/content/validateContent.ts'
-import { LazyContentViewer } from '../features/content/LazyContentViewer.tsx'
-import {
-  learnFromBubbles,
-  learnFromCreated,
-  learnFromCreateFailure,
-  useContentSupported,
-} from '../features/content/contentSupport.ts'
-import { isContentSeen, markContentSeen, shouldAutoOpen } from '../features/content/seen.ts'
-import { useWidgetsEnabled } from '../features/content/useAuthFeatures.ts'
 import { useChangeBackground } from '../features/course-map/components/background/useChangeBackground.ts'
 import { rememberCourseMap } from '../features/course-map/data/recentMaps.ts'
 import {
@@ -114,8 +122,6 @@ import { useDeleteBubble, useUpdateBubble } from '../features/course-map/data/dr
 import { isWriteDiscarded } from '../features/course-map/data/writeQueue.ts'
 import { ApiError, isPreconditionRequired, isUnreachable } from '../shared/api/client.ts'
 import { progressCounts } from '../features/course-map/progress.ts'
-import { useResume } from '../features/hud/useResume.ts'
-import { readResume } from '../features/hud/resume.ts'
 import { useHostCourseName } from '../features/embed/hostCourse.ts'
 import { LazyWelcomeCurtain } from '../features/welcome/LazyWelcomeCurtain.tsx'
 import { LazyWelcomeFlow } from '../features/welcome/flow/LazyWelcomeFlow.tsx'
@@ -161,8 +167,6 @@ import {
 import { useWelcome } from '../features/welcome/useWelcome.ts'
 import { welcomeTitle } from '../features/welcome/welcome.ts'
 import { focusHudControl } from '../shared/hud/ids.ts'
-import { LazyAudioControl } from '../features/audio/LazyAudioControl.tsx'
-import type { AudioTrack } from '../features/audio/audioSession.ts'
 import { viewerStorage } from '../shared/viewerStorage.ts'
 import { continueTarget } from '../features/course-map/continueTarget.ts'
 import { useCompletionNotices } from '../features/course-map/useCompletionNotices.ts'
@@ -200,7 +204,6 @@ import {
 import { useFullscreenEntry } from '../features/embed/useFullscreenEntry.ts'
 import { useKeepStageThroughVideo } from '../features/embed/useKeepStageThroughVideo.ts'
 import { useRoute, type Route } from '../hooks/useRoute.ts'
-import { Wordmark } from '../features/theme/Logo.tsx'
 import { Button, IconButton } from '../components/ui/Button.tsx'
 import { SegmentedControl } from '../components/ui/SegmentedControl.tsx'
 import { ToastProvider } from '../components/ui/Toast.tsx'

@@ -1,7 +1,7 @@
 import { API_BASE_URL } from '../../../shared/api/client.ts'
 import { getMockAssetObjectUrl } from '../../../shared/api/mockAssetUrls.ts'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK_API === 'true'
+const USE_MOCK = import.meta.env?.VITE_USE_MOCK_API === 'true'
 
 const assetId = (path: string) => path.slice('/assets/'.length).split('/')[0]
 

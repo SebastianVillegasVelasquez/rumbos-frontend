@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import { assessmentApi, sendReport } from '../features/assessment/api.ts'
-import { trainerApi } from '../features/trainer/api.ts'
-import { practiceExamples } from '../features/trainer/fixtures/practiceExamples.ts'
+import { trainerApi } from '../domains/trainer/infrastructure/api.ts'
+import { practiceExamples } from '../domains/trainer/fixtures/practiceExamples.ts'
 import { specPresent, specServes } from './openapiSchema.ts'
 
 // Every request the trainer and assessment clients make goes to a route the backend's

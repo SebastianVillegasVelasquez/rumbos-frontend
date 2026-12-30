@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { es } from '../../i18n/es.ts'
-import { NowPlayingDisc } from '../audio/NowPlayingDisc.tsx'
-import { coverToLoad } from '../audio/nowPlaying.ts'
+import { NowPlayingDisc } from '../../domains/audio/ui/index.ts'
+import { coverToLoad } from '../../domains/audio/index.ts'
 
 const text = es.welcome
 

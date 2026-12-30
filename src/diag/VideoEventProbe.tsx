@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { es } from '../i18n/es.ts'
-import { parseVideoInput } from '../features/content/video.ts'
+import { parseVideoInput } from '../domains/content/index.ts'
 import type { VideoProvider } from '../shared/model/content.ts'
 import {
   VIDEO_LOAD_TIMEOUT_MS,

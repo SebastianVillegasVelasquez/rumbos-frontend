@@ -3,8 +3,7 @@ import { ArrowRight, Maximize2, Play } from 'lucide-react'
 import { Button } from '../../components/ui/Button.tsx'
 import { useDataSaver } from '../../fx/dataSaverStore.ts'
 import { es } from '../../i18n/es.ts'
-import { VideoFrame } from '../content/VideoFrame.tsx'
-import { useVideoPanelWidth } from '../content/useVideoPanelWidth.ts'
+import { VideoFrame, useVideoPanelWidth, videoHostNote } from '../../domains/content/ui/index.ts'
 import { resolveImageUrl } from '../../domains/assets/index.ts'
 import type { MapWelcome } from '../../shared/model/welcome.ts'
 import { CurtainMusicSwitch } from './CurtainMusicSwitch.tsx'
@@ -20,7 +19,6 @@ import {
   type VideoLoad,
 } from './videoPlayer.ts'
 import { curtainButtons } from './videoControls.ts'
-import { videoHostNote } from '../content/videoHostNote.ts'
 import { hasOptionalVideo, primaryAction } from './welcome.ts'
 
 const text = es.welcome

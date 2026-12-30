@@ -1,5 +1,5 @@
 import type { VideoProvider } from '../../shared/model/content.ts'
-import { isVideoId } from '../content/validateContent.ts'
+import { isVideoId } from '../../domains/content/index.ts'
 
 // The welcome video plays inside the curtain, so the curtain must know when it
 // ends. Both providers talk to their embedding page through postMessage; the

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { audioReducer, initialAudioState, isPlaying, type AudioEvent } from '../audio/audioState.ts'
-import { mayAutostart } from '../audio/audioPrefs.ts'
+import {
+  audioReducer,
+  initialAudioState,
+  isPlaying,
+  type AudioEvent,
+} from '../../domains/audio/domain/audioState.ts'
+import { mayAutostart } from '../../domains/audio/infrastructure/audioPrefs.ts'
 import { createCurtainMusic, switchIsOn, type CurtainSession } from './curtainMusic.ts'
 
 // A fake audio session that runs the real reducer and the real autostart rule,

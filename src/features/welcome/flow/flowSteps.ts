@@ -5,7 +5,7 @@ import {
   type WelcomeStep,
   type WelcomeStepType,
 } from '../../../shared/model/welcome.ts'
-import { isVideoId } from '../../content/validateContent.ts'
+import { isVideoId } from '../../../domains/content/index.ts'
 import { findCssIssue, findHtmlIssue } from './htmlCheck.ts'
 
 // The welcome flow's model rules, free of React and the DOM: the legacy

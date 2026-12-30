@@ -16,4 +16,4 @@ const lazyMockApi = (): CourseMapApi =>
   })
 
 export const courseMapApi: CourseMapApi =
-  import.meta.env.VITE_USE_MOCK_API === 'true' ? lazyMockApi() : realCourseMapApi
+  import.meta.env?.VITE_USE_MOCK_API === 'true' ? lazyMockApi() : realCourseMapApi

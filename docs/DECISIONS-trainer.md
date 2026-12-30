@@ -60,10 +60,10 @@ All clear AA (4.5:1) for text. Pink is decorative only by the existing rule.
 - **Quiz step** (`quizCheckin.ts`, `quizStepView.ts`, `quizOutcome.ts`, `quizWatcher.ts`) is the
   pattern to follow for the new `assessment` step: pure reducer, time passed in events, escape
   rule tested with a fake clock. Quiz step stays untouched as the fallback.
-- **HUD**: `src/features/hud/StudentStage.tsx` top-left group has "Niveles", "Misiones" and the
+- **HUD**: `src/domains/hud/ui/StudentStage.tsx` top-left group has "Niveles", "Misiones" and the
   settings popover, all `Button variant="surface" size="sm" dense` with `hud-dimmable`. "Entrenar"
   goes in that group. `metrics.compact` already hides the label (`labelClass`) on phones.
-- **Audio**: singleton `audioSession` (`features/audio/audioSession.ts`), `prefs.muted` is the
+- **Audio**: singleton `audioSession` (`domains/audio/application/audioSession.ts`), `prefs.muted` is the
   stored source of truth, and `hold(held)` already pauses the music for the welcome video. Trainer
   and exam audio will use `hold`, not a second mechanism; "restore only if it was playing and not
   muted" needs a small addition (see Open points).
@@ -71,7 +71,7 @@ All clear AA (4.5:1) for text. Pink is decorative only by the existing rule.
   once after a token refresh, `ApiError`, status 0 = unreachable), `queries.ts` with TanStack
   Query, and a large mock (`mockCourseMapApi.ts`) switched by `VITE_USE_MOCK_API`.
 - **Settings**: `MapSettings` in `course-map/data/types.ts:86` with `welcome`, `audio`; the
-  editor tabs live in `features/welcome/editor/*`, `features/audio/editor/MusicTab.tsx`,
+  editor tabs live in `features/welcome/editor/*`, `domains/audio/ui/editor/MusicTab.tsx`,
   `domains/view3d/ui/editor/View3dTab.tsx`.
 - **Embed bundle budget**: `scripts/check-bundle-budget.mjs`, 350 KB gzipped, counts entry, html
   preloads and `EmbedRoot`, `App`, `MapCanvas` chunks with their static imports. Chunks behind a

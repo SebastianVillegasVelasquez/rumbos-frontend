@@ -78,10 +78,10 @@ interface Real {
 // The real element and the real session, read from inside the app.
 const real = (page: Page, window = 600): Promise<Real> =>
   embedFrame(page).evaluate(async (ms) => {
-    const url = '/src/features/audio/audioSession.ts'
+    const url = '/src/domains/audio/application/audioSession.ts'
     const { audioSession } = (await import(
       /* @vite-ignore */ url
-    )) as typeof import('../src/features/audio/audioSession.ts')
+    )) as typeof import('../src/domains/audio/application/audioSession.ts')
     const view = audioSession.getView()
     const el = (window as unknown as { __audios: HTMLAudioElement[] }).__audios[0]
     const t0 = el?.currentTime ?? 0

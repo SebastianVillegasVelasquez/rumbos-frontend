@@ -1,4 +1,12 @@
-import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
+import { useHtmlTheme } from '../../../domains/theme/index.ts'
+import { resolveImageUrl } from '../../../domains/assets/index.ts'
+import {
+  quizOf,
+  type FlowEvent,
+  type FlowState,
+  classifyQuiz,
+} from '../../../domains/flow/index.ts'
+import { VideoFrame } from '../../../domains/content/ui/index.ts'
 import {
   useCallback,
   useEffect,
@@ -14,13 +22,6 @@ import { CheckCircle2, Download, ExternalLink, Info, Loader2, Play } from 'lucid
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
 import { API_BASE_URL } from '../../../shared/api/client.ts'
-import { resolveImageUrl } from '../../../domains/assets/index.ts'
-import {
-  quizOf,
-  type FlowEvent,
-  type FlowState,
-  classifyQuiz,
-} from '../../../domains/flow/index.ts'
 import type {
   WelcomeDocument,
   WelcomeHtmlStep,
@@ -28,7 +29,6 @@ import type {
   WelcomeQuizStep,
   WelcomeVideoStep,
 } from '../../../shared/model/welcome.ts'
-import { VideoFrame } from '../../content/VideoFrame.tsx'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import {
   getHostQuizReceivedCount,

@@ -73,10 +73,10 @@ interface Snap {
 // Both real elements, read from inside the app over a short window.
 const read = (page: Page, window = 500): Promise<Snap> =>
   embedFrame(page).evaluate(async (ms) => {
-    const url = '/src/features/audio/audioSession.ts'
+    const url = '/src/domains/audio/application/audioSession.ts'
     const { audioSession } = (await import(
       /* @vite-ignore */ url
-    )) as typeof import('../src/features/audio/audioSession.ts')
+    )) as typeof import('../src/domains/audio/application/audioSession.ts')
     const all = (window as unknown as { __audios: HTMLAudioElement[] }).__audios
     // The clip is fetched with the token and played from a blob URL, so its address no
     // longer names the file. The ambient track loops (the mock's music) and a clip does not;
