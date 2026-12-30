@@ -196,6 +196,8 @@ test('a map with an empty suitcase has no button for it', async ({ page, context
   await expect(app(page).getByTestId('closing-card')).toBeVisible({ timeout: 20_000 })
   await openMenu(page)
   await expect(app(page).getByRole('button', { name: /^Mi maleta/ })).toHaveCount(0)
+  // Nor the floating one: no stop of this map has a lesson to pack.
+  await expect(app(page).getByRole('button', { name: /^Abrir la maleta/ })).toHaveCount(0)
 })
 
 test('the last look at the suitcase comes before the goal', async ({ page, context }) => {

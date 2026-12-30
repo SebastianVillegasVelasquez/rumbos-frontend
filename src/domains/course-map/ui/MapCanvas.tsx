@@ -463,7 +463,8 @@ export const MapCanvas = ({
 
   return (
     <div className="relative h-full w-full">
-      {studentMap && (
+      {/* Only where there is something to pack: a map whose stops teach nothing has none. */}
+      {lessons.length > 0 && (
         <Suitcase
           lessons={lessons}
           open={suitcaseOpen}
