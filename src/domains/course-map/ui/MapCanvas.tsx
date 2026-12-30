@@ -41,6 +41,7 @@ import {
   isPortraitPhoneSize,
   labelFitsBelow,
   labelOffset,
+  labelScale,
   onScreen,
 } from './viewport/fit.ts'
 import {
@@ -448,6 +449,7 @@ export const MapCanvas = ({
     },
   }))
 
+  const nameScale = studentMap ? labelScale(scale) : 1
   // Where a bubble is over the canvas, for what hangs from it.
   const placeOf = (bubble: BubbleModel) => onScreen(bubble, designSize, viewport)
 
@@ -549,11 +551,12 @@ export const MapCanvas = ({
                     visualState={visualState}
                     order={studentMap ? orderById.get(bubble.id) : undefined}
                     isNext={bubble.id === nextId}
+                    labelScale={nameScale}
                     labelAbove={
                       studentMap &&
                       !labelFitsBelow(
                         placeOf(bubble).y,
-                        labelOffset(skin.size, bubble.id === nextId),
+                        labelOffset(skin.size, bubble.id === nextId, nameScale),
                         scale,
                         size.height
                       )

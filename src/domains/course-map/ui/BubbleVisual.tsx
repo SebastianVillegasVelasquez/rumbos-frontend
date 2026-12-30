@@ -153,6 +153,7 @@ const BubbleVisual = ({
   order,
   isNext = false,
   labelAbove = false,
+  labelScale = 1,
 }: BubbleVisualProps) => {
   const { x: posX, y: posY } = toDesignSpace({ x, y }, designSize)
   const muted = isMuted(visualState)
@@ -376,7 +377,7 @@ const BubbleVisual = ({
   const showLabel =
     label && (skin.label.mode === 'always' || (skin.label.mode === 'hover' && isHovered))
 
-  const nameOffset = labelOffset(skin.size, isNext)
+  const nameOffset = labelOffset(skin.size, isNext, labelScale)
   // Art that stands on its point reaches twice as high over it.
   const standsUp = skin.kind !== 'procedural' && skin.anchor === 'bottom'
   const nameY = labelAbove ? -nameOffset - (standsUp ? skin.size / 2 : 0) : nameOffset
@@ -478,7 +479,7 @@ const BubbleVisual = ({
         </Group>
       )}
       {(showLabel || (isNext && label)) && (
-        <Group y={nameY} listening={false}>
+        <Group y={nameY} scaleX={labelScale} scaleY={labelScale} listening={false}>
           <Rect
             x={-label!.length * 3.4 - 8}
             width={label!.length * 6.8 + 16}

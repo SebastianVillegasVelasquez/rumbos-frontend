@@ -39,9 +39,15 @@ const LABEL_HEIGHT = 22
 // The strip of the map under "Continuar" and the corner buttons, in pixels.
 const BOTTOM_STRIP = 60
 
+// A name shrinks with the map: it is drawn larger to keep its size on the screen, up to here.
+const MAX_LABEL_SCALE = 1.6
+
+export const labelScale = (scale: number) =>
+  scale > 0 ? Math.min(MAX_LABEL_SCALE, Math.max(1, 1 / scale)) : 1
+
 // From a stop's centre to the middle of its name, in stage units.
-export const labelOffset = (skinSize: number, isNext: boolean) =>
-  (skinSize / 2) * (isNext ? 1.5 : 1) + LABEL_GAP
+export const labelOffset = (skinSize: number, isNext: boolean, nameScale: number) =>
+  (skinSize / 2) * (isNext ? 1.5 : 1) + LABEL_GAP * nameScale
 
 // A map that fits its frame cannot be moved, so a name down there would stay under the buttons.
 export const labelFitsBelow = (
@@ -49,4 +55,5 @@ export const labelFitsBelow = (
   offset: number,
   scale: number,
   viewportHeight: number
-) => stopY + (offset + LABEL_HEIGHT / 2) * scale <= viewportHeight - BOTTOM_STRIP
+) =>
+  stopY + (offset + (LABEL_HEIGHT / 2) * labelScale(scale)) * scale <= viewportHeight - BOTTOM_STRIP

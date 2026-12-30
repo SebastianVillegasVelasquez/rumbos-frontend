@@ -27,19 +27,31 @@ const nameBox = async (page: Page) => {
     }, label)
 }
 
-test('the name of a stop low on the map stays clear of the button', async ({ page }, info) => {
+const openMap = async (page: Page, width: number, height: number) => {
   await page.goto('/mock-host/index.html')
   const input = page.locator('label:has-text("app URL") input')
   const current = await input.inputValue()
   await input.fill(`${current.split('?')[0]}?mockStableIds=1&mockWelcome=disabled`)
   await page.getByRole('button', { name: '(Re)load app' }).click()
-  await setFrameSize(page, 1377, 740)
+  await setFrameSize(page, width, height)
   await app(page).getByRole('button', { name: /^1/ }).first().click()
   const welcome = app(page).getByRole('dialog', { name: 'Bienvenida al curso' })
   await welcome.getByRole('button', { name: 'Cerrar' }).first().click()
   await skipTour(page)
   await expect.poll(() => nameBox(page)).not.toBeNull()
   await page.waitForTimeout(1000)
+}
+
+test('the name of a stop keeps its size on a small map', async ({ page }, info) => {
+  // The area a laptop's window leaves.
+  await openMap(page, 1065, 599)
+  const name = (await nameBox(page))!
+  await page.screenshot({ path: info.outputPath('small.png') })
+  expect(name.bottom - name.top).toBeGreaterThanOrEqual(11.5)
+})
+
+test('the name of a stop low on the map stays clear of the button', async ({ page }, info) => {
+  await openMap(page, 1377, 740)
   const roomy = (await nameBox(page))!
 
   // A frame that ends right under the name, still showing the map from its top.

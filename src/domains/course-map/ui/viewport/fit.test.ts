@@ -5,6 +5,7 @@ import {
   isPortraitPhoneSize,
   labelFitsBelow,
   labelOffset,
+  labelScale,
   onScreen,
 } from './fit.ts'
 
@@ -31,11 +32,21 @@ it('places a point of the map on the screen after moving and zooming', () => {
 })
 
 it('keeps the name of a stop out of the strip under the buttons', () => {
-  const offset = labelOffset(40, false)
+  const offset = labelOffset(40, false, 1)
   assert.equal(offset, 30)
-  assert.equal(labelOffset(40, true), 40)
+  assert.equal(labelOffset(40, true, 1), 40)
   // 41 px under the stop's centre, and 60 of strip.
   assert.equal(labelFitsBelow(399, offset, 1, 500), true)
   assert.equal(labelFitsBelow(400, offset, 1, 500), false)
   assert.equal(labelFitsBelow(399, offset, 2, 500), false)
+})
+
+it('keeps the size of a name on the screen while the map shrinks', () => {
+  assert.equal(labelScale(1), 1)
+  assert.equal(labelScale(2), 1)
+  assert.equal(labelScale(0.8), 1.25)
+  // On a phone that shows the whole map the names would cover it.
+  assert.equal(labelScale(0.25), 1.6)
+  assert.equal(labelScale(0), 1)
+  assert.equal(labelOffset(40, false, 1.5), 35)
 })
