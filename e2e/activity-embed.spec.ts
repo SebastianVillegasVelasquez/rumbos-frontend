@@ -65,6 +65,16 @@ const studentAtActivity = async (
   scenario: string,
   steps: object[] = [activityStep, textStep]
 ) => {
+  // The app's frame as the plugin writes it (templates/embed.mustache).
+  await page.addInitScript(() => {
+    const create = document.createElement.bind(document)
+    document.createElement = ((tag: string, options?: ElementCreationOptions) => {
+      const node = create(tag, options)
+      if (tag === 'iframe' && location.pathname.startsWith('/mock-host/'))
+        node.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-downloads')
+      return node
+    }) as typeof document.createElement
+  })
   await page.goto('/mock-host/index.html')
   await choose(page, 'embed capability', embed)
   await choose(page, 'embed scenario', scenario)
@@ -84,12 +94,19 @@ const studentAtActivity = async (
 test.describe('closing sheet: the file inside the page', () => {
   test('shows the PDF in the sheet, lets them download it, and counts it only after "Ya lo vi"', async ({
     page,
-  }) => {
+  }, info) => {
     await studentAtActivity(page, 'on', 'pdf')
-    // No overlay: the document is on the sheet itself, as a blob of the app's own page.
-    const pdf = dialog(page).locator('object[type="application/pdf"]')
-    await expect(pdf).toBeAttached()
-    expect(await pdf.getAttribute('data')).toMatch(/^blob:/)
+    // No overlay: the document is on the sheet itself, drawn by the app. The browser's own viewer
+    // does not start inside the host's sandboxed frame.
+    const pdf = dialog(page).getByRole('region', { name: 'Documento: Guía de inicio' })
+    await expect(pdf.getByText('Página 1 de 1. Cartilla')).toBeAttached({ timeout: 15_000 })
+    const ink = await pdf.locator('canvas').evaluate((node) => {
+      const canvas = node as HTMLCanvasElement
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+      return data.some((value, i) => i % 4 === 0 && value < 100)
+    })
+    expect(ink, 'the page has its text drawn').toBe(true)
+    await dialog(page).screenshot({ path: info.outputPath('pdf.png') })
     await expect(dialog(page).getByText(/^Míralo aquí o descárgalo/)).toBeVisible()
     // Seen is not decided by looking at it: the step still waits for the student to say so.
     await expect(next(page)).toHaveAttribute('aria-disabled', 'true')
@@ -122,7 +139,7 @@ test.describe('closing sheet: the file inside the page', () => {
 
   test('the overlay stays one press away while the file is shown', async ({ page }) => {
     await studentAtActivity(page, 'on', 'pdf')
-    await expect(dialog(page).locator('object[type="application/pdf"]')).toBeAttached()
+    await expect(dialog(page).getByRole('region', { name: /^Documento: / })).toBeVisible()
     await openButton(page).click()
     await expect(dialog(page).getByText('Ya viste esta actividad.')).toBeVisible({ timeout: 8000 })
   })
@@ -160,7 +177,7 @@ test.describe('closing sheet: the file inside the page', () => {
 })
 
 test.describe('seeing a keepsake again', () => {
-  const pdfObject = (page: Page) => app(page).locator('object[type="application/pdf"]')
+  const pdfObject = (page: Page) => app(page).getByRole('region', { name: /^Documento: / })
 
   test('the map suitcase opens the file of a kept activity', async ({ page }) => {
     await page.context().route(/\/trainer\/closing\/suitcase(\?.*)?$/, (route) =>
