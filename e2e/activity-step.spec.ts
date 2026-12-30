@@ -237,6 +237,22 @@ test.describe('activity step: the editor', () => {
     await expect(tab.getByRole('textbox', { name: 'Título del paso' })).toHaveValue('Mi título')
   })
 
+  test('says that a step shows an activity that left the course, without opening the step', async ({
+    page,
+  }) => {
+    await page.goto('/mock-host/index.html')
+    const gone = {
+      type: 'moodle_activity',
+      key: 'activity009',
+      title: 'Audiolibro',
+      mandatory: true,
+      revision: 1,
+      cmid: 9999,
+    }
+    const tab = await (await openClosingEditor(page, [gone]))()
+    await expect(tab.getByText(/una actividad que ya no está en el curso/)).toBeVisible()
+  })
+
   test('without the listing capability it asks for the cmid, with a warning', async ({ page }) => {
     await page.goto('/mock-host/index.html')
     await capability(page, 'open only')

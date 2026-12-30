@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   AlertCircle,
   ChevronDown,
@@ -19,7 +19,9 @@ import { useAssets } from '../../../assets/index.ts'
 import { certificateBeforeFinal } from '../../../flow/index.ts'
 import {
   useHostCourseName,
+  useActivityList,
   useEmbed,
+  useHostActivitiesListable,
   getHostFlowProgress,
   subscribeHostFlow,
 } from '../../../embed/index.ts'
@@ -224,7 +226,17 @@ const StepsEditor = ({
     [welcome, steps, availableDocuments, flowKey]
   )
   const { byStep, general } = problemsByStep(problems)
-  const flags = flowFlags(steps, availableDocuments)
+  // Asked once when a step shows an activity, so a missing one is said without opening its step.
+  const requestActivities = useEmbed()?.requestActivities
+  const listable = useHostActivitiesListable()
+  const course = useActivityList()
+  const showsActivities = steps.some((step) => step.type === 'moodle_activity')
+  useEffect(() => {
+    if (showsActivities && listable && course.status === 'idle') requestActivities?.()
+  }, [showsActivities, listable, course.status, requestActivities])
+  const courseActivities =
+    course.status === 'ready' ? new Set(course.items.map((item) => item.cmid)) : undefined
+  const flags = flowFlags(steps, availableDocuments, courseActivities)
 
   const previewDocuments: WelcomeDocument[] = useMemo(() => {
     const known = new Map(documents.map((item) => [item.assetId, item]))

@@ -21,6 +21,12 @@ const pdf = (assetId: string): WelcomeStep => ({
   ack: null,
   minSeconds: 0,
 })
+const activity = (cmid: number): WelcomeStep => ({
+  ...base,
+  key: 'activity01',
+  type: 'moodle_activity',
+  cmid,
+})
 
 describe('the import to-do derived from the flow', () => {
   it('flags a quiz step that is not linked', () => {
@@ -34,6 +40,12 @@ describe('the import to-do derived from the flow', () => {
   })
   it('does not guess about a document while the list is unknown', () => {
     assert.deepEqual(flowFlags([pdf('a')], undefined), [])
+  })
+  it('flags an activity that is not in the course, once the course is known', () => {
+    assert.deepEqual(flowFlags([activity(7)], undefined, new Set([8])), ['activity_missing'])
+    assert.deepEqual(flowFlags([activity(8)], undefined, new Set([8])), [])
+    assert.deepEqual(flowFlags([activity(7)], undefined), [])
+    assert.deepEqual(flowFlags([activity(0)], undefined, new Set([8])), [])
   })
   it('says nothing for a clean flow', () => {
     assert.deepEqual(flowFlags([], new Set()), [])
