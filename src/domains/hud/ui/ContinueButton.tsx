@@ -27,7 +27,18 @@ export const ContinueButton = ({
       width: metrics.continueMaxWidth,
     }}
   >
-    {continueAction.kind === 'done' ? (
+    {continueAction.kind === 'done' && continueAction.onClick ? (
+      <Button
+        variant="surface"
+        size="sm"
+        className="hud-dimmable pointer-events-auto max-w-full"
+        onClick={continueAction.onClick}
+      >
+        <CheckCircle2 size={18} strokeWidth={2.5} aria-hidden className="shrink-0 text-leaf-dark" />
+        <span className="min-w-0 truncate">{es.hud.levelDone}</span>
+        <ArrowRight size={16} strokeWidth={3} aria-hidden className="shrink-0" />
+      </Button>
+    ) : continueAction.kind === 'done' ? (
       <p
         className="hud-chip border-soft inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-md bg-leaf-tint px-4 text-sm font-bold text-leaf-dark"
         role="status"

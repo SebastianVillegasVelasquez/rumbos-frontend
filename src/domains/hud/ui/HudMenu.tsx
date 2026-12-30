@@ -12,6 +12,7 @@ import {
   ListChecks,
   Loader2,
   Menu,
+  Trophy,
 } from 'lucide-react'
 import { IconButton } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
@@ -22,11 +23,13 @@ import { HUD_MENU_BUTTON_ID } from '../../../shared/hud/ids.ts'
 import {
   BRUJULA_BUTTON_ID,
   CLOSING_BUTTON_ID,
+  FAREWELL_BUTTON_ID,
   SUITCASE_BUTTON_ID,
   TRAINER_BUTTON_ID,
   TUTOR_BUTTON_ID,
   type BrujulaEntry,
   type ClosingEntry,
+  type FarewellEntry,
   type SuitcaseEntry,
   type TrainerEntry,
   type TutorEntry,
@@ -43,6 +46,7 @@ export const HudMenu = ({
   tutor,
   brujula,
   closing,
+  farewell,
   suitcase,
   onShowWelcome,
 }: {
@@ -55,6 +59,7 @@ export const HudMenu = ({
   tutor: TutorEntry | null
   brujula: BrujulaEntry | null
   closing: ClosingEntry | null
+  farewell: FarewellEntry | null
   suitcase: SuitcaseEntry | null
   onShowWelcome: (() => void) | null
 }) => {
@@ -225,6 +230,23 @@ export const HudMenu = ({
                 }}
               >
                 <Flag size={18} strokeWidth={2.5} aria-hidden />
+              </IconButton>
+            </FanCard>
+          )}
+          {farewell && (
+            <FanCard description={es.hud.cards.farewell} descriptionId="hud-farewell-what">
+              <IconButton
+                variant="surface"
+                id={FAREWELL_BUTTON_ID}
+                aria-label={es.hud.farewell}
+                aria-describedby="hud-farewell-what"
+                title={es.hud.farewell}
+                onClick={() => {
+                  close()
+                  farewell.onOpen()
+                }}
+              >
+                <Trophy size={18} strokeWidth={2.5} aria-hidden />
               </IconButton>
             </FanCard>
           )}

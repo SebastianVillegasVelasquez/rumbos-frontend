@@ -301,26 +301,6 @@ export function AppShell() {
   const nextTargetName = nextTarget
     ? activities.find((a) => a.activityId === nextTarget.activityId)?.name
     : undefined
-  const continueAction = continueActionOf({
-    allComplete: progress.allComplete,
-    openNextLevel: nextLevel ? () => navigate({ name: 'map', mapId: nextLevel.id }) : null,
-    target:
-      nextTarget && nextTargetName
-        ? {
-            name: nextTargetName,
-            open: () => {
-              setArmedBubbleId(null)
-              handleBubbleClick(nextTarget)
-            },
-            show: () => {
-              quests.setActiveQuestBubbleId(nextTarget.id)
-              setFocusBubbleId(nextTarget.id)
-              setArmedBubbleId(nextTarget.id)
-            },
-          }
-        : null,
-    armed: nextTarget !== null && armedBubbleId === nextTarget.id,
-  })
   // Editors and the preview are told when the music file is missing; students
   // never are (their control just does not appear).
   const audioDiagnostics = exitPreview !== null || embed?.mode === 'editor'
@@ -347,6 +327,27 @@ export function AppShell() {
     welcomeState,
     trainerOpen: trainer.trainerOpen,
     progress,
+  })
+  const continueAction = continueActionOf({
+    allComplete: progress.allComplete,
+    openFarewell: journey.openFarewell,
+    openNextLevel: nextLevel ? () => navigate({ name: 'map', mapId: nextLevel.id }) : null,
+    target:
+      nextTarget && nextTargetName
+        ? {
+            name: nextTargetName,
+            open: () => {
+              setArmedBubbleId(null)
+              handleBubbleClick(nextTarget)
+            },
+            show: () => {
+              quests.setActiveQuestBubbleId(nextTarget.id)
+              setFocusBubbleId(nextTarget.id)
+              setArmedBubbleId(nextTarget.id)
+            },
+          }
+        : null,
+    armed: nextTarget !== null && armedBubbleId === nextTarget.id,
   })
   const { savedView, resumeViewRef } = useSavedView(renderable, immersive)
   // 3D is for students and the editor's preview; editing stays on the 2D map.

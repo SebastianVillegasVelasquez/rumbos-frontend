@@ -258,6 +258,15 @@ export const useJourney = ({
     setFarewellDue(false)
     focusHudControl(CLOSING_BUTTON_ID, QUESTS_BUTTON_ID)
   }
+  // The way back to that screen from the map, for a student who finished the closing and passed.
+  const openFarewell =
+    studentJourney &&
+    renderable &&
+    farewellLevel(renderable.settings) !== null &&
+    closingFlowState === 'finished' &&
+    farewellMood(closingStatus, closingSteps) === 'passed'
+      ? () => setFarewellDue(true)
+      : null
   const dismissRoute = () => setJourneyDismissed((list) => [...list, 'route'])
 
   return {
@@ -290,6 +299,7 @@ export const useJourney = ({
     finishClosing,
     farewell: farewellOpen ? farewell : null,
     closeFarewell,
+    openFarewell,
     dismissRoute,
   }
 }

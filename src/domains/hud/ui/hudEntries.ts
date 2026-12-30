@@ -2,11 +2,18 @@ export const TRAINER_BUTTON_ID = 'hud-trainer-button'
 export const TUTOR_BUTTON_ID = 'hud-tutor-button'
 export const BRUJULA_BUTTON_ID = 'hud-brujula-button'
 export const CLOSING_BUTTON_ID = 'hud-closing-button'
+export const FAREWELL_BUTTON_ID = 'hud-farewell-button'
 export const SUITCASE_BUTTON_ID = 'hud-suitcase-button'
 
 // "Cierre": the editor's way to look at the closing flow from the student view. A student never
 // gets it: the journey brings them to the closing (assessment/closingResume.ts).
 export interface ClosingEntry {
+  onOpen: () => void
+}
+
+// "Fin del nivel": the last screen of the closing, with the way to the next level. Only once the
+// student finished the closing and passed.
+export interface FarewellEntry {
   onOpen: () => void
 }
 

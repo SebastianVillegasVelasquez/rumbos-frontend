@@ -29,6 +29,7 @@ import {
   TUTOR_BUTTON_ID,
   type BrujulaEntry,
   type ClosingEntry,
+  type FarewellEntry,
   type SuitcaseEntry,
   type TrainerEntry,
   type TutorEntry,
@@ -45,6 +46,7 @@ interface StudentStageProps extends HudToolsProps {
   tutor?: TutorEntry | null
   brujula?: BrujulaEntry | null
   closing?: ClosingEntry | null
+  farewell?: FarewellEntry | null
   suitcase?: SuitcaseEntry | null
   // The trainer's stage, while it is open: drawn over the map, the HUD behind it inert.
   overlay?: ReactNode
@@ -87,6 +89,7 @@ export const StudentStage = ({
   tutor = null,
   brujula = null,
   closing = null,
+  farewell = null,
   suitcase = null,
   overlay = null,
   view,
@@ -158,6 +161,7 @@ export const StudentStage = ({
           tutor={tutor}
           brujula={brujula}
           closing={closing}
+          farewell={farewell}
           suitcase={suitcase}
           onShowWelcome={onShowWelcome}
         />
