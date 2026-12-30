@@ -8,7 +8,7 @@ import { useHostHolder } from '../../../embed/index.ts'
 import { createFlowState, isCertificateStep, toStepInfo } from '../../../flow/index.ts'
 import { KeepsakeArt } from '../../../suitcase/ui/index.ts'
 import { keepsakeKind, kindOf } from '../../domain/closingKinds.ts'
-import { passportDate, passportMessage } from '../../domain/passport.ts'
+import { completedAt, passportDate, passportMessage } from '../../domain/passport.ts'
 import { stampFor } from '../../domain/stamp.ts'
 import { StepHtml, StepPdf, StepVideo } from './FlowSteps.tsx'
 import { StampMark } from './StampMark.tsx'
@@ -58,7 +58,7 @@ const Seal = ({
           step={step}
           course={courseName}
           outcome={outcome}
-          date={passportDate(live ? holder.courseCompletedAt : null)}
+          date={passportDate(live ? completedAt(holder.courseCompletedAt, status) : null)}
         />
       </div>
       <p>{passportMessage(outcome, courseName, step.label?.trim() || null)}</p>
