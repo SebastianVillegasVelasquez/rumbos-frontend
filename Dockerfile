@@ -38,6 +38,19 @@ RUN [ "$VITE_USE_MOCK_API" = "true" ] || rm -rf dist/demo
 
 FROM nginxinc/nginx-unprivileged:1.30-alpine-slim AS runner
 
+USER root
+# A system account of our own in place of the base image's, which owns nginx's whole
+# configuration: no password, no login shell, no home, no other group. It can write
+# only where the entrypoint puts the rendered template and where nginx caches; the
+# id stays the same (101).
+RUN deluser nginx \
+  && { delgroup nginx 2>/dev/null || true; } \
+  && addgroup -S -g 101 rumbos \
+  && adduser -S -D -H -h /nonexistent -s /sbin/nologin -u 101 -G rumbos rumbos \
+  && chown -R root:root /etc/nginx /usr/share/nginx \
+  && chmod -R g-w /etc/nginx \
+  && chown -R rumbos:rumbos /etc/nginx/conf.d /var/cache/nginx
+
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # A template: the image's entrypoint substitutes ${EMBED_FRAME_ANCESTORS} (and
@@ -49,7 +62,7 @@ COPY ./nginx/nginx.conf /etc/nginx/templates/default.conf.template
 # anyone else is refused.
 ENV EMBED_FRAME_ANCESTORS="'self'"
 
-USER nginx
+USER rumbos
 
 EXPOSE 80
 
