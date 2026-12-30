@@ -160,8 +160,8 @@ export const esTrainer = {
     title: 'Mi progreso',
     bySkill: 'Por habilidad',
     of: (done: number, goal: number) => `${done} de ${goal}`,
-    recent: 'Lo último que hiciste',
-    noRecent: 'Aún no has terminado ninguna actividad.',
+    finished: 'Actividades terminadas y tu mejor resultado',
+    noneFinished: 'Aún no has terminado ninguna actividad.',
     score: (percent: number) => `${percent} %`,
   },
   vocab: {

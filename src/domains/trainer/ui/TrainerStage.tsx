@@ -167,7 +167,9 @@ const TrainerStage = ({ imageUrl, onClose }: TrainerStageProps) => {
       />
     )
   } else if (view.name === 'progress') {
-    screen = <Progress onBack={home} onReview={() => setView({ name: 'review' })} />
+    screen = (
+      <Progress catalog={catalog.data} onBack={home} onReview={() => setView({ name: 'review' })} />
+    )
   } else if (view.name === 'review') {
     screen = <VocabReview onBack={home} />
   } else {
@@ -176,7 +178,11 @@ const TrainerStage = ({ imageUrl, onClose }: TrainerStageProps) => {
         catalog={catalog.data}
         onBack={close}
         onLessons={() => setView({ name: 'lessons' })}
-        onProgress={() => setView({ name: 'progress' })}
+        onProgress={() => {
+          // What was practised since the catalog was read counts.
+          void client.invalidateQueries({ queryKey: ['trainer', 'catalog'] })
+          setView({ name: 'progress' })
+        }}
       />
     )
   }
