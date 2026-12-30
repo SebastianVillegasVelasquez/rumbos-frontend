@@ -26,10 +26,12 @@ const Sea = () => (
     <circle className="fw-sun" cx="250" cy="120" r="46" />
     <path className="fw-far" d="M760 178q70-86 150-60 70-48 150 6 70-10 140 54Z" />
     <path className="fw-mid" d="M0 172H1200V260H0Z" />
-    <g className="fw-boat">
-      <path d="M520 178h120l-22 32h-78Z" fill="#7a4a2c" />
-      <path d="M578 70v104h-52q10-66 52-104Z" fill="#fff4dc" />
-      <path d="M586 88v86h46q-6-52-46-86Z" fill="#ffc425" />
+    <g className="fw-sail">
+      <g className="fw-boat">
+        <path d="M520 178h120l-22 32h-78Z" fill="#7a4a2c" />
+        <path d="M578 70v104h-52q10-66 52-104Z" fill="#fff4dc" />
+        <path d="M586 88v86h46q-6-52-46-86Z" fill="#ffc425" />
+      </g>
     </g>
     <path
       className="fw-near fw-wave"
@@ -41,18 +43,23 @@ const Sea = () => (
 const Mountains = () => (
   <>
     <circle className="fw-sun" cx="980" cy="70" r="38" />
-    <path
-      className="fw-far"
-      d="M0 220 180 90l110 80L470 40l190 160 130-90 170 110 110-70 130 80v40H0Z"
-    />
-    <path d="m470 40-50 44 34-8 18 18 22-18 28 10Z" fill="#fff" />
+    {/* Longer than the view: it moves to the left on a wide screen. */}
+    <g className="fw-range">
+      <path
+        className="fw-far"
+        d="M0 220 180 90l110 80L470 40l190 160 130-90 170 110 110-70 130 80 120-60 150 70 90-50v130H0Z"
+      />
+      <path d="m470 40-50 44 34-8 18 18 22-18 28 10Z" fill="#fff" />
+    </g>
     <path className="fw-mid" d="M0 240 210 150l170 70 210-90 220 100 180-60 210 60v30H0Z" />
-    <path d="M60 60 1150 150" stroke="#ffffffb3" strokeWidth="3" />
-    <g className="fw-cabin">
-      <path d="M0 0v18" stroke="#fff" strokeWidth="4" />
-      <rect x="-28" y="18" width="56" height="38" rx="9" fill="#ffc425" />
-      <rect x="-20" y="25" width="17" height="15" rx="3" fill="#2b2a5c" />
-      <rect x="3" y="25" width="17" height="15" rx="3" fill="#2b2a5c" />
+    <g className="fw-cable">
+      <path d="M60 60 1150 150" stroke="#ffffffb3" strokeWidth="3" />
+      <g className="fw-cabin">
+        <path d="M0 0v18" stroke="#fff" strokeWidth="4" />
+        <rect x="-28" y="18" width="56" height="38" rx="9" fill="#ffc425" />
+        <rect x="-20" y="25" width="17" height="15" rx="3" fill="#2b2a5c" />
+        <rect x="3" y="25" width="17" height="15" rx="3" fill="#2b2a5c" />
+      </g>
     </g>
     <path className="fw-near" d="M0 250Q320 214 660 246T1200 236V260H0Z" />
   </>
@@ -74,10 +81,12 @@ const Summit = () => (
       className="fw-far"
       d="M0 230 160 150l150 60 150-90 140 60 170-80 180 100 120-50 130 70v40H0Z"
     />
-    <path className="fw-mid" d="M330 260 600 62l270 198Z" />
-    <path d="m600 62-60 44 38-6 22 20 24-20 34 6Z" fill="#fff" />
-    <path d="M600 64V6" stroke="#fff4dc" strokeWidth="5" strokeLinecap="round" />
-    <path className="fw-flag" d="M602 8q24-10 46 2t44 0v30q-22 10-44 0t-46 0Z" fill="#ffc425" />
+    <g className="fw-summit">
+      <path className="fw-mid" d="M330 260 600 62l270 198Z" />
+      <path d="m600 62-60 44 38-6 22 20 24-20 34 6Z" fill="#fff" />
+      <path d="M600 64V6" stroke="#fff4dc" strokeWidth="5" strokeLinecap="round" />
+      <path className="fw-flag" d="M602 8q24-10 46 2t44 0v30q-22 10-44 0t-46 0Z" fill="#ffc425" />
+    </g>
     <path className="fw-near" d="M0 252Q320 224 660 248T1200 240V260H0Z" />
   </>
 )

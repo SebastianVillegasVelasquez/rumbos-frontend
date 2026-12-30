@@ -56,7 +56,6 @@ const Landscape = ({ road, lit }: { road: string; lit: Ref<SVGPathElement> }) =>
     <g className="cv-cloud is-slow">
       <path d="M0 230q10-24 36-18 14-24 44-12 30-4 34 18 22 2 20 18H4z" />
     </g>
-    <circle className="cv-sun" cx="110" cy="200" r="42" />
     <path
       className="cv-mountains"
       d="M0 450 150 330l90 75 150-135 160 150 130-90 170 120 140-150 210 160v220H0Z"
@@ -355,6 +354,7 @@ export const ClosingScene = ({
       className={`cv ${walking || leaving ? 'is-walking' : ''}`}
       style={{ '--nodes': total + 1 } as CSSProperties}
     >
+      <i className="cv-sun" aria-hidden />
       <Landscape road={path} lit={lit} />
 
       <div className="cv-top" inert={covered} aria-hidden={covered || undefined}>

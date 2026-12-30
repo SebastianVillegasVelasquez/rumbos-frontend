@@ -347,7 +347,7 @@
     white-space: nowrap;
   }
   /* The drawing stretches to a tall screen: its round things would turn into ovals. */
-  .cv-land :is(.cv-sun, .cv-cloud) {
+  .cv :is(.cv-sun, .cv-cloud) {
     display: none;
   }
 }
