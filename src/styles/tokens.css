@@ -81,6 +81,11 @@
   --duration-slow: 600ms;
   --duration-idle: 3200ms;
 
+  /* The site's accessibility bar. Institutional colors: a level theme never changes them.
+     White on the blue is 9.4:1. */
+  --site-bar: #004884;
+  --site-bar-edge: #4a8cc9;
+
   /* Page grid: 32px cells, ink lines at 7% */
   --grid-size: 32px;
   --grid-line: color-mix(in srgb, var(--color-ink) 7%, transparent);
@@ -322,6 +327,30 @@
   .pill-in {
     animation: pill-in 200ms ease-out both;
   }
+}
+
+/* The site's accessibility bar, as the site draws it. */
+.site-bar {
+  border-radius: 8px 0 0 8px;
+  background: var(--site-bar);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+}
+.site-bar-button {
+  border: 1px solid var(--site-bar-edge);
+  border-radius: 6px;
+}
+.site-bar button:hover,
+.site-bar button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--site-bar);
+}
+.site-bar button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+.site-bar button:is(:hover, [aria-pressed='true']):focus-visible {
+  outline-color: var(--site-bar);
 }
 
 /* On the page header, what has no surface of its own (status text, the level
