@@ -1,4 +1,5 @@
 // Mirrors the backend's camelCase JSON (app/schemas in rumbos-backend).
+import type { TrainerLevel } from './assessments.ts'
 
 export type WelcomeShow = 'first_visit' | 'always'
 
@@ -160,7 +161,20 @@ export type FlowKey = 'welcome' | 'closing'
 // null) so the player and the editor are shared. Never sent to the backend until the
 // contract declares it (see serializeAppearance); when a student reaches it is said by
 // GET /trainer/closing.
-export type MapClosing = MapWelcome
+export interface MapClosing extends MapWelcome {
+  farewell?: ClosingFarewell | null
+}
+
+// The last screen of the closing: it sends the student on to the next level. Everything is
+// optional; the app has its own words for each level.
+export interface ClosingFarewell {
+  // The level this map ends; null: the map's training level.
+  level?: TrainerLevel | null
+  title?: string | null
+  message?: string | null
+  // The Moodle course of the next level; null: the site's own chain of levels says which.
+  nextCourseId?: number | null
+}
 
 export type WelcomeStep =
   | WelcomeMessageStep

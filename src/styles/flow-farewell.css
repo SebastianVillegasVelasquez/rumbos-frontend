@@ -1,0 +1,266 @@
+/* The last screen of the closing: one palette and one landscape per level. */
+.fw {
+  --fw-sky: #0c4a4f;
+  --fw-low: #2f8f83;
+  --fw-far: #57b09a;
+  --fw-mid: #2f8a6b;
+  --fw-near: #1c6350;
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  container-type: inline-size;
+  background: linear-gradient(var(--fw-sky) 45%, var(--fw-low));
+  color: #fff;
+}
+.fw[data-level='A2'] {
+  --fw-sky: #0d3b66;
+  --fw-low: #1f7a9c;
+  --fw-far: #4a9c8c;
+  --fw-mid: #17688c;
+  --fw-near: #0f4a68;
+}
+.fw[data-level='B1'] {
+  --fw-sky: #352a66;
+  --fw-low: #8a4a7d;
+  --fw-far: #7a6bb0;
+  --fw-mid: #51458c;
+  --fw-near: #2b2a5c;
+}
+.fw[data-level='B2'] {
+  --fw-sky: #0b1533;
+  --fw-low: #2a3568;
+  --fw-far: #3a4680;
+  --fw-mid: #55629e;
+  --fw-near: #141f45;
+}
+.fw[data-mood='retry'] .fw-land {
+  filter: saturate(0.55);
+}
+.fw-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 20px);
+  width: min(44rem, 100%);
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) 20px 20px;
+  text-align: center;
+}
+.fw-kicker {
+  border-radius: 999px;
+  background: #ffc425;
+  padding: 4px 16px;
+  color: #12284a;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.fw-title {
+  font-size: clamp(1.9rem, 7cqw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+  outline: none;
+  animation: fw-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.fw-message {
+  max-width: 36rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.55;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.fw-road {
+  display: grid;
+  --disc: clamp(3.4rem, 15cqw, 5rem);
+  grid-template-columns: repeat(4, 1fr);
+  width: min(30rem, 100%);
+  margin: 6px 0;
+}
+.fw-stop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: fw-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+.fw-stop + .fw-stop::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(50% + var(--disc) / 2);
+  width: calc(100% - var(--disc));
+  border-top: 4px dashed #ffffff66;
+}
+.fw-stop.is-done + .fw-stop.is-done::before {
+  border-top: 5px solid #ffc425;
+}
+.fw-disc {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--disc);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 3px dashed #ffffff8c;
+  border-radius: 50%;
+  background: var(--fw-sky);
+  font-size: clamp(1.1rem, 4.5cqw, 1.6rem);
+  font-weight: 800;
+}
+.is-done .fw-disc {
+  border: 4px solid #fff;
+  background: #ffc425;
+  color: #12284a;
+}
+.is-next .fw-disc,
+.is-current .fw-disc {
+  border: 4px solid #ffc425;
+  animation: fw-beat 2s ease-in-out infinite;
+}
+.fw-mark {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: grid;
+  width: clamp(22px, 6cqw, 28px);
+  height: clamp(22px, 6cqw, 28px);
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1f6b4f;
+  color: #fff;
+}
+.fw-plane {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 13px);
+  right: calc(100% - 13px);
+  color: #fff;
+  fill: currentColor;
+  rotate: 45deg;
+  animation: fw-fly 3s ease-in-out infinite;
+}
+.fw-ticket {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  border: 2px dashed #ffffff8c;
+  border-radius: 14px;
+  padding: 8px 18px;
+  font-weight: 700;
+}
+.fw-ticket b {
+  color: #ffc425;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.fw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.fw-land {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: clamp(90px, 24vh, 260px);
+  /* On a wide screen the summits rise above the box, behind the words. */
+  overflow: visible;
+}
+/* Room for the flag on the summit, under the button. */
+.fw[data-level='B2'] .fw-land {
+  height: clamp(90px, 38vh, 420px);
+}
+.fw-sun {
+  fill: #ffc425;
+}
+.fw-far {
+  fill: var(--fw-far);
+}
+.fw-mid {
+  fill: var(--fw-mid);
+}
+.fw-near {
+  fill: var(--fw-near);
+}
+.fw-star {
+  fill: #ffe9a8;
+  animation: fw-blink 3s ease-in-out infinite;
+}
+.fw-boat {
+  transform-origin: 580px 210px;
+  animation: fw-rock 5s ease-in-out infinite;
+}
+.fw-wave {
+  animation: fw-wave 4s linear infinite;
+}
+.fw-cabin {
+  translate: 330px 82px;
+  animation: fw-ride 16s ease-in-out infinite alternate;
+}
+.fw-flag {
+  transform-origin: 602px 24px;
+  animation: fw-rock 3s ease-in-out infinite;
+}
+@keyframes fw-in {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.7;
+  }
+}
+@keyframes fw-beat {
+  50% {
+    box-shadow: 0 0 0 10px #ffc42540;
+  }
+}
+@keyframes fw-fly {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 12px 0;
+  }
+}
+@keyframes fw-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes fw-rock {
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes fw-wave {
+  to {
+    translate: 120px 0;
+  }
+}
+@keyframes fw-ride {
+  to {
+    translate: 850px 125px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw *,
+  .fw *::before {
+    animation: none !important;
+  }
+}

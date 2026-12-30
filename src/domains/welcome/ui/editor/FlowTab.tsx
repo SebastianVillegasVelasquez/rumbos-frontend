@@ -75,6 +75,7 @@ import {
   WelcomeEditor,
   SharedModuleEditor,
 } from './StepEditors.tsx'
+import { FarewellEditor } from './FarewellEditor.tsx'
 import { WelcomeTab } from './WelcomeTab.tsx'
 
 const flowText = es.studio.flow
@@ -367,6 +368,14 @@ const StepsEditor = ({
         >
           {text.activity.certificateBeforeFinal}
         </p>
+      )}
+
+      {flowKey === 'closing' && welcome.enabled && steps.length > 0 && (
+        <FarewellEditor
+          settings={settings}
+          onChange={onChange}
+          courseName={courseName || mapTitle}
+        />
       )}
 
       {general.length > 0 && (

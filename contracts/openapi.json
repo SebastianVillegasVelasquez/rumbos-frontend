@@ -9926,6 +9926,16 @@
       "AssessmentStep-Output": {},
       "ClosingFlow-Input": {
         "properties": {
+          "farewell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Farewell"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "enabled": {
             "type": "boolean",
             "title": "Enabled",
@@ -10057,8 +10067,75 @@
         "title": "ClosingFlow",
         "description": "The closing flow: the welcome flow's twin, shown when the level is\nfinished. Same fields and same checks; what differs is what `steps` may\nhold. Allowed: `video`, `html`, `pdf`, `quiz`, `moodle_activity`, `stamp` and one\n`assessment` step of purpose `final`. Refused with 422 `welcome_invalid` (problem\n`step_type_not_allowed` or `assessment_purpose`): the `welcome` greeting.\nA closing flow needs at least one step, and step keys are unique across\nboth flows. The student's progress through it is kept in Moodle, not here."
       },
+      "Farewell": {
+        "properties": {
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["A1", "A2", "B1", "B2"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "nextCourseId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcourseid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Farewell",
+        "description": "The last screen of a closing flow: it sends the student on to the next level.\n\nEverything is optional; the frontend has its own words for each level.\n`next_course_id` is the Moodle course the button opens. It is a hint of the\nauthor's, never a permission: the plugin checks that the student may enter\nthat course, and builds its address. Null: the plugin's own chain of levels\nsays which course comes next."
+      },
       "ClosingFlow-Output": {
         "properties": {
+          "farewell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Farewell"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "enabled": {
             "type": "boolean",
             "title": "Enabled",

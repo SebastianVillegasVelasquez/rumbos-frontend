@@ -321,7 +321,22 @@ copy.
   `GET /trainer/assessments`; the final step then takes its item from `GET /trainer/closing` and decides from
   `outcome.final.status`, never from the item's `state` (`assessment/finalOffer.ts`).
 
+### The farewell
+
+After the last step (and after the congratulations, when they are due) the closing ends with one screen of the level the
+map teaches (`FarewellScreen`): the four levels as stamps, the author's words or the level's own, and a button to the next
+course. B2 lights the four stamps and has no button.
+
+- **Settings:** `closing.farewell { level, title, message, nextCourseId }`, all optional. Without `level` it is the
+  trainer's, when the training or the exams are on. A map with no level has no farewell.
+- **Who sees it:** a student who passed is sent on; one with attempts left is encouraged to try again. With the attempts
+  spent, or a final whose result the backend does not say, there is none (`farewellMood`).
+- **The button** shows only when Moodle says the student can enter the course: see v5.18 in [EMBED.md](EMBED.md).
+
 ### The suitcase
+
+There is one suitcase screen (`SuitcaseScene`), wherever it is opened from: the lessons of the map, the keepsakes from the
+HUD, or the road. What the student has floats over the suitcase as the object it is, and what is missing is a silhouette.
 
 The closing road's suitcase (the `cv-bag` of `ClosingScene`) is kept by the backend, per student and
 course (`GET /trainer/closing/suitcase`, `PUT /trainer/closing/suitcase/{step_key}`; D77 in the
@@ -333,7 +348,7 @@ backend's `docs/DECISIONS-trainer.md`).
   it was saved **or** Moodle has it done, and writes neither.
 - **Where it shows:** on the road (the bag button), in the HUD of the map as "Mi maleta (n)" once there is
   something in it (`src/domains/suitcase`), and once more before the goal: asking for
-  the way past the last stop opens "Tu maleta, antes de llegar" with the same list, and "Llegar a la meta" walks
+  the way past the last stop opens "Tu maleta, antes de llegar" with the same suitcase, and "Llegar a la meta" walks
   on. It appears only when the closing has keepsakes.
 - **Not persisted:** an editor's preview and the simulation keep the bag in the component only.
 - **If the backend cannot be reached,** the bag still shows what the student put in during the visit; the

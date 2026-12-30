@@ -25,6 +25,8 @@ import {
   useClosingStatus,
 } from '../../domains/assessment/index.ts'
 import {
+  farewellLevel,
+  farewellMood,
   useCertificateCmids,
   type FlowSimulation,
   useWelcome,
@@ -57,6 +59,8 @@ export const useJourney = ({
     clearJourney,
     closingOpen,
     setClosingOpen,
+    farewellDue,
+    setFarewellDue,
     journeyDismissed,
     setJourneyDismissed,
   },
@@ -192,15 +196,27 @@ export const useJourney = ({
   if (closingOpen && closingSteps.length > 0 && journeySteps.length === 0) setClosingOpen(false)
   const journeyScreen: JourneyScreen | null =
     closingPlace?.kind === 'screen' && !closingOpen && !journeyBlocked ? closingPlace.screen : null
-  const showClosingCard = closingPlace?.kind === 'card' && !closingOpen && !journeyBlocked
+  // The last screen of the closing, after everything else has been said. An editor looking at
+  // the flow sees the one of a student who passed.
+  const farewell =
+    farewellDue && renderable && farewellLevel(renderable.settings) !== null
+      ? exitPreview !== null && !simulating
+        ? 'passed'
+        : farewellMood(closingStatus, closingSteps)
+      : null
+  const farewellOpen =
+    farewell !== null && journeyScreen === null && !closingOpen && !journeyBlocked
+  const showClosingCard =
+    closingPlace?.kind === 'card' && !closingOpen && !farewellOpen && !journeyBlocked
   const showRouteCard =
     closingPlace?.kind === 'route' &&
     !journeyDismissed.includes('route') &&
     !closingOpen &&
+    !farewellOpen &&
     !journeyBlocked
   const simFailed = sim ? simLastFailure(sim, simRules) : null
   // The closing or a journey screen has the stage: what opens by itself on a level waits.
-  const stageTaken = closingOpen || journeyScreen !== null
+  const stageTaken = closingOpen || journeyScreen !== null || farewellOpen
   const finishJourneyScreen = () => {
     if (!journeyScreen || !renderable) return
     // The congratulations come once per browser; the "attempts spent" screen once per visit.
@@ -225,11 +241,16 @@ export const useJourney = ({
     // A student has no closing button: the focus goes back to the HUD.
     focusHudControl(CLOSING_BUTTON_ID, QUESTS_BUTTON_ID)
   }, [closingOpen])
-  const finishClosing = (done: Parameters<typeof closingProgress.finish>[0]) => {
+  const finishClosing = (done: Parameters<typeof closingProgress.finish>[0], arrived: boolean) => {
     setClosingOpen(false)
+    setFarewellDue(arrived)
     if (simulating) setJourneyDismissed((list) => [...list, 'closing'])
     if (exitPreview === null) closingProgress.finish(done)
     void queryClient.invalidateQueries({ queryKey: CLOSING_STATUS_KEY })
+  }
+  const closeFarewell = () => {
+    setFarewellDue(false)
+    focusHudControl(CLOSING_BUTTON_ID, QUESTS_BUTTON_ID)
   }
   const dismissRoute = () => setJourneyDismissed((list) => [...list, 'route'])
 
@@ -260,6 +281,8 @@ export const useJourney = ({
     finishJourneyScreen,
     editorSeesClosing,
     finishClosing,
+    farewell: farewellOpen ? farewell : null,
+    closeFarewell,
     dismissRoute,
   }
 }

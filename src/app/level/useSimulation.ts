@@ -15,8 +15,11 @@ export const useSimulation = ({
   const [journeyDismissed, setJourneyDismissed] = useState<(JourneyScreen | 'route' | 'closing')[]>(
     []
   )
+  // The student walked to the end of the closing: its last screen is due.
+  const [farewellDue, setFarewellDue] = useState(false)
   const clearJourney = () => {
     setClosingOpen(false)
+    setFarewellDue(false)
     setJourneyDismissed([])
   }
   // "Simular recorrido": in memory, for an editor looking at the student view of one level.
@@ -39,6 +42,8 @@ export const useSimulation = ({
     clearJourney,
     closingOpen,
     setClosingOpen,
+    farewellDue,
+    setFarewellDue,
     journeyDismissed,
     setJourneyDismissed,
   }
