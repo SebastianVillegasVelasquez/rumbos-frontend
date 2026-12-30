@@ -1,5 +1,5 @@
 import { esJourney } from '../../../i18n/closingJourney.es.ts'
-import { useSuitcase } from '../../suitcase/useSuitcase.ts'
+import { useSuitcase } from '../../../domains/suitcase/index.ts'
 import { ClosingScene } from './ClosingScene.tsx'
 import {
   useCallback,

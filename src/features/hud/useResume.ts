@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react'
 import type { MapInitialView } from '../../shared/model/maps.ts'
-import { viewerStorage } from '../quests/viewerStorage.ts'
+import { viewerStorage } from '../../shared/viewerStorage.ts'
 import { rememberLevel, rememberView } from './resume.ts'
 
 const SAVE_EVERY_MS = 2000

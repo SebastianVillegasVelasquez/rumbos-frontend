@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { WelcomeStep } from '../../shared/model/welcome.ts'
 import type { EmbedContextValue } from '../embed/EmbedContext.ts'
 import { getHostFlowProgress, subscribeHostFlow } from '../embed/hostFlow.ts'
-import { viewerStorage } from '../quests/viewerStorage.ts'
+import { viewerStorage } from '../../shared/viewerStorage.ts'
 import {
   browserLocalStore,
   createFlowPersistence,

@@ -1,4 +1,4 @@
-import { viewerStorage } from '../quests/viewerStorage.ts'
+import { viewerStorage } from '../../shared/viewerStorage.ts'
 
 const ACCEPTED_KEY = 'rumbos.trainer.accepted.v1'
 

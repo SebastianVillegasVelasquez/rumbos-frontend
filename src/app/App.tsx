@@ -126,8 +126,7 @@ import {
 import { useClosingProgress } from '../features/assessment/useClosingProgress.ts'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.tsx'
 import { LazyBagDialog } from '../features/welcome/flow/LazyBagDialog.tsx'
-import { bagSteps, doneKeys } from '../features/suitcase/suitcase.ts'
-import { useStoredSuitcase } from '../features/suitcase/useSuitcase.ts'
+import { bagSteps, doneKeys, useStoredSuitcase } from '../domains/suitcase/index.ts'
 import { JourneySimulator } from '../features/assessment/JourneySimulator.tsx'
 import {
   initialSim,
@@ -161,10 +160,14 @@ import { cameraBridge } from '../features/view3d/cameraBridge.ts'
 import { focusHudControl } from '../shared/hud/ids.ts'
 import { LazyAudioControl } from '../features/audio/LazyAudioControl.tsx'
 import type { AudioTrack } from '../features/audio/audioSession.ts'
-import { QUESTS_BUTTON_ID, QuestLog } from '../features/quests/QuestLog.tsx'
-import { buildQuestEntries } from '../features/quests/questEntries.ts'
-import { readQuestsOpen, rememberQuestsOpen } from '../features/quests/questsPreference.ts'
-import { viewerStorage } from '../features/quests/viewerStorage.ts'
+import {
+  buildQuestEntries,
+  QuestLog,
+  QUESTS_BUTTON_ID,
+  readQuestsOpen,
+  rememberQuestsOpen,
+} from '../domains/quests/index.ts'
+import { viewerStorage } from '../shared/viewerStorage.ts'
 import { continueTarget } from '../features/course-map/continueTarget.ts'
 import { useCompletionNotices } from '../features/course-map/useCompletionNotices.ts'
 import { draftToRenderable, publishedToRenderable } from '../features/course-map/renderable.ts'

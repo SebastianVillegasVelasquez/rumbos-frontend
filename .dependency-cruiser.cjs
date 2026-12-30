@@ -2,10 +2,12 @@
 // belongs somewhere else (lower, in shared, or higher, in app).
 const SHARED = '^src/(assets|components|fx|hooks|i18n|lib|shared)/'
 
-// From the bottom up: each one may import the ones before it.
+// From the bottom up: each one may import the ones before it. They move one by one from
+// src/features to src/domains and keep their place here.
 const FEATURES = [
   'embed',
   'assets',
+  'suitcase',
   'content',
   'theme',
   'course-map',
@@ -16,7 +18,6 @@ const FEATURES = [
   'audio',
   'heatmap',
   'transfer',
-  'suitcase',
   'flow',
   'assessment',
   'trainer',
@@ -45,17 +46,20 @@ module.exports = {
       name: `${feature}-uses-only-what-is-below`,
       comment: 'A feature imports the ones listed before it, so there are no cycles.',
       severity: 'error',
-      from: { path: `^src/features/${feature}/` },
+      from: { path: `^src/(features|domains)/${feature}/` },
       to: {
-        path: '^src/features/',
-        pathNot: `^src/features/(${FEATURES.slice(0, index + 1).join('|')})/`,
+        path: '^src/(features|domains)/',
+        pathNot: `^src/(features|domains)/(${FEATURES.slice(0, index + 1).join('|')})/`,
       },
     })),
     {
       name: 'feature-is-listed',
       comment: 'A new feature takes its place in FEATURES.',
       severity: 'error',
-      from: { path: '^src/features/', pathNot: `^src/features/(${FEATURES.join('|')})/` },
+      from: {
+        path: '^src/(features|domains)/',
+        pathNot: `^src/(features|domains)/(${FEATURES.join('|')})/`,
+      },
       to: {},
     },
     {
@@ -81,8 +85,29 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/domains/([^/]+)/domain/' },
       to: {
-        path: '^src/domains/$1/(application|infrastructure|ui)/|node_modules/(react|react-dom|@tanstack|konva|react-konva|three)/',
+        path: '^src/domains/$1/(application|infrastructure|ui)/|^src/(app|components|fx|hooks|lib|mocks)/|^src/shared/api/|node_modules/(react|react-dom|@tanstack|konva|react-konva|three)/',
       },
+    },
+    {
+      name: 'layers-point-inwards',
+      comment: 'ui uses application, application uses infrastructure, all use domain; never back.',
+      severity: 'error',
+      from: { path: '^src/domains/([^/]+)/infrastructure/' },
+      to: { path: '^src/domains/$1/(application|ui)/' },
+    },
+    {
+      name: 'application-knows-no-screen',
+      comment: 'A screen uses the application layer, not the other way round.',
+      severity: 'error',
+      from: { path: '^src/domains/([^/]+)/application/' },
+      to: { path: '^src/domains/$1/ui/' },
+    },
+    {
+      name: 'outside-uses-the-front-door',
+      comment: 'The rest of the app imports a domain through its index.ts too.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/domains/' },
+      to: { path: '^src/domains/[^/]+/', pathNot: '^src/domains/[^/]+/index[.]ts$' },
     },
     {
       name: 'domains-through-the-front-door',

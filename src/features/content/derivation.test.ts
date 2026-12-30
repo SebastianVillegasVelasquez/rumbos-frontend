@@ -5,7 +5,7 @@ import type { RenderableBubble } from '../../shared/model/bubbles.ts'
 import { progressCounts } from '../course-map/progress.ts'
 import { nextIncompleteSequence } from '../course-map/visualState.ts'
 import { applyHostStatus, indexCourseState, resolveHostBubbles } from '../embed/hostDerivation.ts'
-import { buildQuestEntries } from '../quests/questEntries.ts'
+import { buildQuestEntries } from '../../domains/quests/domain/questEntries.ts'
 
 const activity = (id: string, sequence: number, activityId: number): RenderableBubble => ({
   id,

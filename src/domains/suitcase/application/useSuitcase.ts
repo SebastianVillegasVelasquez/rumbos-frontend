@@ -1,22 +1,10 @@
 import { useCallback, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiRequest } from '../../shared/api/client.ts'
-import { checked } from '../../shared/api/contract.ts'
-import { parseSuitcase, SUITCASE_PATH } from './suitcase.ts'
+import { suitcaseApi } from '../infrastructure/suitcaseApi.ts'
 
 export const SUITCASE_KEY = ['trainer', 'closing', 'suitcase'] as const
 
 const NONE: ReadonlySet<string> = new Set()
-
-const suitcaseApi = {
-  list: async () =>
-    checked(`GET ${SUITCASE_PATH}`, parseSuitcase)(await apiRequest<unknown>(SUITCASE_PATH)),
-  keep: async (key: string) =>
-    checked(
-      `PUT ${SUITCASE_PATH}/{step_key}`,
-      parseSuitcase
-    )(await apiRequest<unknown>(`${SUITCASE_PATH}/${encodeURIComponent(key)}`, { method: 'PUT' })),
-}
 
 export interface SuitcaseView {
   // What the student kept: the backend's list plus what is still on its way there.

@@ -23,7 +23,7 @@ import { useFlowGame } from './game.ts'
 import { stepperSegments } from './stepperModel.ts'
 import { Hiker } from './RouteScenery.tsx'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
-import type { SuitcaseView } from '../../suitcase/useSuitcase.ts'
+import type { SuitcaseView } from '../../../domains/suitcase/index.ts'
 
 const text = es.flow
 const words = esJourney
