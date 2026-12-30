@@ -60,6 +60,50 @@ const ART: Record<KeepsakeKind, ReactNode> = {
       <circle cx="48" cy="50" r="4" fill={INK} />
     </>
   ),
+  exam: (
+    <>
+      <path d="M28 14h40v26a20 20 0 0 1-40 0Z" fill="#ffc425" />
+      <path
+        d="M28 20H14c0 16 6 24 16 24M68 20h14c0 16-6 24-16 24"
+        fill="none"
+        stroke="#ffc425"
+        strokeWidth="6"
+      />
+      <path d="M48 58v14" stroke="#e9b01e" strokeWidth="9" />
+      <rect x="28" y="72" width="40" height="14" rx="4" fill="#b5432f" />
+      <path d="m38 34 8 8 14-16" fill="none" stroke={INK} strokeWidth="6" />
+    </>
+  ),
+  stamp: (
+    <>
+      <rect x="18" y="8" width="60" height="80" rx="8" fill="#8f3122" />
+      <rect
+        x="24"
+        y="14"
+        width="48"
+        height="68"
+        rx="4"
+        fill="none"
+        stroke="#e9b01e"
+        strokeWidth="2"
+      />
+      <circle cx="48" cy="42" r="17" fill="none" stroke="#ffc425" strokeWidth="4" />
+      <path
+        d="M31 42h34M48 25c-10 10-10 24 0 34 10-10 10-24 0-34Z"
+        fill="none"
+        stroke="#ffc425"
+        strokeWidth="3"
+      />
+      <path d="M36 70h24" stroke="#ffc425" strokeWidth="5" />
+    </>
+  ),
+  quiz: (
+    <>
+      <path d="M10 18h76v46H50L34 82V64H10Z" fill="#3f8a8c" />
+      <path d="M40 34c0-10 17-10 17 0 0 7-9 6-9 13" fill="none" stroke="#fff" strokeWidth="6" />
+      <circle cx="48" cy="56" r="3.5" fill="#fff" />
+    </>
+  ),
   lesson: (
     <>
       <rect x="20" y="8" width="58" height="80" rx="7" fill="#3f8a8c" />

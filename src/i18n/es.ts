@@ -1050,10 +1050,9 @@ export const es = {
     tutorHint: 'Asistente con inteligencia artificial',
     brujula: 'Brújula',
     closing: 'Cierre',
-    suitcase: (count: number) => `Mi maleta (${count})`,
-    suitcaseBack: 'Volver a la maleta',
+    suitcase: (count: number, total: number) => `Mi maleta (${count} de ${total})`,
     suitcaseTitle: 'Mi maleta',
-    suitcaseHint: 'Lo que guardaste del cierre del curso.',
+    suitcaseHint: 'Todo lo que ganaste en el cierre del curso.',
     tutorNotEnabled: 'El tutor no está habilitado en este sitio',
     // The trainer's code could not be downloaded (offline, or the site was updated).
     trainerChunk: {

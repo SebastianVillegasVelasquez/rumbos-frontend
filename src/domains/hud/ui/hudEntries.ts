@@ -14,6 +14,8 @@ export interface ClosingEntry {
 // student who comes back to the map can open it. Only offered once there is something in it.
 export interface SuitcaseEntry {
   count: number
+  // Everything the closing gives.
+  total: number
   onOpen: () => void
 }
 

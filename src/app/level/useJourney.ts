@@ -1,10 +1,11 @@
 import { CLOSING_BUTTON_ID } from '../../domains/hud/ui/index.ts'
-import { bagSteps, doneKeys, useStoredSuitcase } from '../../domains/suitcase/index.ts'
+import { bagSteps, doneKeys, isKeepsake, useStoredSuitcase } from '../../domains/suitcase/index.ts'
 import { QUESTS_BUTTON_ID } from '../../domains/quests/ui/index.ts'
 import { progressCounts } from '../../domains/course-map/index.ts'
 import { useEmbed } from '../../domains/embed/index.ts'
 import {
   closingStepsFor,
+  finalPassed,
   closingFlowStateOf,
   closingPlaceOf,
   requiredContentDone,
@@ -32,7 +33,7 @@ import {
   useWelcome,
 } from '../../domains/welcome/index.ts'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isContentBubble } from '../../shared/model/content.ts'
 import { esCongratulations } from '../../i18n/congratulations.es.ts'
 import { focusHudControl } from '../../shared/hud/ids.ts'
@@ -107,10 +108,6 @@ export const useJourney = ({
   // The suitcase a returning student can open from the map: what they chose to keep (the
   // backend's list) and the keepsakes Moodle already has done.
   const storedBag = useStoredSuitcase(studentJourney)
-  const bag = useMemo(
-    () => bagSteps(closingSteps, storedBag, doneKeys(closingSteps, closingProgress.entries ?? [])),
-    [closingSteps, storedBag, closingProgress.entries]
-  )
   const [suitcaseOpen, setSuitcaseOpen] = useState(false)
   const simRules = simRulesOf(renderable?.settings ?? NO_SETTINGS)
   const simWelcome = simWelcomeSteps(
@@ -120,6 +117,15 @@ export const useJourney = ({
   const closingStatus = sim
     ? simStatus(sim, simRules, bubbles.filter((bubble) => !isContentBubble(bubble)).length)
     : realStatus
+  // All this student can take home: a certificate still withheld counts too, so the total does
+  // not grow on the way; a final they are exempt from does not.
+  const keepsakes = closingStepsFor(closingSteps, closingStatus).filter(isKeepsake)
+  const bag = bagSteps(
+    keepsakes,
+    storedBag,
+    doneKeys(keepsakes, closingProgress.entries ?? []),
+    finalPassed(closingStatus)
+  )
   // What an exam step of a simulated flow reads and writes.
   const flowSimulation: FlowSimulation | null = sim
     ? {
@@ -259,6 +265,7 @@ export const useJourney = ({
     certificates,
     studentJourney,
     closingProgress,
+    keepsakes,
     bag,
     suitcaseOpen,
     setSuitcaseOpen,

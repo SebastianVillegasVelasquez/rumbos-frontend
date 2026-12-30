@@ -17,6 +17,25 @@ export const esJourney = {
   save: 'Guardar en mi maleta',
   tap: 'Toca para ver',
   close: 'Cerrar',
+  // A keepsake opened from the suitcase.
+  popup: {
+    close: 'Cerrar',
+    kinds: {
+      welcome: 'Recuerdo',
+      video: 'Video',
+      pdf: 'Documento',
+      html: 'Recuerdo',
+      certificate: 'Certificado',
+      activity: 'Actividad',
+      exam: 'Evaluación final',
+      stamp: 'Sello del pasaporte',
+      quiz: 'Cuestionario',
+    },
+    score: (percent: string) => `${Number(percent)} %`,
+    examPassed: '¡Aprobaste! Este logro ya viaja contigo.',
+    threshold: (percent: number) => `Se aprueba con ${percent} %.`,
+    quizDone: 'Completaste este reto del viaje.',
+  },
   about: {
     video: 'Un video para llevarte de este viaje.',
     pdf: 'Tu documento, para volver cuando quieras.',

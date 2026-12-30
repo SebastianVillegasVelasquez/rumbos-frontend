@@ -47,6 +47,12 @@ export const isFinalStep = (step: WelcomeStep): boolean =>
 // The only two ways to the certificate.
 const EARNS_CERTIFICATE: readonly JourneyStage[] = ['passed_checkin', 'final_passed']
 
+// Whether the final exam is behind the student; null without the backend's word.
+export const finalPassed = (status: ClosingStatus | null | undefined): boolean | null => {
+  const stage = stageOf(status)
+  return stage === 'unknown' ? null : EARNS_CERTIFICATE.includes(stage)
+}
+
 // The steps of the closing flow this student sees. A passed check-in exempts them from the final
 // exam, so its step is left out (`final: not_required_passed_checkin`). A certificate step is
 // there only after a passed final or a passed check-in, wherever the author put it: "Continuar"

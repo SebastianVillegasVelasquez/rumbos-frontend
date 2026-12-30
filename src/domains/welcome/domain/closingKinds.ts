@@ -29,18 +29,12 @@ export const ICONS: Record<Kind, LucideIcon> = {
   quiz: Gamepad2,
 }
 
-// What the traveller takes home: these are counted and go into the suitcase.
-export const KEEPSAKES: ReadonlySet<Kind> = new Set([
-  'video',
-  'pdf',
-  'html',
-  'certificate',
-  'activity',
-])
+// What is unwrapped on arriving and put in the suitcase by hand. The rest goes in by itself: the
+// exam when it is passed, the quiz and the stamp when the traveller walks on.
+export const GIFTS: ReadonlySet<Kind> = new Set(['video', 'pdf', 'html', 'certificate', 'activity'])
 
 // The same, for the suitcase's drawings.
-export const keepsakeKind = (kind: Kind): KeepsakeKind =>
-  KEEPSAKES.has(kind) ? (kind as KeepsakeKind) : 'activity'
+export const keepsakeKind = (kind: Kind): KeepsakeKind => (kind === 'welcome' ? 'activity' : kind)
 
 export const kindOf = (step: WelcomeStep, certificate: boolean): Kind => {
   // The current step's own player.

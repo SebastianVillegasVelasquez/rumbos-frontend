@@ -16,7 +16,13 @@ export {
 } from './application/useClosingStatus.ts'
 export { useSettingsIssues } from './application/useSettingsIssues.ts'
 export { pairUp, splitTemplate, unpair } from './domain/answers.ts'
-export { closingStepsFor, isFinalStep, stageOf } from './domain/closingJourney.ts'
+export {
+  closingStepsFor,
+  congratulationsValues,
+  finalPassed,
+  isFinalStep,
+  stageOf,
+} from './domain/closingJourney.ts'
 export {
   type ClosingFlowState,
   closingFlowStateOf,

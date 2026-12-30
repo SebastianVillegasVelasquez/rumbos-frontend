@@ -15,20 +15,31 @@ const flow = [
 ]
 
 describe('the suitcase', () => {
-  it('takes home content only: an exam or a stamp is a result, never kept', () => {
+  it('counts everything the closing gives, and not the greeting', () => {
+    const all = [step('welcome', 'hi'), ...flow, step('quiz', 'q')]
     assert.deepEqual(
-      flow.map((item) => isKeepsake(item)),
-      [true, true, false, false, true]
+      all.filter(isKeepsake).map((item) => item.key),
+      ['a', 'b', 'exam', 'seal', 'c', 'q']
     )
   })
 
-  it('holds what was saved or is already done, never a result, in flow order', () => {
-    const bag = bagSteps(flow, new Set(['c', 'exam']), new Set(['a', 'seal']))
+  it('holds what was saved or is already done, in flow order', () => {
+    const bag = bagSteps(flow, new Set(['c']), new Set(['a', 'seal']))
     assert.deepEqual(
       bag.map((item) => item.key),
-      ['a', 'c']
+      ['a', 'seal', 'c']
     )
     assert.deepEqual(bagSteps(flow, new Set(), new Set()), [])
+  })
+
+  it('holds the exam only when it was passed, whatever was saved or submitted', () => {
+    const has = (passed: boolean | null, done: string[] = [], saved: string[] = []) =>
+      bagSteps(flow, new Set(saved), new Set(done), passed).some((item) => item.key === 'exam')
+    assert.equal(has(true), true)
+    assert.equal(has(false, ['exam'], ['exam']), false)
+    // No word from the backend: a submitted exam counts, a saved key does not.
+    assert.equal(has(null, ['exam']), true)
+    assert.equal(has(null, [], ['exam']), false)
   })
 
   it('counts a step done only at its current revision', () => {

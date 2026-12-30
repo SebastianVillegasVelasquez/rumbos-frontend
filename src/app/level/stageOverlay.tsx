@@ -22,6 +22,7 @@ export const stageOverlay = ({
     certificateWithheld,
     flowSimulation,
     journeySteps,
+    keepsakes,
     journeyScreen,
     finishJourneyScreen,
     finishClosing,
@@ -46,6 +47,8 @@ export const stageOverlay = ({
       simulation={flowSimulation}
       flowKey="closing"
       steps={journeySteps}
+      keepsakes={keepsakes}
+      closingStatus={closingStatus}
       mode={exitPreview !== null ? 'preview' : 'normal'}
       entries={
         exitPreview !== null

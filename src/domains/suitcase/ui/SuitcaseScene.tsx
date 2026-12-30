@@ -28,8 +28,6 @@ interface SuitcaseSceneProps {
   onClose: () => void
   // The way on, under the suitcase.
   actions?: ReactNode
-  // Something opened from the suitcase: it takes the place of what floats.
-  children?: ReactNode
   heading?: ElementType
 }
 
@@ -43,7 +41,6 @@ const SuitcaseScene = ({
   onPick,
   onClose,
   actions,
-  children,
   heading: Heading = 'h2',
 }: SuitcaseSceneProps) => {
   const [shut, setShut] = useState(false)
@@ -97,72 +94,68 @@ const SuitcaseScene = ({
           </button>
         </div>
       </header>
-      {children ?? (
-        <>
-          <ul className={`case-sky ${shut ? 'is-packed' : ''}`} inert={shut}>
-            {items.map((item, i) => (
-              <li
-                key={item.key}
-                className={`case-item ${item.kept ? '' : 'is-missing'}`}
-                style={{
-                  marginTop: LIFTS[i % LIFTS.length],
-                  animationDelay: `${0.15 + i * 0.12}s`,
-                }}
-              >
-                {!item.kept ? (
-                  <div className="case-thing">
-                    <KeepsakeArt kind={item.kind} />
-                    <span>{es.suitcase.missing}</span>
-                  </div>
-                ) : item.note !== undefined || onPick ? (
-                  <button
-                    type="button"
-                    className="case-thing"
-                    aria-expanded={item.note === undefined ? undefined : noted === item.key}
-                    onClick={() => touch(item)}
-                  >
-                    <KeepsakeArt kind={item.kind} />
-                    <span>{item.title}</span>
-                  </button>
-                ) : (
-                  <div className="case-thing">
-                    <KeepsakeArt kind={item.kind} />
-                    <span>{item.title}</span>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {note && !shut && (
-            <div role="status" className="case-note">
-              <b>{note.title}</b>
-              <p>{note.note}</p>
-            </div>
-          )}
-          {count === 0 && <p className="relative text-center text-sm font-bold">{empty}</p>}
-          {full && (
-            <p
-              role="status"
-              className="game-pop relative text-center text-2xl font-extrabold text-accent"
-            >
-              {es.suitcase.ready}
-            </p>
-          )}
-          <button
-            type="button"
-            aria-pressed={shut}
-            aria-label={es.suitcase.toggle}
-            onClick={() => {
-              if (!shut && full) confettiRain()
-              setShut(!shut)
+      <ul className={`case-sky ${shut ? 'is-packed' : ''}`} inert={shut}>
+        {items.map((item, i) => (
+          <li
+            key={item.key}
+            className={`case-item ${item.kept ? '' : 'is-missing'}`}
+            style={{
+              marginTop: LIFTS[i % LIFTS.length],
+              animationDelay: `${0.15 + i * 0.12}s`,
             }}
-            className="case-trunk"
           >
-            <SuitcaseArt packed={count} total={total} shut={shut} />
-          </button>
-          {actions && <div className="case-actions">{actions}</div>}
-        </>
+            {!item.kept ? (
+              <div className="case-thing">
+                <KeepsakeArt kind={item.kind} />
+                <span>{es.suitcase.missing}</span>
+              </div>
+            ) : item.note !== undefined || onPick ? (
+              <button
+                type="button"
+                className="case-thing"
+                aria-expanded={item.note === undefined ? undefined : noted === item.key}
+                onClick={() => touch(item)}
+              >
+                <KeepsakeArt kind={item.kind} />
+                <span>{item.title}</span>
+              </button>
+            ) : (
+              <div className="case-thing">
+                <KeepsakeArt kind={item.kind} />
+                <span>{item.title}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {note && !shut && (
+        <div role="status" className="case-note">
+          <b>{note.title}</b>
+          <p>{note.note}</p>
+        </div>
       )}
+      {count === 0 && <p className="relative text-center text-sm font-bold">{empty}</p>}
+      {full && (
+        <p
+          role="status"
+          className="game-pop relative text-center text-2xl font-extrabold text-accent"
+        >
+          {es.suitcase.ready}
+        </p>
+      )}
+      <button
+        type="button"
+        aria-pressed={shut}
+        aria-label={es.suitcase.toggle}
+        onClick={() => {
+          if (!shut && full) confettiRain()
+          setShut(!shut)
+        }}
+        className="case-trunk"
+      >
+        <SuitcaseArt packed={count} total={total} shut={shut} />
+      </button>
+      {actions && <div className="case-actions">{actions}</div>}
     </div>
   )
 }

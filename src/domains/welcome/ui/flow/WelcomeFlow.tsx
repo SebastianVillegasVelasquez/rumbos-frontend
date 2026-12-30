@@ -13,7 +13,11 @@ import {
   isCertificateStep,
 } from '../../../flow/index.ts'
 import { useEmbed, getHostFullscreen } from '../../../embed/index.ts'
-import { CLOSING_STATUS_KEY, type JourneySettings } from '../../../assessment/index.ts'
+import {
+  CLOSING_STATUS_KEY,
+  type ClosingStatus,
+  type JourneySettings,
+} from '../../../assessment/index.ts'
 import { LazyExamRunner } from '../../../assessment/ui/index.ts'
 import { ClosingScene } from './ClosingScene.tsx'
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
@@ -70,6 +74,10 @@ export interface WelcomeFlowProps {
   certificateWithheld?: boolean
   // The certificate activities the caller knows of; the course's own when absent.
   certificates?: ReadonlySet<number>
+  // The closing's suitcase: all it can hold (more than the steps shown while a certificate is
+  // held back; the steps themselves when absent) and the backend's word on the exams.
+  keepsakes?: readonly WelcomeStep[]
+  closingStatus?: ClosingStatus | null
 }
 
 // The welcome flow: a full-screen dialog over the map with the step indicator,
@@ -94,6 +102,8 @@ const WelcomeFlow = ({
   journeyTexts = null,
   certificateWithheld = false,
   certificates: knownCertificates,
+  keepsakes = steps,
+  closingStatus = null,
 }: WelcomeFlowProps) => {
   const dataSaver = useDataSaver().active
   const queryClient = useQueryClient()
@@ -379,7 +389,10 @@ const WelcomeFlow = ({
                   state={state}
                   steps={steps}
                   dispatch={dispatch}
-                  certificates={steps.map((item) => isCertificateStep(item, certificates))}
+                  certificates={certificates}
+                  keepsakes={keepsakes}
+                  closingStatus={closingStatus}
+                  documents={documents}
                   title={title}
                   optional={!step.mandatory}
                   headingRef={headingRef}

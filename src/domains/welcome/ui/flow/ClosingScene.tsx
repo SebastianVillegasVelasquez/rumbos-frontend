@@ -12,16 +12,18 @@ import {
 import { Flag, Luggage, Trophy, X } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
-import type { WelcomeStep } from '../../../../shared/model/welcome.ts'
-import { ICONS, KEEPSAKES, keepsakeKind, kindOf } from '../../domain/closingKinds.ts'
+import type { WelcomeDocument, WelcomeStep } from '../../../../shared/model/welcome.ts'
+import { finalPassed, type ClosingStatus } from '../../../assessment/index.ts'
+import { GIFTS, ICONS, keepsakeKind, kindOf } from '../../domain/closingKinds.ts'
 import { closingRoad, ROAD_BOX } from '../../domain/closingRoad.ts'
 import { PassportStamp } from './PassportStamp.tsx'
-import type { FlowEvent, FlowState } from '../../../flow/index.ts'
-import type { SuitcaseView } from '../../../suitcase/index.ts'
+import { isCertificateStep, type FlowEvent, type FlowState } from '../../../flow/index.ts'
+import { bagSteps, isKeepsake, type SuitcaseView } from '../../../suitcase/index.ts'
 import { LazySuitcaseScene } from '../../../suitcase/ui/index.ts'
 import { burst, calm } from '../../../../fx/confetti.ts'
 import { useFlowGame } from '../../application/game.ts'
 import { stepperSegments } from '../../domain/stepperModel.ts'
+import { KeepsakePopup } from './KeepsakePopup.tsx'
 import { Hiker } from './RouteScenery.tsx'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
 
@@ -129,7 +131,11 @@ interface ClosingSceneProps {
   state: FlowState
   steps: WelcomeStep[]
   dispatch: Dispatch<FlowEvent>
-  certificates: boolean[]
+  certificates: ReadonlySet<number>
+  // Everything the suitcase can hold, also what the road does not show yet.
+  keepsakes: readonly WelcomeStep[]
+  closingStatus: ClosingStatus | null
+  documents: readonly WelcomeDocument[]
   title: string
   optional: boolean
   headingRef: Ref<HTMLHeadingElement>
@@ -154,6 +160,9 @@ export const ClosingScene = ({
   steps,
   dispatch,
   certificates,
+  keepsakes: offered,
+  closingStatus,
+  documents,
   title,
   optional,
   headingRef,
@@ -170,17 +179,26 @@ export const ClosingScene = ({
   const step = steps[index]
   const segments = stepperSegments(state)
   const total = steps.length
-  const kinds = steps.map((item, i) => kindOf(item, certificates[i]))
+  const kindOfStep = (item: WelcomeStep) => kindOf(item, isCertificateStep(item, certificates))
+  const kinds = steps.map(kindOfStep)
   const kind = kinds[index]
-  const keepsakes = steps.map((_, i) => i).filter((i) => KEEPSAKES.has(kinds[i]))
+  const keepsakes = offered.filter(isKeepsake)
   const { points, path } = closingRoad(total + 1)
   const { going, go } = useWalkTo(index)
   const { lit, me, walking } = useWalk(path, points[going ?? index][0])
   const leaving = going !== null
   const { reward } = useFlowGame()
 
-  const kept = (i: number) => segments[i].done || suitcase.keys.has(steps[i].key)
-  const count = keepsakes.filter(kept).length
+  // The same rule as the map's suitcase.
+  const inBag = new Set(
+    bagSteps(
+      keepsakes,
+      suitcase.keys,
+      new Set(steps.filter((_, i) => segments[i].done).map((item) => item.key)),
+      finalPassed(closingStatus)
+    ).map((item) => item.key)
+  )
+  const count = inBag.size
 
   // Which stop the sheet was opened for; it stays mounted once shown, so a video
   // or a document is not loaded again. A welcome step is read on the card.
@@ -188,6 +206,8 @@ export const ClosingScene = ({
   const [bagOpen, setBagOpen] = useState(false)
   // The last look at the suitcase, before the goal.
   const [reviewing, setReviewing] = useState(false)
+  // What was touched in the suitcase: a window over it, the road stays where it was.
+  const [picked, setPicked] = useState<string | null>(null)
   const view = sheet?.key === step.key ? sheet.view : null
   const up = view === 'open' || view === 'reveal'
   const packing = bagOpen || reviewing
@@ -201,7 +221,7 @@ export const ClosingScene = ({
 
   // Arriving at a stop opens it: a new keepsake is unwrapped first.
   const arrived = useRef<string | null>(null)
-  const unwrap = KEEPSAKES.has(kind) && !segments[index].done
+  const unwrap = GIFTS.has(kind) && !segments[index].done
   useEffect(() => {
     if (walking || kind === 'welcome' || arrived.current === step.key) return
     const timer = window.setTimeout(
@@ -223,7 +243,8 @@ export const ClosingScene = ({
 
   const closeSheet = useCallback(() => setSheet({ key: step.key, view: 'shut' }), [step.key])
   useEffect(() => {
-    if (!up && !bagOpen && !reviewing) return
+    // The window over the suitcase closes itself first.
+    if (picked !== null || (!up && !bagOpen && !reviewing)) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.stopPropagation()
@@ -233,7 +254,7 @@ export const ClosingScene = ({
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [up, bagOpen, reviewing, closeSheet])
+  }, [up, bagOpen, reviewing, picked, closeSheet])
 
   const card = useRef<HTMLDivElement>(null)
   const wasUp = useRef(false)
@@ -273,14 +294,18 @@ export const ClosingScene = ({
   }
 
   const Icon = ICONS[kind]
-  const number = keepsakes.indexOf(index)
+  const number = keepsakes.findIndex((item) => item.key === step.key)
   const kicker =
     number >= 0
       ? words.keepsake(number + 1, keepsakes.length)
       : index === 0
         ? words.start
         : words.stop(index + 1, total)
-  const toSave = KEEPSAKES.has(kind) && !kept(index)
+  const toSave = GIFTS.has(kind) && !inBag.has(step.key)
+  // These have no button to save them: walking on puts them in the suitcase.
+  const pack = () => {
+    if ((kind === 'stamp' || kind === 'quiz') && !inBag.has(step.key)) suitcase.keep(step.key)
+  }
   const goal = total
   const nextStop = index + 1
 
@@ -304,12 +329,20 @@ export const ClosingScene = ({
     setBagOpen(false)
     setReviewing(true)
   }
-  const advance = () => (toGoal && canNext ? reviewFirst() : onNext())
+  const advance = () => {
+    if (canNext) pack()
+    if (toGoal && canNext) reviewFirst()
+    else onNext()
+  }
   const nextProps = {
     'aria-label': nextLabel,
     'aria-disabled': !canNext || leaving,
     'aria-describedby': canNext ? undefined : noteId,
-    onClick: () => (canNext ? (toGoal ? reviewFirst() : walkOn(nextStop, onNext)) : onNext()),
+    onClick: () => {
+      if (!canNext || toGoal) return advance()
+      pack()
+      walkOn(nextStop, onNext)
+    },
   }
   const finish = () => {
     setReviewing(false)
@@ -449,18 +482,13 @@ export const ClosingScene = ({
             title={reviewing ? words.reviewTitle : words.bagTitle}
             subtitle={reviewing ? words.reviewCount(count, keepsakes.length) : undefined}
             empty={words.bagEmpty}
-            items={keepsakes.map((i) => ({
-              key: steps[i].key,
-              title: steps[i].title,
-              kind: keepsakeKind(kinds[i]),
-              kept: kept(i),
+            items={keepsakes.map((item) => ({
+              key: item.key,
+              title: item.title,
+              kind: keepsakeKind(kindOfStep(item)),
+              kept: inBag.has(item.key),
             }))}
-            onPick={(key) => {
-              const i = steps.findIndex((item) => item.key === key)
-              closeBag()
-              if (i === index) open()
-              else visit(i)
-            }}
+            onPick={setPicked}
             onClose={closeBag}
             actions={
               reviewing && (
@@ -478,6 +506,16 @@ export const ClosingScene = ({
           />
         </div>
       )}
+
+      <KeepsakePopup
+        step={(packing && keepsakes.find((item) => item.key === picked)) || null}
+        onClose={() => setPicked(null)}
+        documents={documents}
+        certificates={certificates}
+        courseName={passport.courseName}
+        status={closingStatus}
+        live={passport.live}
+      />
 
       {up && step.type === 'stamp' && (
         <PassportStamp

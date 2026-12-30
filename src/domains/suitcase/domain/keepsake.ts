@@ -1,5 +1,6 @@
 // What the suitcase draws: one object of the road, the same way wherever it is opened from.
-export type KeepsakeKind = 'video' | 'pdf' | 'html' | 'certificate' | 'activity' | 'lesson'
+export type KeepsakeKind =
+  'video' | 'pdf' | 'html' | 'certificate' | 'activity' | 'exam' | 'stamp' | 'quiz' | 'lesson'
 
 export interface Keepsake {
   key: string

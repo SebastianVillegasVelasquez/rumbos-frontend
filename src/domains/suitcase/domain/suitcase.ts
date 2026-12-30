@@ -1,21 +1,35 @@
 import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 
-// The closing suitcase: what a student chose to keep from the closing flow. The backend stores
-// the choice and only for keepsake steps. It says nothing about passing or finishing a step: those stay the exam
-// attempts' and Moodle's word, and nothing here is worked out from the bag.
+// The closing suitcase: everything a student takes home from the closing flow. The backend stores
+// what they kept, except the exam: that one is in the bag when the exam attempts say it was
+// passed. Nothing here is a result, and nothing is worked out from the bag.
 
-// The step types the backend accepts into the bag (the same four).
-const KEEPSAKE_TYPES: ReadonlySet<string> = new Set(['video', 'pdf', 'html', 'moodle_activity'])
+// All a closing gives; the greeting is nothing to take home.
+const KEEPSAKE_TYPES: ReadonlySet<string> = new Set([
+  'video',
+  'pdf',
+  'html',
+  'moodle_activity',
+  'quiz',
+  'assessment',
+  'stamp',
+])
 export const isKeepsake = (step: WelcomeStep): boolean => KEEPSAKE_TYPES.has(step.type)
 
 // The steps in the bag, in flow order: the keepsakes the student saved or has already done.
-// `done` is what Moodle reports; it is only read here, never written.
+// `done` is what Moodle reports; it is only read here, never written. `passed` is the backend's
+// word on the final exam: a submitted exam is done either way. Null when there is no word (an
+// older backend, a preview): then done is all there is to go by.
 export const bagSteps = (
   steps: readonly WelcomeStep[],
   saved: ReadonlySet<string>,
-  done: ReadonlySet<string>
+  done: ReadonlySet<string>,
+  passed: boolean | null = null
 ): WelcomeStep[] =>
-  steps.filter((step) => isKeepsake(step) && (saved.has(step.key) || done.has(step.key)))
+  steps.filter((step) => {
+    if (step.type === 'assessment') return passed ?? done.has(step.key)
+    return isKeepsake(step) && (saved.has(step.key) || done.has(step.key))
+  })
 
 // The steps Moodle reports done at their current revision.
 export const doneKeys = (

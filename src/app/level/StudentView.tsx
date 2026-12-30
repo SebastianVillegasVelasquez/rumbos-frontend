@@ -6,7 +6,6 @@ import {
   useHostBrujulaAvailable,
   useHostTutorAvailable,
 } from '../../domains/embed/index.ts'
-import { isKeepsake } from '../../domains/suitcase/index.ts'
 import { LazyBagDialog } from '../../domains/welcome/ui/index.ts'
 import {
   simAllDone,
@@ -95,6 +94,7 @@ export const StudentView = ({
     closingSteps,
     certificates,
     studentJourney,
+    keepsakes,
     bag,
     suitcaseOpen,
     setSuitcaseOpen,
@@ -148,7 +148,7 @@ export const StudentView = ({
         brujula={embed && brujulaAvailable ? { onOpen: embed.openBrujula } : null}
         suitcase={
           studentJourney && bag.length > 0
-            ? { count: bag.length, onOpen: () => setSuitcaseOpen(true) }
+            ? { count: bag.length, total: keepsakes.length, onOpen: () => setSuitcaseOpen(true) }
             : null
         }
         closing={
@@ -213,10 +213,12 @@ export const StudentView = ({
           setSuitcaseOpen(open)
           if (!open) focusHudControl(SUITCASE_BUTTON_ID, QUESTS_BUTTON_ID)
         }}
-        steps={closingSteps.filter(isKeepsake)}
+        steps={keepsakes}
         kept={new Set(bag.map((step) => step.key))}
         documents={renderable.welcomeDocuments ?? []}
         certificates={certificates}
+        courseName={hostCourseName?.trim() || renderable.title}
+        status={closingStatus}
       />
       <ConfirmDialog
         open={previewedActivity !== null}
