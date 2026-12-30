@@ -1,4 +1,4 @@
-import { Issues, isRecord } from '../course-map/data/contract.ts'
+import { Issues, isRecord } from '../../shared/api/contract.ts'
 import type { SavedWord, Vocabulary } from './types.ts'
 
 // The backend's saved words (GET /trainer/vocabulary/saved) to what the screens read:

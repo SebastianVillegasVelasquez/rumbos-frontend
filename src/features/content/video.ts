@@ -1,4 +1,4 @@
-import type { VideoProvider } from './contentTypes.ts'
+import type { VideoProvider } from '../../shared/model/content.ts'
 import { isVideoId } from './validateContent.ts'
 
 export interface VideoRef {

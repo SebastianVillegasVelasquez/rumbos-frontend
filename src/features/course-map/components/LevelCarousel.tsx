@@ -1,13 +1,13 @@
-import type { LevelTheme } from '../../theme/types.ts'
+import type { LevelTheme } from '../../../shared/model/theme.ts'
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { ChevronUp, ChevronDown, MoreVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Card, Badge } from '../../../components/ui/Card.tsx'
 import { ProgressBar, EmptyState } from '../../../components/ui/Skeleton.tsx'
 import { Button, IconButton } from '../../../components/ui/Button.tsx'
 import { DropdownMenu } from '../../../components/ui/DropdownMenu.tsx'
-import { resolveThumbUrl } from '../data/assets.ts'
+import { resolveThumbUrl } from '../../assets/assetUrls.ts'
 import { es } from '../../../i18n/es.ts'
-import type { PublicationBadge } from '../data/types.ts'
+import type { PublicationBadge } from '../../../shared/model/publications.ts'
 import { PublicationChip } from './publication/PublicationChip.tsx'
 
 // What a level card needs. Draft summaries and published summaries both fit,

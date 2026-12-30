@@ -1,4 +1,4 @@
-import type { BuiltinFontId, FontRef, LevelTheme } from './types.ts'
+import type { BuiltinFontId, FontRef, LevelTheme } from '../../shared/model/theme.ts'
 
 export const FONT_STACKS: Record<BuiltinFontId, string | null> = {
   // The app's own fonts: nothing to override.

@@ -1,6 +1,6 @@
 import type { CourseState } from '../../embed/protocol.ts'
 import type { HostQuizView } from '../../embed/hostFlow.ts'
-import type { QuizGate, QuizUnavailableReason } from './flowReducer.ts'
+import type { QuizGate, QuizUnavailableReason } from '../../flow/flowReducer.ts'
 
 // What a quiz step knows about its quiz, and when it asks Moodle for the result.
 // Free of React and of the host so the races can be tested.

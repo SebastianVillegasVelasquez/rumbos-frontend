@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { Content } from './contentTypes.ts'
+import type { Content } from '../../shared/model/content.ts'
 import { contentHash, isContentSeen, markContentSeen, shouldAutoOpen } from './seen.ts'
 
 const memory = () => {

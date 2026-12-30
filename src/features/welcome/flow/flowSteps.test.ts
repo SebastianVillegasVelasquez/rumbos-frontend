@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { DEFAULT_WELCOME } from '../welcome.ts'
-import type { MapWelcome, WelcomeStep } from '../../course-map/data/types.ts'
+import type { MapWelcome, WelcomeStep } from '../../../shared/model/welcome.ts'
 import {
   LEGACY_VIDEO_KEY,
   LEGACY_WELCOME_KEY,

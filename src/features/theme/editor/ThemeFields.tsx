@@ -1,7 +1,7 @@
 import { Input } from '../../../components/ui/Input.tsx'
 import { themeEs } from '../../../i18n/theme.es.ts'
 import { COMPONENT_COLORS, deriveTheme } from '../palette.ts'
-import type { LevelTheme, ThemePreset } from '../types.ts'
+import type { LevelTheme, ThemePreset } from '../../../shared/model/theme.ts'
 
 export const fieldLabel = 'text-xs font-bold uppercase tracking-wide text-ink'
 export const selectClass =

@@ -10,7 +10,7 @@ import {
   Maximize2,
   Palette,
 } from 'lucide-react'
-import { CompassMark } from '../../components/Logo.tsx'
+import { CompassMark } from '../theme/Logo.tsx'
 import { SegmentedControl } from '../../components/ui/SegmentedControl.tsx'
 import { es } from '../../i18n/es.ts'
 import { ScrollMemoryContext } from './scrollMemoryContext.ts'

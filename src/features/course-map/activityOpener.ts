@@ -1,4 +1,4 @@
-import type { Activity } from './data/types.ts'
+import type { Activity } from '../../shared/model/moodle.ts'
 
 export type ActivityOpenMode = 'tab' | 'modal'
 

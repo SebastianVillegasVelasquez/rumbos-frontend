@@ -1,5 +1,5 @@
-import { ApiError } from '../../course-map/data/apiError.ts'
-import type { MapSettings } from '../../course-map/data/types.ts'
+import { ApiError } from '../../../shared/api/apiError.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
 import { assessmentsOf } from './trainingForm.ts'
 
 // Field-level answers of the settings save (contract, additive): a 422 carries

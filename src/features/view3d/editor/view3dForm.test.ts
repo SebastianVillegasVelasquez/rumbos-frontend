@@ -12,7 +12,7 @@ import {
   setZoneText,
   toView3d,
 } from './view3dForm.ts'
-import type { View3d } from '../../course-map/data/types.ts'
+import type { View3d } from '../../../shared/model/view3d.ts'
 
 const saved: View3d = {
   scene: 'region-encuentros',

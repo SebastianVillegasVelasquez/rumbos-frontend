@@ -9,7 +9,7 @@ import {
   createFlowPersistence,
   localFlagKey,
   type LocalStore,
-} from './flowPersistence.ts'
+} from '../../flow/flowPersistence.ts'
 import {
   createFlowState,
   flowReducer,
@@ -18,7 +18,7 @@ import {
   type FlowEvent,
   type FlowStepInfo,
   type NewCompletion,
-} from './flowReducer.ts'
+} from '../../flow/flowReducer.ts'
 import { createQuizWatcher } from './quizWatcher.ts'
 
 // Privacy: the progress of a viewer and their quiz results live in Moodle and in
@@ -27,12 +27,15 @@ import { createQuizWatcher } from './quizWatcher.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const embedDir = join(here, '..', '..', 'embed')
+const flowDir = join(here, '..', '..', 'flow')
 
 // Every module that handles flow progress, quiz data or step completion.
 const sources = (): Array<{ file: string; code: string }> => {
-  const flow = readdirSync(here)
-    .filter((name) => /\.(ts|tsx)$/.test(name) && !name.endsWith('.test.ts'))
-    .map((name) => join(here, name))
+  const flow = [here, flowDir].flatMap((dir) =>
+    readdirSync(dir)
+      .filter((name) => /\.(ts|tsx)$/.test(name) && !name.endsWith('.test.ts'))
+      .map((name) => join(dir, name))
+  )
   const embed = ['hostFlow.ts'].map((name) => join(embedDir, name))
   return [...flow, ...embed].map((file) => ({ file, code: readFileSync(file, 'utf8') }))
 }
@@ -44,8 +47,10 @@ const withoutComments = (code: string) =>
 describe('the flow code never reaches the backend', () => {
   const forbiddenImports = [
     'courseMapApi',
-    'data/client',
+    'api/client',
+    'api/index',
     'data/queries',
+    'assetQueries',
     'draftMutations',
     'writeQueue',
     'mockCourseMapApi',
@@ -72,8 +77,8 @@ describe('the flow code never reaches the backend', () => {
     it(`${name}: no backend imports or network calls`, () => {
       const text = withoutComments(code)
       for (const module of forbiddenImports) {
-        if (module === 'data/client' && allowedClientImport(file)) {
-          assert.match(text, /import \{ API_BASE_URL \} from '[^']*data\/client\.ts'/)
+        if (module === 'api/client' && allowedClientImport(file)) {
+          assert.match(text, /import \{ API_BASE_URL \} from '[^']*api\/client\.ts'/)
           continue
         }
         assert.ok(!new RegExp(`from '[^']*${module}[^']*'`).test(text), `imports ${module}`)

@@ -1,4 +1,4 @@
-import type { CourseMapSummary } from './data/types.ts'
+import type { CourseMapSummary } from '../../shared/model/maps.ts'
 
 // Derives a human course title from its levels' own titles (there's no
 // separate "course" entity in the contract) - strips a trailing

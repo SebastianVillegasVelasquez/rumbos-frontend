@@ -7,7 +7,7 @@ import {
   type SettingsIssue,
   type StudioTab,
 } from './settingsIssues.ts'
-import type { MapSettings } from '../../course-map/data/types.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
 
 // The studio's memory of what a save said about the settings: the failing fields,
 // the warnings of a save that went through, and the move of the focus to the first

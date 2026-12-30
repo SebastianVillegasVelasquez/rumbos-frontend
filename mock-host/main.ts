@@ -1,8 +1,8 @@
 // Dev-only stand-in for the Moodle plugin (format_rumbos): embeds the app in an
 // iframe and speaks the host side of the postMessage protocol (docs/EMBED.md).
 // It is not part of the production build (it is not a Vite input).
-import { encodeMockAssertion } from '../src/features/embed/mockAssertion.ts'
-import { TRANSFER_SCENARIOS } from '../src/features/course-map/data/mockTransfer.ts'
+import { encodeMockAssertion } from '../src/mocks/mockAssertion.ts'
+import { TRANSFER_SCENARIOS } from '../src/mocks/mockTransfer.ts'
 
 type Availability = 'available' | 'restricted' | 'hidden' | 'unavailable' | 'missing'
 type Completion = 'none' | 'incomplete' | 'complete' | 'failed'

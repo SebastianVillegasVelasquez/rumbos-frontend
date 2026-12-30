@@ -1,4 +1,4 @@
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 
 // The to-do an author sees after an import (the import warnings flow_quiz_unlinked
 // and document_dropped), derived from the flow itself instead of remembered:

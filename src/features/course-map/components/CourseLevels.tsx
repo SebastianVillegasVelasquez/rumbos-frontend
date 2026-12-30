@@ -1,7 +1,7 @@
 import { ThemeFields } from '../../theme/editor/ThemeFields.tsx'
 import { themeEs } from '../../../i18n/theme.es.ts'
-import type { LevelTheme } from '../../theme/types.ts'
-import { sameJson } from '../data/canonicalJson.ts'
+import type { LevelTheme } from '../../../shared/model/theme.ts'
+import { sameJson } from '../../../shared/canonicalJson.ts'
 import { useThemeSlot } from '../../theme/store.ts'
 import { sharedTheme } from '../../theme/brand.ts'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
@@ -14,7 +14,7 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog.tsx'
 import { BackgroundField, type BackgroundChoice } from './background/BackgroundField.tsx'
 import { DEFAULT_BACKGROUND_CHOICE } from './background/defaultBackground.ts'
 import { es } from '../../../i18n/es.ts'
-import { ApiError, isUnreachable } from '../data/client.ts'
+import { ApiError, isUnreachable } from '../../../shared/api/client.ts'
 import {
   useActivities,
   useCreateCourseMap,
@@ -24,7 +24,7 @@ import {
   useReorderCourseMaps,
 } from '../data/queries.ts'
 import { useUpdateCourseMap } from '../data/draftMutations.ts'
-import type { CourseMapSummary } from '../data/types.ts'
+import type { CourseMapSummary } from '../../../shared/model/maps.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { useHostState } from '../../embed/hostState.ts'
 

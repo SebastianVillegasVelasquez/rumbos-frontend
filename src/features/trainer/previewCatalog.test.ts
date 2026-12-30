@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { ContractError } from '../course-map/data/contract.ts'
+import { ContractError } from '../../shared/api/contract.ts'
 import { esTrainer } from '../../i18n/trainer.es.ts'
 import { catalogReason, stageScreen } from './availability.ts'
 import { hasContent, parseCatalog } from './catalogContract.ts'

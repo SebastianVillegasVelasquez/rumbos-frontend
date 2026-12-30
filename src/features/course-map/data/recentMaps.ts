@@ -2,7 +2,7 @@
 // GET /course-maps exists, this is purely the per-viewer "Continuar donde lo
 // dejaste" convenience on the home screen, not the primary way to find a map.
 
-import type { CourseMapRead } from './types.ts'
+import type { CourseMapRead } from '../../../shared/model/maps.ts'
 
 const STORAGE_KEY = 'rumbos:recent-course-maps'
 const MAX_ENTRIES = 8

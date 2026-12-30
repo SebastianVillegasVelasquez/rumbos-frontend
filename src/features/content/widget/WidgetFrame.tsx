@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { es } from '../../../i18n/es.ts'
 import { Button } from '../../../components/ui/Button.tsx'
-import { API_BASE_URL } from '../../course-map/data/client.ts'
+import { API_BASE_URL } from '../../../shared/api/client.ts'
 import {
   WIDGET_DEFAULT_HEIGHT_PX,
   assetsOrigin,

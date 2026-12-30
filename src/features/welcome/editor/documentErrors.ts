@@ -1,4 +1,4 @@
-import { ApiError } from '../../course-map/data/apiError.ts'
+import { ApiError } from '../../../shared/api/apiError.ts'
 
 // Which message an author gets when a PDF upload fails. The reasons are the
 // backend document_invalid reasons (the mock reuses them from pdfInspect).

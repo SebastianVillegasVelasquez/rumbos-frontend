@@ -1,4 +1,4 @@
-import type { RenderableBubble } from './data/types.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
 
 // Observed completion changes, per activity (cmid).
 //

@@ -1,14 +1,10 @@
-import type {
-  CourseMapRead,
-  MapSettings,
-  PublishedMapRead,
-  RenderableBubble,
-  Skin,
-  SkinRule,
-  View3d,
-  AudioInfo,
-  WelcomeDocument,
-} from './data/types.ts'
+import type { AudioInfo } from '../../shared/model/audio.ts'
+import type { RenderableBubble } from '../../shared/model/bubbles.ts'
+import type { CourseMapRead, MapSettings } from '../../shared/model/maps.ts'
+import type { PublishedMapRead } from '../../shared/model/published.ts'
+import type { Skin, SkinRule } from '../../shared/model/skins.ts'
+import type { View3d } from '../../shared/model/view3d.ts'
+import type { WelcomeDocument } from '../../shared/model/welcome.ts'
 
 // One normalized shape for everything that draws a map (canvas, FX engine,
 // skin resolution), regardless of where it came from. Editors render the draft

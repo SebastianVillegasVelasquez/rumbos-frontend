@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { isMissingRoute } from '../course-map/data/apiError.ts'
+import { isMissingRoute } from '../../shared/api/apiError.ts'
 
 // Whether the running backend knows the export and import routes. Learned, never
 // assumed: the buttons are offered until a call proves the routes are not there,

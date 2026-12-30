@@ -1,20 +1,12 @@
 import type { Ref } from 'react'
-import type { DesignSize } from '../coordinates.ts'
+import type { DesignSize } from '../../../shared/coordinates.ts'
 import type { RenderIconKey } from '../icons.ts'
-import type {
-  Activity,
-  Availability,
-  RenderableBubble,
-  BubbleUpdate,
-  MapFit,
-  MapInitialView,
-  MapMode,
-  MapSettings,
-  Skin,
-  SkinRule,
-} from '../data/types.ts'
+import type { BubbleUpdate, RenderableBubble } from '../../../shared/model/bubbles.ts'
+import type { MapFit, MapInitialView, MapMode, MapSettings } from '../../../shared/model/maps.ts'
+import type { Activity, Availability } from '../../../shared/model/moodle.ts'
+import type { Skin, SkinRule } from '../../../shared/model/skins.ts'
 import type { VisualState } from '../visualState.ts'
-import type { BubbleLayout } from '../../tour/bubbleLayout.ts'
+import type { BubbleLayout } from '../bubbleLayout.ts'
 
 export const DESIGN_WIDTH = 1600
 // Used before the background image has loaded (and as the seed aspect ratio

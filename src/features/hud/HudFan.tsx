@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from '../../components/ui/Button.tsx'
-import { GAP } from './metrics.ts'
+import { GAP } from '../../shared/hud/metrics.ts'
 import { useTourControl } from '../tour/tourControl.ts'
 
 export interface FanApi {

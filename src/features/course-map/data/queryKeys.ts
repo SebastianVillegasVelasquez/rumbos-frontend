@@ -1,5 +1,4 @@
-import { ApiError } from './client.ts'
-import type { AssetListParams, PublishedMapListParams } from './types.ts'
+import type { PublishedMapListParams } from '../../../shared/model/published.ts'
 
 // Draft data and published data live under separate roots so a draft edit can
 // never invalidate what students see, and publishing refreshes only the
@@ -33,13 +32,3 @@ export const publishedKeys = {
 export const view3dKeys = {
   scenes: () => ['view3d', 'scenes'] as const,
 }
-
-export const assetKeys = {
-  all: () => ['assets'] as const,
-  list: (params: AssetListParams) => ['assets', 'list', params] as const,
-}
-
-// A 4xx answer is a definitive "no" (not found, conflict, bad input), so only
-// transient failures are retried.
-export const retryTransient = (failureCount: number, error: Error) =>
-  !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failureCount < 2

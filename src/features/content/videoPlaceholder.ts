@@ -1,6 +1,6 @@
 import { es } from '../../i18n/es.ts'
-import { videoHostNote } from '../welcome/videoControls.ts'
-import type { Block } from './contentTypes.ts'
+import { videoHostNote } from './videoHostNote.ts'
+import type { Block } from '../../shared/model/content.ts'
 
 // What a video block shows before the viewer asks for the video: the title, one
 // button, and a plain-text note about who hosts it. Nothing from the provider

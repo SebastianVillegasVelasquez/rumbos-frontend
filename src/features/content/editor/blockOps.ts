@@ -1,4 +1,4 @@
-import type { Block } from '../contentTypes.ts'
+import type { Block } from '../../../shared/model/content.ts'
 
 // The editor's list of blocks: each carries a key that never changes, so moving
 // a block keeps its fields (and the focus on its buttons) where they were.

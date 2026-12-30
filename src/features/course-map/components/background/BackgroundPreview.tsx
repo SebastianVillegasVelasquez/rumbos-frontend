@@ -1,9 +1,9 @@
 import { Suspense, lazy } from 'react'
 import { Loader2 } from 'lucide-react'
 import { es } from '../../../../i18n/es.ts'
-import { resolveImageUrl } from '../../data/assets.ts'
-import { aspectRatiosDiffer } from '../../data/assetLimits.ts'
-import type { Bubble } from '../../data/types.ts'
+import { resolveImageUrl } from '../../../assets/assetUrls.ts'
+import { aspectRatiosDiffer } from '../../../assets/assetLimits.ts'
+import type { Bubble } from '../../../../shared/model/bubbles.ts'
 import type { RenderableMap } from '../../renderable.ts'
 import { useImageSize } from './useImageSize.ts'
 

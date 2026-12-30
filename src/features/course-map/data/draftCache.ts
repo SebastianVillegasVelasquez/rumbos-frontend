@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { courseMapApi } from './index.ts'
-import { ApiError } from './client.ts'
+import { courseMapApi } from '../../../shared/api/index.ts'
+import { ApiError } from '../../../shared/api/client.ts'
 import { courseMapKeys } from './queryKeys.ts'
 import { getWriteQueue } from './writeQueues.ts'
-import type { Bubble, BubbleUpdate, CourseMapDetail } from './types.ts'
+import type { Bubble, BubbleUpdate } from '../../../shared/model/bubbles.ts'
+import type { CourseMapDetail } from '../../../shared/model/maps.ts'
 
 // Revisions and versions live in the query cache right next to the data they
 // belong to. Responses to guarded writes update them before the next queued

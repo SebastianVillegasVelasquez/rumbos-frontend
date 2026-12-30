@@ -3,7 +3,7 @@ import { useToast } from '../../../../components/ui/toastContext.ts'
 import { es } from '../../../../i18n/es.ts'
 import { useUpdateCourseMap } from '../../data/draftMutations.ts'
 import { isWriteDiscarded } from '../../data/writeQueue.ts'
-import { applyBackgroundErrorMessage } from './assetMessages.ts'
+import { applyBackgroundErrorMessage } from '../../../assets/assetMessages.ts'
 
 const UNDO_WINDOW_MS = 10_000
 

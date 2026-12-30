@@ -5,8 +5,8 @@ import { useDataSaver } from '../../fx/dataSaverStore.ts'
 import { es } from '../../i18n/es.ts'
 import { VideoFrame } from '../content/VideoFrame.tsx'
 import { useVideoPanelWidth } from '../content/useVideoPanelWidth.ts'
-import { resolveImageUrl } from '../course-map/data/assets.ts'
-import type { MapWelcome } from '../course-map/data/types.ts'
+import { resolveImageUrl } from '../assets/assetUrls.ts'
+import type { MapWelcome } from '../../shared/model/welcome.ts'
 import { CurtainMusicSwitch } from './CurtainMusicSwitch.tsx'
 import { useCurtainMusic } from './useCurtainMusic.ts'
 import { WelcomeSparkles } from './WelcomeSparkles.tsx'
@@ -19,7 +19,8 @@ import {
   VIDEO_LOAD_TIMEOUT_MS,
   type VideoLoad,
 } from './videoPlayer.ts'
-import { curtainButtons, videoHostNote } from './videoControls.ts'
+import { curtainButtons } from './videoControls.ts'
+import { videoHostNote } from '../content/videoHostNote.ts'
 import { hasOptionalVideo, primaryAction } from './welcome.ts'
 
 const text = es.welcome

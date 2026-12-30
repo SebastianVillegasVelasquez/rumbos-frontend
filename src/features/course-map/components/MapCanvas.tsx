@@ -1,4 +1,4 @@
-import { useHostOverlayOpen } from '../../embed/hostOverlay.ts'
+import { useHostOverlayOpen } from '../../../shared/hostOverlay.ts'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { konva, Stage, Layer, Image as KonvaImage, Line, Circle } from '../../../lib/konva.ts'
@@ -9,19 +9,25 @@ import {
   DESIGN_WIDTH,
   type MapCanvasProps,
 } from '../types/course-props.types.ts'
-import { clampRelative, toDesignSpace, toRelativeSpace, type DesignSize } from '../coordinates.ts'
+import {
+  clampRelative,
+  toDesignSpace,
+  toRelativeSpace,
+  type DesignSize,
+} from '../../../shared/coordinates.ts'
 import { dominantAxis, normalizeWheelDelta } from '../viewport/math.ts'
 import { useViewportController } from '../viewport/useViewportController.ts'
-import { sharedTicker } from '../viewport/ticker.ts'
+import { sharedTicker } from '../../../fx/ticker.ts'
 import BubbleVisual from './BubbleVisual.tsx'
 import { HeatOverlay } from './HeatOverlay.tsx'
 import { IconPickerPopover } from './IconPickerPopover.tsx'
 import { defaultIconForModname, type IconKey, type RenderIconKey } from '../icons.ts'
-import { isContentBubble } from '../../content/contentTypes.ts'
+import { isContentBubble } from '../../../shared/model/content.ts'
 import { deriveVisualState, nextIncompleteSequence, type VisualState } from '../visualState.ts'
 import { countsTowardProgress, progressCounts } from '../progress.ts'
 import { resolveSkin } from '../resolveSkin.ts'
-import type { RenderableBubble as BubbleModel, MapFit, MapSettings } from '../data/types.ts'
+import type { RenderableBubble as BubbleModel } from '../../../shared/model/bubbles.ts'
+import type { MapFit, MapSettings } from '../../../shared/model/maps.ts'
 import { PortraitMapControls } from './PortraitMapControls.tsx'
 import { es } from '../../../i18n/es.ts'
 import { IconButton } from '../../../components/ui/Button.tsx'
@@ -31,7 +37,7 @@ import { AmbientLayer } from '../../../fx/AmbientLayer.tsx'
 import { SkyLayer } from '../../../fx/SkyLayer.tsx'
 import { Suitcase } from './Suitcase.tsx'
 import { walkedTrail } from '../trail.ts'
-import { isSegmentComplete, travelerTargetT } from '../../../fx/path.ts'
+import { isSegmentComplete, travelerTargetT } from '../path.ts'
 import { pointAtT } from '../../../fx/math/pointAtT.ts'
 import { COMPLETION, PATH, TRANSITIONS } from '../../../fx/constants.ts'
 

@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { esCongratulations } from '../../../i18n/congratulations.es.ts'
-import type { MapSettings } from '../../course-map/data/types.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
 import { ExhaustedScreen } from '../CongratulationsScreen.tsx'
 import { MapCard, RouteCard } from '../JourneyOverlay.tsx'
 import {

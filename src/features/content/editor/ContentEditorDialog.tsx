@@ -6,7 +6,12 @@ import { Input } from '../../../components/ui/Input.tsx'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl.tsx'
 import { es } from '../../../i18n/es.ts'
 import { ContentBlocks } from '../ContentBlocks.tsx'
-import { CONTENT_LIMITS, type AutoOpen, type BlocksContent, type Content } from '../contentTypes.ts'
+import {
+  CONTENT_LIMITS,
+  type AutoOpen,
+  type BlocksContent,
+  type Content,
+} from '../../../shared/model/content.ts'
 import { blocksBodyBytes, byteLength, contentBytes, validateContent } from '../validateContent.ts'
 import { WidgetFrame } from '../widget/WidgetFrame.tsx'
 import { BlocksEditor } from './BlocksEditor.tsx'

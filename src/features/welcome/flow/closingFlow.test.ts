@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { AppearanceUpdate, MapWelcome } from '../../course-map/data/types.ts'
+import type { AppearanceUpdate } from '../../../shared/model/maps.ts'
+import type { MapWelcome } from '../../../shared/model/welcome.ts'
 import { addStep, createStep, moveStep } from '../editor/flowEdit.ts'
-import { serializeAppearance } from '../welcomeWire.ts'
+import { serializeAppearance } from '../../course-map/data/appearanceWire.ts'
 import { validateFlow } from './flowSteps.ts'
 
 const names = {

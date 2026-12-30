@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch } from 'react'
 import { CheckCircle2, ExternalLink, Info, Loader2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import type { WelcomeMoodleActivityStep } from '../../course-map/data/types.ts'
+import type { WelcomeMoodleActivityStep } from '../../../shared/model/welcome.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { useActivityList, useActivityView } from '../../embed/hostActivities.ts'
 import {
@@ -16,7 +16,7 @@ import {
   activityStepModel,
   type ActivityMessage,
 } from './activityStepView.ts'
-import type { FlowEvent, FlowState } from './flowReducer.ts'
+import type { FlowEvent, FlowState } from '../../flow/flowReducer.ts'
 import { EmbeddedFileView } from './EmbeddedFileView.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
 import { PreviewActivity } from './PreviewActivity.tsx'

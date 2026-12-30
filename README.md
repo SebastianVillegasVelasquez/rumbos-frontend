@@ -115,7 +115,7 @@ delivered folder and what was changed is in
   English texts were written for this integration (the delivered world had none)
   and should be reviewed by someone who owns the content.
 - **Contract:** API contract v4 (`view3d` on the draft and published reads,
-  `PUT /course-maps/{id}/view3d`, `GET /view3d/scenes`); `src/features/course-map/data/types.ts`.
+  `PUT /course-maps/{id}/view3d`, `GET /view3d/scenes`); `src/shared/model/`.
 - **Textures and sprites** (`public/3d/`) are AI-generated or AI-derived with no
   recorded license: see section 6 of the audit before shipping.
 
@@ -316,7 +316,7 @@ image-skin/background upload error states:
 Bubble idle/hover/pulse animation, the connector path's flow and traveler
 dot, the ambient weather layer, and the level-complete celebration all live
 under `src/fx/` and share one `Konva.Animation` ticker
-(`src/features/course-map/viewport/ticker.ts`) with the pan/zoom camera —
+(`src/fx/ticker.ts`) with the pan/zoom camera —
 never a second RAF loop. Quality is `auto | high | medium | low | off`:
 "auto" samples real frame time for a few seconds and degrades one tier if
 it's too slow (never upgrades mid-session, and never re-samples), and
@@ -365,8 +365,8 @@ component) is ~417 KB (~128 KB gzipped) and never touches Konva. Run
 - `pnpm build`: type-check and production build.
 - `pnpm lint`: ESLint.
 - `pnpm lint:deps`: which part of the app may import which (`.dependency-cruiser.cjs`).
-  What already broke a rule is in the known-violations file; after removing one, run
-  `pnpm deps:baseline`.
+  There are no exceptions: `src/shared` (the backend's JSON shapes, the API client) is below
+  every feature and `src/app` (what puts them together) is above.
 - `pnpm test`: unit tests for the pure logic (Node's built-in runner).
 - `pnpm test:e2e`: browser layout tests (Playwright; see docs/E2E.md).
 

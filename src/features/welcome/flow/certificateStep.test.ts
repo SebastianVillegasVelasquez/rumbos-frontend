@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'node:test'
 import { es } from '../../../i18n/es.ts'
 import { closingFlowStateOf, entriesAfterFinish } from '../../assessment/closingResume.ts'
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 import {
   clearHostActivities,
   getActivityView,
@@ -19,7 +19,7 @@ import {
   newCompletions,
   toStepInfo,
   type FlowStepInfo,
-} from './flowReducer.ts'
+} from '../../flow/flowReducer.ts'
 import { waitingText } from './waitingText.ts'
 
 // The certificate step as the student meets it: its button, the "not yet" state and when it

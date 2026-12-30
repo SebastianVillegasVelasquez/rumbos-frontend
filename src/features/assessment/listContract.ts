@@ -1,4 +1,4 @@
-import { ContractError, Issues, isRecord, kindOf } from '../course-map/data/contract.ts'
+import { ContractError, Issues, isRecord, kindOf } from '../../shared/api/contract.ts'
 import type { AssessmentList } from './types.ts'
 
 // The list of assessments, checked at the edge. `enabled: false` is a whole answer

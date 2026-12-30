@@ -1,5 +1,5 @@
-import type { WelcomeStep } from '../course-map/data/types.ts'
-import { isCertificateStep } from '../welcome/flow/certificate.ts'
+import type { WelcomeStep } from '../../shared/model/welcome.ts'
+import { isCertificateStep } from '../flow/certificate.ts'
 import type { ClosingStatus } from './closingStatus.ts'
 
 // Where a student stands in the two journeys, decided only from what the backend said

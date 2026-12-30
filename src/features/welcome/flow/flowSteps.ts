@@ -4,7 +4,7 @@ import {
   type MapWelcome,
   type WelcomeStep,
   type WelcomeStepType,
-} from '../../course-map/data/types.ts'
+} from '../../../shared/model/welcome.ts'
 import { isVideoId } from '../../content/validateContent.ts'
 import { findCssIssue, findHtmlIssue } from './htmlCheck.ts'
 

@@ -1,4 +1,5 @@
-import type { MapAssessments, MapSettings } from '../course-map/data/types.ts'
+import type { MapAssessments } from '../../shared/model/assessments.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
 
 // The assessments' defaults, apart from the editor's form: the student's journey
 // reads them too, and must not load the editor's code for it.

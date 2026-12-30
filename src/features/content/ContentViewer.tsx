@@ -1,7 +1,7 @@
 import { Dialog } from '../../components/ui/Dialog.tsx'
 import { es } from '../../i18n/es.ts'
 import { ContentBlocks } from './ContentBlocks.tsx'
-import type { Content } from './contentTypes.ts'
+import type { Content } from '../../shared/model/content.ts'
 import { WidgetFrame } from './widget/WidgetFrame.tsx'
 
 interface ContentViewerProps {

@@ -1,4 +1,4 @@
-import type { MapMode } from './data/types.ts'
+import type { MapMode } from '../../shared/model/maps.ts'
 
 // What the editor is told about completion tracking. The plugin and the app
 // deploy independently, so an old host sends no `courseCompletionEnabled`:

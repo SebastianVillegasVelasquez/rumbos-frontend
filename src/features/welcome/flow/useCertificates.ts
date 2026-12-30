@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import type { Activity } from '../../course-map/data/types.ts'
+import type { Activity } from '../../../shared/model/moodle.ts'
 import { useActivityList } from '../../embed/hostActivities.ts'
 import { useHostState } from '../../embed/hostState.ts'
-import { certificateCmidsOf } from './certificate.ts'
+import { certificateCmidsOf } from '../../flow/certificate.ts'
 
 const NONE: readonly Activity[] = []
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { specReply, validated } from '../../contracts/openapiExample.ts'
-import type { WelcomeStep } from '../course-map/data/types.ts'
+import type { WelcomeStep } from '../../shared/model/welcome.ts'
 import {
   closingStepsFor,
   congratulationsValues,

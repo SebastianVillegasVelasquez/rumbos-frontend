@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 
 const BagDialog = lazy(() => import('./BagDialog.tsx'))
 

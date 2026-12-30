@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { FLOW_LIMITS, type WelcomeStep } from '../../course-map/data/types.ts'
+import { FLOW_LIMITS, type WelcomeStep } from '../../../shared/model/welcome.ts'
 import { validateFlow } from '../flow/flowSteps.ts'
 import {
   STARTER_TEMPLATES,

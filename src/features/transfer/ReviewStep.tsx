@@ -5,7 +5,7 @@ import { Select } from '../../components/ui/Select.tsx'
 import { es } from '../../i18n/es.ts'
 import { rankCandidates, type Descriptor, type Target } from './matching.ts'
 import { isDoubtful, summarize, type ReviewAction, type ReviewState } from './reviewState.ts'
-import type { ImportPreview } from './types.ts'
+import type { ImportPreview } from '../../shared/model/transfer.ts'
 
 const text = es.transfer.import.review
 

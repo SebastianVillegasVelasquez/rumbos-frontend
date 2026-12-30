@@ -15,23 +15,23 @@ import { OverflowMenu } from '../../../components/ui/OverflowMenu.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl.tsx'
 import { es } from '../../../i18n/es.ts'
-import { useAssets } from '../../course-map/data/queries.ts'
-import {
-  type Activity,
-  type FlowKey,
-  type AssetListParams,
-  type MapSettings,
-  type MapWelcome,
-  type WelcomeDocument,
-  type WelcomeShow,
-  type WelcomeStep,
-  type WelcomeStepType,
-} from '../../course-map/data/types.ts'
+import { useAssets } from '../../assets/assetQueries.ts'
+import type { AssetListParams } from '../../../shared/model/assets.ts'
+import type { MapSettings } from '../../../shared/model/maps.ts'
+import type { Activity } from '../../../shared/model/moodle.ts'
+import type {
+  FlowKey,
+  MapWelcome,
+  WelcomeDocument,
+  WelcomeShow,
+  WelcomeStep,
+  WelcomeStepType,
+} from '../../../shared/model/welcome.ts'
 import { useHostCourseName } from '../../embed/hostCourse.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { getHostFlowProgress, subscribeHostFlow } from '../../embed/hostFlow.ts'
 import { LazyWelcomeFlow } from '../flow/LazyWelcomeFlow.tsx'
-import { certificateBeforeFinal } from '../flow/certificate.ts'
+import { certificateBeforeFinal } from '../../flow/certificate.ts'
 import { useCertificateCmids } from '../flow/useCertificates.ts'
 import {
   STEP_TYPES_BY_FLOW,

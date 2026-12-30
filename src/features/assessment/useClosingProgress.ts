@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { WelcomeStep } from '../course-map/data/types.ts'
+import type { WelcomeStep } from '../../shared/model/welcome.ts'
 import type { EmbedContextValue } from '../embed/EmbedContext.ts'
 import { getHostFlowProgress, subscribeHostFlow } from '../embed/hostFlow.ts'
 import { viewerStorage } from '../quests/viewerStorage.ts'
@@ -7,8 +7,8 @@ import {
   browserLocalStore,
   createFlowPersistence,
   type FlowPersistence,
-} from '../welcome/flow/flowPersistence.ts'
-import { toStepInfo, type ProgressEntry } from '../welcome/flow/flowReducer.ts'
+} from '../flow/flowPersistence.ts'
+import { toStepInfo, type ProgressEntry } from '../flow/flowReducer.ts'
 import { entriesAfterFinish } from './closingResume.ts'
 
 // The closing flow's progress, kept where the welcome flow's is: in Moodle, by map and step key

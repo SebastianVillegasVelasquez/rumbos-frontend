@@ -1,4 +1,4 @@
-import type { VideoProvider } from '../features/content/contentTypes.ts'
+import type { VideoProvider } from '../shared/model/content.ts'
 import { signalOf } from '../features/welcome/videoPlayer.ts'
 
 // The log of the "Probar eventos de video" field of the ?diag=1 panel: what the

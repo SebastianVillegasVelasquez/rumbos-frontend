@@ -1,7 +1,8 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { es } from '../../../i18n/es.ts'
-import { burst, chime, FlowGameContext, useFlowGame } from './game.ts'
+import { burst } from '../../../fx/confetti.ts'
+import { chime, FlowGameContext, useFlowGame } from './game.ts'
 
 export const FlowGameProvider = ({ children }: { children: ReactNode }) => {
   const [xp, setXp] = useState(0)

@@ -11,14 +11,14 @@ import { useToast } from '../../../components/ui/toastContext.ts'
 import { BackgroundField, type BackgroundChoice } from './background/BackgroundField.tsx'
 import { DEFAULT_BACKGROUND_CHOICE } from './background/defaultBackground.ts'
 import { es } from '../../../i18n/es.ts'
-import { ApiError, isUnreachable } from '../data/client.ts'
-import { resolveThumbUrl } from '../data/assets.ts'
-import { courseMapApi } from '../data/index.ts'
+import { ApiError, isUnreachable } from '../../../shared/api/client.ts'
+import { resolveThumbUrl } from '../../assets/assetUrls.ts'
+import { courseMapApi } from '../../../shared/api/index.ts'
 import { useCourseMaps, useCreateCourseMap, useDeleteCourseMap } from '../data/queries.ts'
 import { useUpdateCourseMap } from '../data/draftMutations.ts'
 import { getRecentCourseMaps, type RecentCourseMap } from '../data/recentMaps.ts'
 import { courseTitleFrom } from '../courseTitle.ts'
-import type { CourseMapSummary } from '../data/types.ts'
+import type { CourseMapSummary } from '../../../shared/model/maps.ts'
 
 interface MapsHomeProps {
   onOpen: (courseMapId: string) => void

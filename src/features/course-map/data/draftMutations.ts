@@ -1,6 +1,6 @@
-import { serializeAppearance } from '../../welcome/welcomeWire.ts'
+import { serializeAppearance } from './appearanceWire.ts'
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { courseMapApi } from './index.ts'
+import { courseMapApi } from '../../../shared/api/index.ts'
 import {
   applyBubbleVersion,
   applyMapLevel,
@@ -14,15 +14,14 @@ import {
 import { courseMapKeys, publishedKeys } from './queryKeys.ts'
 import { getWriteQueue } from './writeQueues.ts'
 import { isWriteDiscarded, type WriteJob } from './writeQueue.ts'
+import type { Bubble, BubbleUpdate } from '../../../shared/model/bubbles.ts'
 import type {
   AppearanceUpdate,
-  Bubble,
-  BubbleUpdate,
   CourseMapDetail,
   CourseMapPatch,
   DraftReplaceResult,
-  View3d,
-} from './types.ts'
+} from '../../../shared/model/maps.ts'
+import type { View3d } from '../../../shared/model/view3d.ts'
 
 // Every draft-content write goes through the map's FIFO queue (writeQueue.ts)
 // with the revision/version read from the cache at the moment it runs.

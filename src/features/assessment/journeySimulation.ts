@@ -1,4 +1,5 @@
-import type { MapSettings, WelcomeAssessmentStep, WelcomeStep } from '../course-map/data/types.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
+import type { WelcomeAssessmentStep, WelcomeStep } from '../../shared/model/welcome.ts'
 import type { ClosingStatus, FinalStatus } from './closingStatus.ts'
 import { assessmentsOf } from './assessmentDefaults.ts'
 import { passesRule, simulatedPercent, type SimulatedOutcome } from './simulation.ts'

@@ -1,5 +1,6 @@
 import { esCongratulations } from '../../i18n/congratulations.es.ts'
-import type { MapCongratulationsText, MapSettings } from '../course-map/data/types.ts'
+import type { MapCongratulationsText } from '../../shared/model/assessments.ts'
+import type { MapSettings } from '../../shared/model/maps.ts'
 
 // The congratulations screen's text. What the editor wrote (plain text, `MapSettings.congratulations`)
 // or, field by field, the default copy; then `{score}` and `{threshold}` replaced by the app.

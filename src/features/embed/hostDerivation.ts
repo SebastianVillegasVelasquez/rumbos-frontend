@@ -1,11 +1,6 @@
-import type {
-  Activity,
-  Availability,
-  BubbleStatus,
-  RenderableBubble,
-  ResolvedBubble,
-} from '../course-map/data/types.ts'
-import { isContentBubble } from '../content/contentTypes.ts'
+import type { BubbleStatus, RenderableBubble } from '../../shared/model/bubbles.ts'
+import type { Activity, Availability, ResolvedBubble } from '../../shared/model/moodle.ts'
+import { isContentBubble } from '../../shared/model/content.ts'
 import type { CourseState, HostActivity, HostSection } from './protocol.ts'
 
 // The shared status-derivation rule (contract v5), applied to the host's

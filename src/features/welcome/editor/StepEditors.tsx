@@ -1,5 +1,5 @@
 import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
-import { uploadErrorMessage } from '../../course-map/components/background/assetMessages.ts'
+import { uploadErrorMessage } from '../../assets/assetMessages.ts'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
@@ -7,29 +7,29 @@ import { Input } from '../../../components/ui/Input.tsx'
 import { Select } from '../../../components/ui/Select.tsx'
 import { es } from '../../../i18n/es.ts'
 import { parseVideoInput } from '../../content/video.ts'
-import { useAssets, useCreateAsset } from '../../course-map/data/queries.ts'
-import { checkDocumentBasics, DOCUMENT_MIME } from '../../course-map/data/assetLimits.ts'
+import { useAssets, useCreateAsset } from '../../assets/assetQueries.ts'
+import { checkDocumentBasics, DOCUMENT_MIME } from '../../assets/assetLimits.ts'
+import type { AssetListParams } from '../../../shared/model/assets.ts'
+import type { Activity } from '../../../shared/model/moodle.ts'
 import {
   FLOW_LIMITS,
-  type Activity,
-  type AssetListParams,
+  type RouteStop,
+  type VideoQuestion,
+  type VideoWord,
   type WelcomeHtmlStep,
+  type WelcomeMessageStep,
   type WelcomeMoodleActivityStep,
   type WelcomePdfStep,
   type WelcomeQuizStep,
-  type WelcomeStep,
-  type WelcomeMessageStep,
-  type WelcomeVideoStep,
-  type RouteStop,
-  type VideoWord,
-  type VideoQuestion,
   type WelcomeRouteStep,
   type WelcomeSharedModuleStep,
   type WelcomeStampStep,
-} from '../../course-map/data/types.ts'
-import { API_BASE_URL } from '../../course-map/data/client.ts'
-import { resolveImageUrl } from '../../course-map/data/assets.ts'
-import { CERTIFICATE_MODNAME, isCertificateStep } from '../flow/certificate.ts'
+  type WelcomeStep,
+  type WelcomeVideoStep,
+} from '../../../shared/model/welcome.ts'
+import { API_BASE_URL } from '../../../shared/api/client.ts'
+import { resolveImageUrl } from '../../assets/assetUrls.ts'
+import { CERTIFICATE_MODNAME, isCertificateStep } from '../../flow/certificate.ts'
 import { useCertificateCmids } from '../flow/useCertificates.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { useActivityList } from '../../embed/hostActivities.ts'

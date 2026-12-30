@@ -7,8 +7,8 @@ import { es } from '../../i18n/es.ts'
 import type { BubbleHeat } from '../course-map/types/course-props.types.ts'
 import { useEmbed } from '../embed/EmbedContext.ts'
 import type { CourseStats } from '../embed/protocol.ts'
+import { HEAT_STOPS } from '../course-map/heatScale.ts'
 import {
-  HEAT_STOPS,
   buildHeatRows,
   computeInsights,
   minutesSince,

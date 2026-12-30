@@ -13,15 +13,15 @@ import {
 import { CheckCircle2, Download, ExternalLink, Info, Loader2, Play } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import { API_BASE_URL } from '../../course-map/data/client.ts'
-import { resolveImageUrl } from '../../course-map/data/assets.ts'
+import { API_BASE_URL } from '../../../shared/api/client.ts'
+import { resolveImageUrl } from '../../assets/assetUrls.ts'
 import type {
   WelcomeDocument,
   WelcomeHtmlStep,
   WelcomePdfStep,
   WelcomeQuizStep,
   WelcomeVideoStep,
-} from '../../course-map/data/types.ts'
+} from '../../../shared/model/welcome.ts'
 import { VideoFrame } from '../../content/VideoFrame.tsx'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import {
@@ -29,7 +29,7 @@ import {
   getHostQuizView,
   subscribeHostFlow,
 } from '../../embed/hostFlow.ts'
-import { isHostOverlayOpen, subscribeHostOverlay } from '../../embed/hostOverlay.ts'
+import { isHostOverlayOpen, subscribeHostOverlay } from '../../../shared/hostOverlay.ts'
 import { subscribeHostStateReceived, useHostState } from '../../embed/hostState.ts'
 import {
   playerOrigin,
@@ -40,12 +40,12 @@ import {
   subscribeMessages,
   TIME_SUBSCRIPTION,
 } from '../videoPlayer.ts'
-import { quizOf, type FlowEvent, type FlowState } from './flowReducer.ts'
+import { quizOf, type FlowEvent, type FlowState } from '../../flow/flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
 import { VideoGame } from './VideoGame.tsx'
 import { assetsOrigin, htmlStepFrameAttributes } from './htmlStepDocument.ts'
 import { CHECK_TIMEOUT_MS, checkinReducer, createCheckin, escapeDueAt } from './quizCheckin.ts'
-import { classifyQuiz } from './quizOutcome.ts'
+import { classifyQuiz } from '../../flow/quizOutcome.ts'
 import { quizStepView } from './quizStepView.ts'
 import { PreviewActivity } from './PreviewActivity.tsx'
 import { createQuizWatcher, gateFromView, quizAvailability } from './quizWatcher.ts'

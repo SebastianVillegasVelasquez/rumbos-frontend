@@ -1,5 +1,6 @@
 import { createContext } from 'react'
-import type { Activity, RenderableBubble, ResolvedCourseMap } from '../data/types.ts'
+import type { RenderableBubble } from '../../../shared/model/bubbles.ts'
+import type { Activity, ResolvedCourseMap } from '../../../shared/model/moodle.ts'
 
 // Everything the app knows about the Moodle side of a level: which activities
 // exist, which the current user may open, and how far along they are. The

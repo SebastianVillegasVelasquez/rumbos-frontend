@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { tabClass, tabListClass } from '../../../components/ui/tabStyles.ts'
 import { Dialog } from '../../../components/ui/Dialog.tsx'
 import { es } from '../../../i18n/es.ts'
-import { AssetLibrary } from '../../course-map/components/background/AssetLibrary.tsx'
-import { AssetUploader } from '../../course-map/components/background/AssetUploader.tsx'
-import type { AssetCreateResult, AssetListItem } from '../../course-map/data/types.ts'
+import { AssetLibrary } from '../../assets/AssetLibrary.tsx'
+import { AssetUploader } from '../../assets/AssetUploader.tsx'
+import type { AssetCreateResult, AssetListItem } from '../../../shared/model/assets.ts'
 
 interface ContentImagePickerProps {
   open: boolean

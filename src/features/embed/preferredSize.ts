@@ -1,4 +1,4 @@
-import type { MapFit } from '../course-map/data/types.ts'
+import type { MapFit } from '../../shared/model/maps.ts'
 
 // A large explorable canvas has no ratio of its own worth asking the host for.
 const ORIGINAL_FIT_ASPECT = 16 / 9

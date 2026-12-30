@@ -1,4 +1,4 @@
-import { ApiError } from '../course-map/data/apiError.ts'
+import { ApiError } from '../../shared/api/apiError.ts'
 import type { FailureKind } from './examReducer.ts'
 
 // What went wrong, in the terms the runner has copy for. Pure.

@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { subscribeHostOverlay, isHostOverlayOpen } from '../embed/hostOverlay.ts'
+import { subscribeHostOverlay, isHostOverlayOpen } from '../../shared/hostOverlay.ts'
 import { subscribeHostStateReceived } from '../embed/hostState.ts'
 import { createEligibilityChecks } from './eligibilityChecks.ts'
-import { apiRequest } from '../course-map/data/client.ts'
-import { checked } from '../course-map/data/contract.ts'
+import { apiRequest } from '../../shared/api/client.ts'
+import { checked } from '../../shared/api/contract.ts'
 import { parseClosingStatus } from './closingStatus.ts'
 
 // GET /trainer/closing: the backend's word on the closing flow and the student's journey. One

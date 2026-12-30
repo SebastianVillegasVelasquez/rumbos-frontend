@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { WelcomeShow, WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeShow, WelcomeStep } from '../../../shared/model/welcome.ts'
 import type { EmbedContextValue } from '../../embed/EmbedContext.ts'
 import { getHostState } from '../../embed/hostState.ts'
 import { getHostFlowProgress, subscribeHostFlow } from '../../embed/hostFlow.ts'
@@ -9,8 +9,13 @@ import {
   browserLocalStore,
   createFlowPersistence,
   type FlowPersistence,
-} from './flowPersistence.ts'
-import { isComplete, toStepInfo, type FlowMode, type ProgressEntry } from './flowReducer.ts'
+} from '../../flow/flowPersistence.ts'
+import {
+  isComplete,
+  toStepInfo,
+  type FlowMode,
+  type ProgressEntry,
+} from '../../flow/flowReducer.ts'
 import { settleSharedModules } from './sharedModule.ts'
 
 // The decision to open the welcome flow, kept small because it lives in the

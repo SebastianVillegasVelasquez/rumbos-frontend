@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { WelcomeStep } from '../../course-map/data/types.ts'
+import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 import { flowFlags } from './flowFlags.ts'
 
 const base = { title: 'T', mandatory: true, revision: 1 }

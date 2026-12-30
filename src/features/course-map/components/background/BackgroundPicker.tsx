@@ -9,10 +9,10 @@ import {
   backgroundOptions,
 } from '../../../../assets/backgrounds/index.ts'
 import { es } from '../../../../i18n/es.ts'
-import type { AssetCreateResult, AssetListItem } from '../../data/types.ts'
+import type { AssetCreateResult, AssetListItem } from '../../../../shared/model/assets.ts'
 import type { RenderableMap } from '../../renderable.ts'
-import { AssetLibrary } from './AssetLibrary.tsx'
-import { AssetUploader } from './AssetUploader.tsx'
+import { AssetLibrary } from '../../../assets/AssetLibrary.tsx'
+import { AssetUploader } from '../../../assets/AssetUploader.tsx'
 import { BackgroundPreview } from './BackgroundPreview.tsx'
 import type { ChangeBackgroundResult } from './useChangeBackground.ts'
 

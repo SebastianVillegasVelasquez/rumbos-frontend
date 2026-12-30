@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { afterEach, describe, it } from 'node:test'
-import { isHostOverlayOpen, setHostOverlayOpen, subscribeHostOverlay } from './hostOverlay.ts'
+import {
+  isHostOverlayOpen,
+  setHostOverlayOpen,
+  subscribeHostOverlay,
+} from '../../shared/hostOverlay.ts'
 import { parseHostMessage } from './protocol.ts'
 
 describe('rumbos:host-overlay', () => {
