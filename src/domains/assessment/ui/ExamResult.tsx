@@ -156,7 +156,7 @@ export const ExamResult = ({
                 </span>
               </span>
               <Meter percent={section.percent} />
-              <span className="w-14 text-right font-bold">{section.percent} %</span>
+              <span className="exam-percent">{section.percent} %</span>
             </li>
           ))}
         </ul>
@@ -172,7 +172,7 @@ export const ExamResult = ({
               <li key={module.module} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="min-w-[10ch] flex-1 font-semibold">{module.module}</span>
                 <Meter percent={module.percent} />
-                <span className="w-14 text-right font-bold">{module.percent} %</span>
+                <span className="exam-percent">{module.percent} %</span>
               </li>
             ))}
           </ul>

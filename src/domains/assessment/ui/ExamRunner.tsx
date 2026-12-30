@@ -463,7 +463,8 @@ const Review = ({
         <div
           role="group"
           aria-label={text.review.confirmTitle}
-          className="flex flex-col gap-3 rounded-lg border-strong bg-sun-tint p-4"
+          // Over a long list in a low window: it is in sight as soon as it opens.
+          className="sticky bottom-2 z-10 flex flex-col gap-3 rounded-lg border-strong bg-sun-tint p-4"
         >
           <h3 className="text-lg font-extrabold">{text.review.confirmTitle}</h3>
           <p className="font-semibold">
