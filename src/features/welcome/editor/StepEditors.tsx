@@ -1,5 +1,13 @@
 import { useHtmlTheme } from '../../theme/useHtmlTheme.ts'
-import { uploadErrorMessage } from '../../assets/assetMessages.ts'
+import { uploadErrorMessage } from '../../../domains/assets/ui/index.ts'
+import {
+  useAssets,
+  useCreateAsset,
+  checkDocumentBasics,
+  DOCUMENT_MIME,
+  resolveImageUrl,
+} from '../../../domains/assets/index.ts'
+import { CERTIFICATE_MODNAME, isCertificateStep } from '../../../domains/flow/index.ts'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Upload } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
@@ -7,8 +15,6 @@ import { Input } from '../../../components/ui/Input.tsx'
 import { Select } from '../../../components/ui/Select.tsx'
 import { es } from '../../../i18n/es.ts'
 import { parseVideoInput } from '../../content/video.ts'
-import { useAssets, useCreateAsset } from '../../assets/assetQueries.ts'
-import { checkDocumentBasics, DOCUMENT_MIME } from '../../assets/assetLimits.ts'
 import type { AssetListParams } from '../../../shared/model/assets.ts'
 import type { Activity } from '../../../shared/model/moodle.ts'
 import {
@@ -28,8 +34,6 @@ import {
   type WelcomeVideoStep,
 } from '../../../shared/model/welcome.ts'
 import { API_BASE_URL } from '../../../shared/api/client.ts'
-import { resolveImageUrl } from '../../assets/assetUrls.ts'
-import { CERTIFICATE_MODNAME, isCertificateStep } from '../../flow/certificate.ts'
 import { useCertificateCmids } from '../flow/useCertificates.ts'
 import { useEmbed } from '../../embed/EmbedContext.ts'
 import { useActivityList } from '../../embed/hostActivities.ts'

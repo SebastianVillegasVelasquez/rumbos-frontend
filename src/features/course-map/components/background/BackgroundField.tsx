@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ImageIcon } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
-import { resolveThumbUrl } from '../../../assets/assetUrls.ts'
+import { resolveThumbUrl } from '../../../../domains/assets/index.ts'
 import { LazyBackgroundPicker } from './LazyBackgroundPicker.tsx'
 
 export interface BackgroundChoice {

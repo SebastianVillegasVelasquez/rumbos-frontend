@@ -1,7 +1,7 @@
 import { Suspense, lazy, type ComponentProps } from 'react'
 import type { ActivitySidebar as Sidebar } from '../course-map/components/ActivitySidebar.tsx'
 import type { PublicationBar as Bar } from '../course-map/components/publication/PublicationBar.tsx'
-import type { TransferMenu as Menu } from '../transfer/TransferMenu.tsx'
+import type { TransferMenu as Menu } from '../../domains/transfer/ui/index.ts'
 
 // Only an editor sees these: a student downloads none of them.
 const LazySidebar = lazy(() =>
@@ -15,7 +15,7 @@ const LazyBar = lazy(() =>
   }))
 )
 const LazyMenu = lazy(() =>
-  import('../transfer/TransferMenu.tsx').then((m) => ({ default: m.TransferMenu }))
+  import('../../domains/transfer/ui/index.ts').then((m) => ({ default: m.TransferMenu }))
 )
 
 export const ActivitySidebar = (props: ComponentProps<typeof Sidebar>) => (

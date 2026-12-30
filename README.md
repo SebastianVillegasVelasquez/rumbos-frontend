@@ -381,7 +381,8 @@ app is not promised there.
 
 - `src/domains/<name>/`: one part of the product each. `domain/` has the rules (no React, no
   network), `infrastructure/` the backend and browser storage, `application/` the hooks that
-  join them, `ui/` the screens; only the ones it needs. Everyone else imports its `index.ts`.
+  join them, `ui/` the screens; only the ones it needs. Everyone else imports its `index.ts`,
+  or its `ui/index.ts` for the screens.
 - `src/features/`: the parts that have not moved to `src/domains` yet.
 - `src/app/` puts them together, `src/shared/` is what they all use, `src/mocks/` is the
   stand-in backend.
@@ -419,7 +420,7 @@ app is not promised there.
 - `src/i18n/es.ts`: the single Spanish string dictionary; components import
   from it instead of hard-coding text.
 - `src/hooks/useRoute.ts`: the pushState/popstate routing hook.
-- `src/features/view3d/`: the host side of the 3D view (`Map3DView` iframe seam,
+- `src/domains/view3d/`: the host side of the 3D view (`Map3DView` iframe seam,
   `useView3dBridge`, shared `protocol.ts`, `buildPoints3d`, the 2D|3D control,
   the activity list) and `editor/` (the Apariencia → 3D tab and its pure form
   model). `src/scenes3d/registry.ts` lists the scenes the frontend can draw.

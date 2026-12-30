@@ -35,7 +35,7 @@ const ALLOWED = new Set([
   'mocks/mockAuth.ts',
   'features/course-map/moodle/backendMoodleState.ts',
   'features/course-map/components/CourseLevels.tsx',
-  'features/transfer/useCourseTargets.ts',
+  'domains/transfer/application/useCourseTargets.ts',
 ])
 const FORBIDDEN =
   /\b(useActivities|useResolvedCourseMap|usePublishedResolvedCourseMap|getActivities|getResolvedCourseMap|getPublishedResolvedCourseMap)\b/

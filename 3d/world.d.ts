@@ -6,7 +6,7 @@ import type {
   Locale3d,
   PinState,
   Point3D,
-} from '../src/features/view3d/protocol.ts'
+} from '../src/domains/view3d/domain/protocol.ts'
 
 export function setCallbacks(callbacks: {
   onPinClick?: (pointId: string) => void

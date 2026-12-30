@@ -1,4 +1,4 @@
-import { resolveImageUrl } from '../assets/assetUrls.ts'
+import { resolveImageUrl } from '../../domains/assets/index.ts'
 import { htmlThemeCss } from './htmlTheme.ts'
 import { useActiveTheme } from './store.ts'
 

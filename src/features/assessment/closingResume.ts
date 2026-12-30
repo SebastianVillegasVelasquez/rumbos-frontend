@@ -1,6 +1,10 @@
 import type { WelcomeStep } from '../../shared/model/welcome.ts'
-import { isCertificateStep } from '../flow/certificate.ts'
-import { isComplete, toStepInfo, type ProgressEntry } from '../flow/flowReducer.ts'
+import {
+  isCertificateStep,
+  isComplete,
+  toStepInfo,
+  type ProgressEntry,
+} from '../../domains/flow/index.ts'
 import { isFinalStep, stageOf } from './closingJourney.ts'
 import type { ClosingStatus } from './closingStatus.ts'
 import type { JourneyScreen } from './journeyScreens.ts'

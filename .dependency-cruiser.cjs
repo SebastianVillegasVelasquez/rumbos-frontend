@@ -103,20 +103,36 @@ module.exports = {
       to: { path: '^src/domains/$1/ui/' },
     },
     {
-      name: 'outside-uses-the-front-door',
-      comment: 'The rest of the app imports a domain through its index.ts too.',
+      name: 'index-shows-no-screen',
+      comment: 'Screens are exported from ui/index.ts, so using a rule does not load React.',
       severity: 'error',
-      from: { path: '^src/', pathNot: '^src/domains/' },
-      to: { path: '^src/domains/[^/]+/', pathNot: '^src/domains/[^/]+/index[.]ts$' },
+      from: { path: '^src/domains/([^/]+)/index[.]ts$' },
+      to: { path: '^src/domains/$1/ui/' },
+    },
+    {
+      name: 'outside-uses-the-front-door',
+      comment: 'The rest of the app imports a domain through those two files too.',
+      severity: 'error',
+      from: { path: '^src/', pathNot: '^src/(domains|mocks)/' },
+      to: { path: '^src/domains/[^/]+/', pathNot: '^src/domains/[^/]+/(ui/)?index[.]ts$' },
+    },
+    {
+      name: 'mocks-use-only-the-rules',
+      comment:
+        'The stand-in backend checks what the real one checks: it reads domain/ and no more.',
+      severity: 'error',
+      from: { path: '^src/mocks/' },
+      to: { path: '^src/domains/[^/]+/', pathNot: '^src/domains/[^/]+/domain/' },
     },
     {
       name: 'domains-through-the-front-door',
-      comment: 'Another domain is imported through its index.ts, never through its files.',
+      comment:
+        'Another domain is imported through its index.ts or ui/index.ts, never through its files.',
       severity: 'error',
       from: { path: '^src/domains/([^/]+)/' },
       to: {
         path: '^src/domains/[^/]+/',
-        pathNot: ['^src/domains/$1/', '^src/domains/[^/]+/index[.]ts$'],
+        pathNot: ['^src/domains/$1/', '^src/domains/[^/]+/(ui/)?index[.]ts$'],
       },
     },
   ],

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { WelcomeStep } from '../../shared/model/welcome.ts'
-import { certificateBeforeFinal, certificateCmidsOf } from '../flow/certificate.ts'
+import {
+  certificateBeforeFinal,
+  certificateCmidsOf,
+} from '../../domains/flow/domain/certificate.ts'
 import { validateFlow } from '../welcome/flow/flowSteps.ts'
-import { createFlowState, flowReducer, toStepInfo } from '../flow/flowReducer.ts'
+import { createFlowState, flowReducer, toStepInfo } from '../../domains/flow/domain/flowReducer.ts'
 import { closingStepsFor } from './closingJourney.ts'
 import { closingFlowStateOf, closingPlaceOf, entriesToOpenWith } from './closingResume.ts'
 import { simAllDone, simAttempt, simCheckin, simStatus, initialSim } from './journeySimulation.ts'

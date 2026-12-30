@@ -9,13 +9,11 @@ import {
   browserLocalStore,
   createFlowPersistence,
   type FlowPersistence,
-} from '../../flow/flowPersistence.ts'
-import {
   isComplete,
   toStepInfo,
   type FlowMode,
   type ProgressEntry,
-} from '../../flow/flowReducer.ts'
+} from '../../../domains/flow/index.ts'
 import { settleSharedModules } from './sharedModule.ts'
 
 // The decision to open the welcome flow, kept small because it lives in the

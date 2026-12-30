@@ -60,8 +60,19 @@ import { classifyFailure } from '../features/trainer/failure.ts'
 import { useCatalog } from '../features/trainer/useCatalog.ts'
 import { StudentLevelsChrome } from '../features/hud/StudentLevelsChrome.tsx'
 import { WriteSyncHost } from '../features/course-map/components/WriteSyncHost.tsx'
-import { LazyHeatmapPanel } from '../features/heatmap/LazyHeatmapPanel.tsx'
-import type { StepInput } from '../features/heatmap/insights.ts'
+import { LazyHeatmapPanel } from '../domains/heatmap/ui/index.ts'
+import type { StepInput } from '../domains/heatmap/index.ts'
+import {
+  initialMapView,
+  rememberMapView,
+  type MapViewKind,
+  cameraBridge,
+} from '../domains/view3d/index.ts'
+import { resolveCoverUrl, resolveImageUrl } from '../domains/assets/index.ts'
+import { bagSteps, doneKeys, useStoredSuitcase } from '../domains/suitcase/index.ts'
+import { buildQuestEntries, readQuestsOpen, rememberQuestsOpen } from '../domains/quests/index.ts'
+import { QuestLog, QUESTS_BUTTON_ID } from '../domains/quests/ui/index.ts'
+import { LazyMap3DPanel } from '../domains/view3d/ui/index.ts'
 import { LazyBackgroundPicker } from '../features/course-map/components/background/LazyBackgroundPicker.tsx'
 import { useImageSize } from '../features/course-map/components/background/useImageSize.ts'
 import { preferredAspectRatio } from '../features/embed/preferredSize.ts'
@@ -86,11 +97,6 @@ import { useWidgetsEnabled } from '../features/content/useAuthFeatures.ts'
 import { useChangeBackground } from '../features/course-map/components/background/useChangeBackground.ts'
 import { rememberCourseMap } from '../features/course-map/data/recentMaps.ts'
 import {
-  initialMapView,
-  rememberMapView,
-  type MapViewKind,
-} from '../features/view3d/mapViewPreference.ts'
-import {
   ACTIVITY_OPEN_MODE,
   createActivityOpener,
   isSafeActivityUrl,
@@ -107,7 +113,6 @@ import {
 import { useDeleteBubble, useUpdateBubble } from '../features/course-map/data/draftMutations.ts'
 import { isWriteDiscarded } from '../features/course-map/data/writeQueue.ts'
 import { ApiError, isPreconditionRequired, isUnreachable } from '../shared/api/client.ts'
-import { resolveCoverUrl, resolveImageUrl } from '../features/assets/assetUrls.ts'
 import { progressCounts } from '../features/course-map/progress.ts'
 import { useResume } from '../features/hud/useResume.ts'
 import { readResume } from '../features/hud/resume.ts'
@@ -126,7 +131,6 @@ import {
 import { useClosingProgress } from '../features/assessment/useClosingProgress.ts'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.tsx'
 import { LazyBagDialog } from '../features/welcome/flow/LazyBagDialog.tsx'
-import { bagSteps, doneKeys, useStoredSuitcase } from '../domains/suitcase/index.ts'
 import { JourneySimulator } from '../features/assessment/JourneySimulator.tsx'
 import {
   initialSim,
@@ -156,17 +160,9 @@ import {
 } from '../features/assessment/useClosingStatus.ts'
 import { useWelcome } from '../features/welcome/useWelcome.ts'
 import { welcomeTitle } from '../features/welcome/welcome.ts'
-import { cameraBridge } from '../features/view3d/cameraBridge.ts'
 import { focusHudControl } from '../shared/hud/ids.ts'
 import { LazyAudioControl } from '../features/audio/LazyAudioControl.tsx'
 import type { AudioTrack } from '../features/audio/audioSession.ts'
-import {
-  buildQuestEntries,
-  QuestLog,
-  QUESTS_BUTTON_ID,
-  readQuestsOpen,
-  rememberQuestsOpen,
-} from '../domains/quests/index.ts'
 import { viewerStorage } from '../shared/viewerStorage.ts'
 import { continueTarget } from '../features/course-map/continueTarget.ts'
 import { useCompletionNotices } from '../features/course-map/useCompletionNotices.ts'
@@ -231,10 +227,6 @@ const initialViewMode = (): ViewMode => {
 // so it's kept out of the "Mis mapas" home bundle.
 const MapCanvas = lazy(() =>
   import('../features/course-map/components/MapCanvas.tsx').then((m) => ({ default: m.MapCanvas }))
-)
-// The 3D view (an iframe plus its bridge) is only mounted while 3D is active.
-const Map3DPanel = lazy(() =>
-  import('../features/view3d/Map3DPanel.tsx').then((m) => ({ default: m.Map3DPanel }))
 )
 // Also Konva-heavy (skin previews render through the same BubbleVisual/Stage
 // machinery as the canvas), so it's lazy for the same reason.
@@ -1330,7 +1322,7 @@ export function AppShell() {
           </p>
         }
       >
-        <Map3DPanel
+        <LazyMap3DPanel
           map={renderable}
           view3d={view3dConfig}
           resolved={moodle.resolved}

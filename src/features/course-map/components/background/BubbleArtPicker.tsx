@@ -3,8 +3,7 @@ import { tabClass, tabListClass } from '../../../../components/ui/tabStyles.ts'
 import { Dialog } from '../../../../components/ui/Dialog.tsx'
 import { es } from '../../../../i18n/es.ts'
 import type { AssetCreateResult, AssetListItem } from '../../../../shared/model/assets.ts'
-import { AssetLibrary } from '../../../assets/AssetLibrary.tsx'
-import { AssetUploader } from '../../../assets/AssetUploader.tsx'
+import { AssetLibrary, AssetUploader } from '../../../../domains/assets/ui/index.ts'
 
 interface BubbleArtPickerProps {
   open: boolean

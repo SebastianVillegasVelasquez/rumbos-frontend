@@ -9,7 +9,7 @@ import {
   createFlowPersistence,
   localFlagKey,
   type LocalStore,
-} from '../../flow/flowPersistence.ts'
+} from '../../../domains/flow/infrastructure/flowPersistence.ts'
 import {
   createFlowState,
   flowReducer,
@@ -18,7 +18,7 @@ import {
   type FlowEvent,
   type FlowStepInfo,
   type NewCompletion,
-} from '../../flow/flowReducer.ts'
+} from '../../../domains/flow/domain/flowReducer.ts'
 import { createQuizWatcher } from './quizWatcher.ts'
 
 // Privacy: the progress of a viewer and their quiz results live in Moodle and in
@@ -27,11 +27,11 @@ import { createQuizWatcher } from './quizWatcher.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const embedDir = join(here, '..', '..', 'embed')
-const flowDir = join(here, '..', '..', 'flow')
+const flowDir = join(here, '..', '..', '..', 'domains', 'flow')
 
 // Every module that handles flow progress, quiz data or step completion.
 const sources = (): Array<{ file: string; code: string }> => {
-  const flow = [here, flowDir].flatMap((dir) =>
+  const flow = [here, join(flowDir, 'domain'), join(flowDir, 'infrastructure')].flatMap((dir) =>
     readdirSync(dir)
       .filter((name) => /\.(ts|tsx)$/.test(name) && !name.endsWith('.test.ts'))
       .map((name) => join(dir, name))

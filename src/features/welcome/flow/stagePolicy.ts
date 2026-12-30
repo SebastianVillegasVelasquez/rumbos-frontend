@@ -1,4 +1,4 @@
-import type { FlowMode } from '../../flow/flowReducer.ts'
+import type { FlowMode } from '../../../domains/flow/index.ts'
 
 // Where the flow shows. The host decides the height of the inline frame (a fixed
 // 500-700 px in a course), which the app cannot change, so while the flow is

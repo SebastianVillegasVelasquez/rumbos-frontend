@@ -14,7 +14,7 @@ import {
   newCompletions,
   type FlowEvent,
   type FlowStepInfo,
-} from '../../flow/flowReducer.ts'
+} from '../../../domains/flow/domain/flowReducer.ts'
 
 // The Moodle-activity step: what the card says in every state, and how the flow gates on it.
 

@@ -11,7 +11,7 @@ import {
 import { X } from 'lucide-react'
 import { IconButton } from '../../components/ui/Button.tsx'
 import { GAP } from '../../shared/hud/metrics.ts'
-import { useTourControl } from '../tour/tourControl.ts'
+import { useTourControl } from '../../domains/tour/index.ts'
 
 export interface FanApi {
   // Folds the group. By default the focus goes back to its button when it was inside the group.

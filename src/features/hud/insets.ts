@@ -1,4 +1,4 @@
-import type { Insets } from '../view3d/protocol.ts'
+import type { Insets } from '../../domains/view3d/index.ts'
 
 export type HudEdge = 'top' | 'right' | 'bottom' | 'left'
 

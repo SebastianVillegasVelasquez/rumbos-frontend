@@ -17,13 +17,13 @@ import { BagList } from './BagList.tsx'
 import { ICONS, KEEPSAKES, kindOf } from './closingKinds.ts'
 import { closingRoad, ROAD_BOX } from './closingRoad.ts'
 import { PassportStamp } from './PassportStamp.tsx'
-import type { FlowEvent, FlowState } from '../../flow/flowReducer.ts'
+import type { FlowEvent, FlowState } from '../../../domains/flow/index.ts'
+import type { SuitcaseView } from '../../../domains/suitcase/index.ts'
 import { burst, calm } from '../../../fx/confetti.ts'
 import { useFlowGame } from './game.ts'
 import { stepperSegments } from './stepperModel.ts'
 import { Hiker } from './RouteScenery.tsx'
 import { useWalkTo, WALK_MS } from './useWalkTo.ts'
-import type { SuitcaseView } from '../../../domains/suitcase/index.ts'
 
 const text = es.flow
 const words = esJourney

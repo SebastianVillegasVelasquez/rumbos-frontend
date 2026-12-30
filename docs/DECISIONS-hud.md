@@ -157,7 +157,7 @@ explained little. One step per button, then the bubbles, then what to do. The te
 written in plain words and short sentences for older readers and screen readers, and were approved
 before they were built.
 
-- **Steps** (`tour/tourModel.ts`, pure and tested): the controls the map offers, in the order of the
+- **Steps** (`tour/domain/tourModel.ts`, pure and tested): the controls the map offers, in the order of the
   groups (Menú, Niveles, Misiones, Entrenar, Tutor virtual, Brújula, Ajustes, Ver el recorrido,
   Herramientas, Acercar, Alejar, Vista 3D, Pantalla completa, Música), then the bubbles, then the goal. A
   control the map does not have is left out; if one turns out to be missing on screen the tour goes on
@@ -167,16 +167,16 @@ before they were built.
   _complete_. _Available_ is the plain bubble of the first step. _Untracked_ ("Sin seguimiento"),
   _teaser_, _missing_ and _unknown_ are not explained: they are edge cases. When no bubble of a state is on
   screen the card shows a drawn sample from the default skin's palette instead of inventing one. The map
-  draws on a canvas, so it publishes where each bubble is (`tour/bubbleLayout.ts`, from `MapCanvas`).
+  draws on a canvas, so it publishes where each bubble is (`course-map/bubbleLayout.ts`, from `MapCanvas`).
 - **Last step:** complete every step of the map, in order; with all the bubbles done the student can
   go on to the closing. It names nothing of the closing, which varies by course.
 - **The highlight** is a hole in a dark layer (above the groups of buttons, so the other cards are dimmed)
   that follows the element every frame: resizes, scrolls, zoom and the groups unfolding need no listeners.
   The layer does not take pointer events, so the map keeps working underneath (pinch, drag).
-- **The groups unfold for their steps** (`tour/tourControl.ts`, read by `HudFan`) and fold when the tour moves on;
+- **The groups unfold for their steps** (`tour/application/tourControl.ts`, read by `HudFan`) and fold when the tour moves on;
   an outside press never folds a group while the tour runs. The buttons are inert while it runs and the focus
   stays on the card (Tab goes round, Escape or "Omitir" end it). The card goes beside a group when there is
-  room, below or above it otherwise (`tour/cardPlacement.ts`, tested on five screen sizes).
+  room, below or above it otherwise (`tour/domain/cardPlacement.ts`, tested on five screen sizes).
 - **A non-modal dialog**, as the guide it replaces: it steps aside (keeping its step) while Misiones, a
   host overlay or a card of the closing is open, and it waits for the welcome and the content bubble. Focus
   goes to "Siguiente" at each step and each step after the first is read out through a polite region. No
