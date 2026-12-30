@@ -31,6 +31,7 @@ export {
 export { courseMapKeys } from './application/queryKeys.ts'
 export { useCompletionNotices } from './application/useCompletionNotices.ts'
 export { isWriteDiscarded } from './application/writeQueue.ts'
+export { withoutCodes } from './domain/activityCodes.ts'
 export { canConfigureCompletion, completionNotices } from './domain/completionNotices.ts'
 export { continueTarget } from './domain/continueTarget.ts'
 export { courseTitleFrom } from './domain/courseTitle.ts'
