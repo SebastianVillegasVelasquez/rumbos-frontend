@@ -214,7 +214,6 @@ export const esAssessment = {
     attempts: (used: number, max: number) => `Intentos usados: ${used} de ${max}`,
     again: 'Intentar de nuevo',
     toMap: 'Volver al mapa',
-    report: 'Reportar un error',
     // We never show which answers were right or wrong.
     noAnswers: 'Por seguridad de la evaluación no mostramos respuestas ni claves.',
   },

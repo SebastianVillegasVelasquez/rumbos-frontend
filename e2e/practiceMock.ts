@@ -6,8 +6,8 @@
 //
 // Sessions, answers, finish and the catalog are answered from openapi.json: the body is
 // built from the spec's response schema (or checked against it) before it leaves, so a
-// mock that drifts from the contract throws here. The vocabulary, progress and review
-// answers are still the front's old shapes (the spec differs: see the report).
+// mock that drifts from the contract throws here. The progress answer is still the front's
+// old shape (the spec differs).
 
 import { specReply, validated } from '../src/contracts/openapiExample.ts'
 
@@ -243,7 +243,7 @@ export class PracticeMock {
   readonly sessions = new Map<string, SessionRecord>()
   readonly answered = new Map<string, unknown>()
   readonly saved = new Set<string>(['w-hello'])
-  readonly reviews: { word: string; knew: boolean; attempt: string }[] = []
+  readonly reviews: { word: string; knew: boolean }[] = []
   private failures = 0
   private seq = 0
   private catalogCalls = 0
@@ -307,20 +307,24 @@ export class PracticeMock {
     const due = this.options.dueWords ?? 0
     const list = [
       {
-        word_id: 'w-hello',
+        entry_id: 'w-hello',
         word: 'hello',
         translation: 'hola',
+        lesson_id: 'les1',
         box: 1,
         due_at: '2099-01-01T00:00:00Z',
+        due: false,
       },
     ]
     for (let i = 0; i < due; i++)
       list.push({
-        word_id: `w-due${i}`,
+        entry_id: `w-due${i}`,
         word: `word${i}`,
         translation: `palabra${i}`,
+        lesson_id: 'les1',
         box: 1,
         due_at: '2020-01-01T00:00:00Z',
+        due: true,
       })
     return list
   }
@@ -491,13 +495,13 @@ export class PracticeMock {
       }
     }
 
-    if (method === 'GET' && path === '/vocabulary') {
+    if (method === 'GET' && path === '/vocabulary/saved') {
       const saved = this.words().filter(
-        (w) => this.saved.has(w.word_id) || w.word_id.startsWith('w-due')
+        (w) => this.saved.has(w.entry_id) || w.entry_id.startsWith('w-due')
       )
       return {
         status: 200,
-        body: { saved, due_count: saved.filter((w) => w.due_at < '2025').length },
+        body: validated('GET', '/trainer/vocabulary/saved', 200, saved),
       }
     }
     m = path.match(/^\/vocabulary\/([^/]+)$/)
@@ -511,8 +515,17 @@ export class PracticeMock {
     }
     m = path.match(/^\/vocabulary\/([^/]+)\/review$/)
     if (method === 'POST' && m) {
-      this.reviews.push({ word: m[1], knew: Boolean(b.knew), attempt: String(b.attempt_id) })
-      return { status: 200, body: { box: 2, due_at: '2099-01-01T00:00:00Z' } }
+      this.reviews.push({ word: m[1], knew: Boolean(b.knew_it) })
+      const word = this.words().find((w) => w.entry_id === m?.[1])
+      return {
+        status: 200,
+        body: validated('POST', '/trainer/vocabulary/{entry_id}/review', 200, {
+          ...word,
+          box: 2,
+          due_at: '2099-01-01T00:00:00Z',
+          due: false,
+        }),
+      }
     }
 
     if (method === 'GET' && path === '/progress')

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
-import { assessmentApi } from '../features/assessment/api.ts'
+import {
+  assessmentApi,
+  REPORT_NOTE_MAX,
+  reportText,
+  sendReport,
+} from '../features/assessment/api.ts'
 import { setJourneyTextField } from '../features/assessment/journeyTexts.ts'
 import { setPolicy, setRules } from '../features/assessment/editor/trainingForm.ts'
 import { realCourseMapApi } from '../features/course-map/data/courseMapApi.ts'
@@ -9,6 +14,7 @@ import { trainerApi } from '../features/trainer/api.ts'
 import { practiceExamples } from '../features/trainer/fixtures/practiceExamples.ts'
 import { createStep } from '../features/welcome/editor/flowEdit.ts'
 import { serializeAppearance } from '../features/welcome/welcomeWire.ts'
+import { esAssessment } from '../i18n/assessment.es.ts'
 import { check, requestSchema, SPEC_PATH, specPresent } from './openapiSchema.ts'
 
 // What the front SENDS, against the request schemas of the backend's openapi.json. The
@@ -251,33 +257,29 @@ describe('request bodies against openapi.json', () => {
     assert.deepEqual(check(lastBody(), schema, 'body'), [])
   })
 
-  // Known drift, found by this test: the front still sends the old shapes. Not fixed
-  // here (out of scope); `todo` keeps them visible in the report without failing it.
-  it(
-    'POST /trainer/reports',
-    { todo: 'the front sends item_id, reason and note; the spec takes text' },
-    async () => {
-      const { sendReport } = await import('../features/assessment/api.ts')
-      await sendReport({
-        activity_id: 'a1-greetings',
-        step_id: null,
-        item_id: null,
-        reason: 'unclear',
-        note: null,
-      })
-      assert.deepEqual(check(lastBody(), requestSchema('POST', '/trainer/reports'), 'body'), [])
-    }
-  )
+  it('POST /trainer/reports', async () => {
+    await sendReport({
+      activity_id: 'a1-greetings',
+      step_id: null,
+      text: reportText('No se entiende', 'x'.repeat(REPORT_NOTE_MAX)),
+    })
+    assert.deepEqual(check(lastBody(), requestSchema('POST', '/trainer/reports'), 'body'), [])
+  })
 
-  it(
-    'POST /trainer/vocabulary/{id}/review',
-    { todo: 'the front sends attempt_id and knew; the spec takes knew_it' },
-    async () => {
-      await trainerApi.review(UUID, { attempt_id: UUID, knew: true })
-      const schema = requestSchema('POST', '/trainer/vocabulary/{entry_id}/review')
-      assert.deepEqual(check(lastBody(), schema, 'body'), [])
-    }
-  )
+  it('a report says the reason, then the note, within what the backend stores', () => {
+    assert.equal(reportText('Otro', '  '), 'Otro')
+    assert.equal(reportText('Otro', ' dos respuestas '), 'Otro: dos respuestas')
+    for (const reason of Object.values(esAssessment.report.reasons))
+      assert.ok(
+        reportText(reason, 'x'.repeat(REPORT_NOTE_MAX)).endsWith('x'.repeat(REPORT_NOTE_MAX))
+      )
+  })
+
+  it('POST /trainer/vocabulary/{id}/review', async () => {
+    await trainerApi.review(UUID, { knew_it: true })
+    const schema = requestSchema('POST', '/trainer/vocabulary/{entry_id}/review')
+    assert.deepEqual(check(lastBody(), schema, 'body'), [])
+  })
 
   it('a body that drifts from the schema is reported', () => {
     // The body the editor used to send: snake_case where the contract has camelCase.

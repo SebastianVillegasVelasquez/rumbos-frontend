@@ -6,7 +6,6 @@ import { esTrainer } from '../../i18n/trainer.es.ts'
 import { trainerApi } from './api.ts'
 import { dueWords, reviewReducer, startReview } from './reviewReducer.ts'
 import { TrainerCard } from './TrainerCard.tsx'
-import { newAttemptId } from './useSession.ts'
 import type { SavedWord } from './types.ts'
 
 const text = esTrainer
@@ -144,7 +143,7 @@ const ReviewCards = ({ cards, onBack }: { cards: SavedWord[]; onBack: () => void
     if (phase !== 'sending' || !pending) return
     let alive = true
     trainerApi
-      .review(pending.wordId, { attempt_id: pending.attemptId, knew: pending.knew })
+      .review(pending.wordId, { knew_it: pending.knew })
       .then(() => alive && dispatch({ type: 'saved' }))
       .catch(() => alive && dispatch({ type: 'failed' }))
     return () => {
@@ -193,18 +192,14 @@ const ReviewCards = ({ cards, onBack }: { cards: SavedWord[]; onBack: () => void
               <div className="flex flex-wrap gap-2">
                 <Button
                   disabled={phase !== 'card'}
-                  onClick={() =>
-                    dispatch({ type: 'answer', knew: true, attemptId: newAttemptId() })
-                  }
+                  onClick={() => dispatch({ type: 'answer', knew: true })}
                 >
                   {text.vocab.knew}
                 </Button>
                 <Button
                   variant="secondary"
                   disabled={phase !== 'card'}
-                  onClick={() =>
-                    dispatch({ type: 'answer', knew: false, attemptId: newAttemptId() })
-                  }
+                  onClick={() => dispatch({ type: 'answer', knew: false })}
                 >
                   {text.vocab.didNot}
                 </Button>

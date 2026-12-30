@@ -282,7 +282,6 @@ test.describe('practice trainer', () => {
     await stage(page).getByRole('button', { name: 'No la sabía' }).click()
     await expect(stage(page).getByText('Terminaste el repaso.')).toBeVisible()
     expect(server.practice.reviews.map((r) => r.knew)).toEqual([true, false])
-    expect(new Set(server.practice.reviews.map((r) => r.attempt)).size).toBe(2)
   })
 
   test('progress by skill and my vocabulary', async ({ page, context }) => {

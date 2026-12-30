@@ -9,8 +9,8 @@ import type {
   SessionSummary,
   StepResponse,
   TrainerProgress,
-  Vocabulary,
 } from './types.ts'
+import { readSavedWords } from './vocabularyWire.ts'
 
 // The practice endpoints of contract v2. A practice answer carries a client-made
 // attempt_id so a repeat returns the original response.
@@ -56,12 +56,16 @@ export const trainerApi = {
       await apiRequest<unknown>(`${BASE}/sessions/${sessionId}/finish`, { method: 'POST' }),
       'POST /trainer/sessions/{session_id}/finish'
     ),
-  vocabulary: () => apiRequest<Vocabulary>(`${BASE}/vocabulary`),
+  vocabulary: async () =>
+    checked(
+      'GET /trainer/vocabulary/saved',
+      readSavedWords
+    )(await apiRequest<unknown>(`${BASE}/vocabulary/saved`)),
   saveWord: (wordId: string) => apiRequest<void>(`${BASE}/vocabulary/${wordId}`, { method: 'PUT' }),
   removeWord: (wordId: string) =>
     apiRequest<void>(`${BASE}/vocabulary/${wordId}`, { method: 'DELETE' }),
-  review: (wordId: string, body: { attempt_id: string; knew: boolean }) =>
-    apiRequest<{ box: number; due_at: string }>(`${BASE}/vocabulary/${wordId}/review`, {
+  review: (wordId: string, body: { knew_it: boolean }) =>
+    apiRequest<unknown>(`${BASE}/vocabulary/${wordId}/review`, {
       method: 'POST',
       body,
     }),

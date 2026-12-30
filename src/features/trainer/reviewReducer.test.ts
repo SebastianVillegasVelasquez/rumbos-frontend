@@ -19,7 +19,7 @@ describe('vocabulary review', () => {
   })
 
   it('cannot answer before the translation is shown', () => {
-    const s = run([{ type: 'answer', knew: true, attemptId: 'x' }])
+    const s = run([{ type: 'answer', knew: true }])
     assert.equal(s.phase, 'card')
     assert.equal(s.pending, null)
   })
@@ -27,10 +27,10 @@ describe('vocabulary review', () => {
   it('walks the cards, counting the ones that were known', () => {
     const s = run([
       { type: 'reveal' },
-      { type: 'answer', knew: true, attemptId: '1' },
+      { type: 'answer', knew: true },
       { type: 'saved' },
       { type: 'reveal' },
-      { type: 'answer', knew: false, attemptId: '2' },
+      { type: 'answer', knew: false },
       { type: 'saved' },
     ])
     assert.equal(s.phase, 'done')
@@ -38,26 +38,22 @@ describe('vocabulary review', () => {
     assert.equal(s.index, 2)
   })
 
-  it('a failed save stays on the card and the retry keeps the same attempt id', () => {
-    let s = run([
-      { type: 'reveal' },
-      { type: 'answer', knew: true, attemptId: 'one' },
-      { type: 'failed' },
-    ])
+  it('a failed save stays on the card and the retry sends the same answer', () => {
+    let s = run([{ type: 'reveal' }, { type: 'answer', knew: true }, { type: 'failed' }])
     assert.equal(s.phase, 'error')
     assert.equal(s.index, 0)
     s = reviewReducer(s, { type: 'retry' })
     assert.equal(s.phase, 'sending')
-    assert.equal(s.pending?.attemptId, 'one')
+    assert.deepEqual(s.pending, { wordId: 'a', knew: true })
   })
 
   it('a second answer while sending is ignored', () => {
     const s = run([
       { type: 'reveal' },
-      { type: 'answer', knew: true, attemptId: 'one' },
-      { type: 'answer', knew: false, attemptId: 'two' },
+      { type: 'answer', knew: true },
+      { type: 'answer', knew: false },
     ])
-    assert.equal(s.pending?.attemptId, 'one')
+    assert.equal(s.pending?.knew, true)
   })
   it('only the words whose time has come are due', () => {
     const late = { ...card('late'), due_at: '2026-01-01T00:00:00Z' }
