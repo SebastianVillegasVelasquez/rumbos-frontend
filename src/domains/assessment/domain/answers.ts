@@ -1,4 +1,4 @@
-import type { AssessmentItem, ItemResponse, SectionPayload } from './types.ts'
+import type { AssessmentItem, ItemResponse, SectionPayload, WrittenAnswersItem } from './types.ts'
 
 // What an answer is, free of React: whether an item counts as answered, the word
 // counter of a written task, the pairing of a matching task and the numbering the
@@ -18,6 +18,17 @@ export const countWords = (value: string): number =>
     .trim()
     .split(/\s+/)
     .filter((token) => /[\p{L}\p{N}]/u.test(token)).length
+
+// What a written item asks for. The API sends an unset limit as null; an older one left it out.
+export const writtenLimits = (
+  item: Pick<WrittenAnswersItem, 'min_words' | 'max_words' | 'max_chars'>
+): { words: { min: number; max: number } | null; maxChars: number | null } => ({
+  words:
+    item.min_words != null && item.max_words != null
+      ? { min: item.min_words, max: item.max_words }
+      : null,
+  maxChars: item.max_chars ?? null,
+})
 
 const BLANK = /\{([A-Za-z0-9_]+)\}|_{6}/g
 

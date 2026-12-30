@@ -12,6 +12,7 @@ import {
   unanswered,
   unpair,
   wordLimit,
+  writtenLimits,
 } from './answers.ts'
 import type { AssessmentItem, SectionPayload, TemplateTextItem } from './types.ts'
 
@@ -65,6 +66,20 @@ describe('words', () => {
       }),
       7
     )
+  })
+})
+
+describe('the limits of a written item', () => {
+  it('takes null, as the API sends it, for no limit', () => {
+    const none = { words: null, maxChars: null }
+    assert.deepEqual(writtenLimits({ min_words: null, max_words: null, max_chars: null }), none)
+    assert.deepEqual(writtenLimits({}), none)
+  })
+  it('keeps the ones the form sets', () => {
+    assert.deepEqual(writtenLimits({ min_words: 120, max_words: 160, max_chars: 1500 }), {
+      words: { min: 120, max: 160 },
+      maxChars: 1500,
+    })
   })
 })
 
