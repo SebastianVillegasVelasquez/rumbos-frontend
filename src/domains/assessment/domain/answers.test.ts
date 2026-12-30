@@ -13,7 +13,7 @@ import {
   unpair,
   wordLimit,
 } from './answers.ts'
-import type { AssessmentItem, SectionPayload } from './types.ts'
+import type { AssessmentItem, SectionPayload, TemplateTextItem } from './types.ts'
 
 const mcq: AssessmentItem = {
   item_id: 'q1',
@@ -65,6 +65,30 @@ describe('words', () => {
       }),
       7
     )
+  })
+})
+
+describe('a template as the server sends it', () => {
+  const served: TemplateTextItem = {
+    item_id: 'w2',
+    type: 'template_text',
+    prompt: 'p',
+    template: 'Welcome to ______. I am a ______.',
+    min_words: 5,
+    max_words: 12,
+  }
+  it('has a field for every gap, named as the server reads it', () => {
+    assert.deepEqual(
+      splitTemplate(served.template).filter((p) => p.kind === 'blank'),
+      [
+        { kind: 'blank', value: 'b1' },
+        { kind: 'blank', value: 'b2' },
+      ]
+    )
+  })
+  it('is done once every gap is filled', () => {
+    assert.equal(itemStatus(served, { values: { b1: 'the inn' } }), 'partial')
+    assert.equal(itemStatus(served, { values: { b1: 'the inn', b2: 'guide' } }), 'done')
   })
 })
 
