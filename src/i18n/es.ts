@@ -639,12 +639,20 @@ export const es = {
       captions: 'Activa los subtítulos en el reproductor si los necesitas.',
     },
     html: { frameTitle: (title: string) => `Contenido: ${title}` },
+    // The box that draws a PDF, in the closing and in a document step.
+    pdfViewer: {
+      loading: 'Cargando el documento…',
+      page: (number: number, count: number) => `Página ${number} de ${count}`,
+      pages: (count: number) => (count === 1 ? '1 página' : `${count} páginas`),
+      smaller: 'Alejar el documento',
+      larger: 'Acercar el documento',
+    },
     pdf: {
       pages: (count: number) => (count === 1 ? '1 página' : `${count} páginas`),
       open: 'Abrir documento',
       download: 'Descargar',
       viewerTitle: (title: string) => `Documento: ${title}`,
-      touchHint: 'En este dispositivo el documento se lee mejor en una pestaña nueva.',
+      failed: 'No pudimos mostrar el documento aquí. Descárgalo para verlo.',
       unavailable: 'Este documento no está disponible ahora. Puedes continuar.',
     },
     quiz: {

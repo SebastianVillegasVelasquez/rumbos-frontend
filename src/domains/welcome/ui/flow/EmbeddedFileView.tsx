@@ -3,13 +3,13 @@ import { Download } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
 import { checkEmbeddedFile, downloadName, type EmbeddedFile } from '../../../embed/index.ts'
+import { LazyPdfPages } from './LazyPdfPages.tsx'
 
 const text = es.flow.activity.embed
 
 // The file of a Moodle resource, shown inside the closing sheet (contract v5.15). The host handed
 // over bytes, not an address: they become a `blob:` address of this page, which is revoked when
-// the view goes away. A PDF goes in an <object> whose own content is the way out for a screen
-// that cannot show it; audio and images use their own elements. Nothing here is HTML from the
+// the view goes away. A PDF is drawn by the app (PdfPages); audio and images use their own elements. Nothing here is HTML from the
 // file: the name is only ever a text node or a download name.
 interface EmbeddedFileViewProps {
   file: EmbeddedFile
@@ -54,14 +54,7 @@ export const EmbeddedFileView = ({ file, title, onShown }: EmbeddedFileViewProps
   return (
     <div className="flex w-full flex-col items-stretch gap-3" data-embedded-kind={kind}>
       {kind === 'pdf' && (
-        <object
-          data={url}
-          type="application/pdf"
-          aria-label={text.pdfTitle(title)}
-          className="border-soft h-[55vh] min-h-64 w-full rounded-md bg-surface-muted"
-        >
-          <p className="p-3 text-sm text-ink-soft">{text.pdfFallback}</p>
-        </object>
+        <LazyPdfPages source={file.data} label={text.pdfTitle(title)} fallback={text.pdfFallback} />
       )}
       {kind === 'audio' && (
         <audio controls preload="metadata" src={url} aria-label={text.audioLabel(title)}>

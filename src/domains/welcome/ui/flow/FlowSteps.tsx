@@ -54,6 +54,7 @@ import {
 import { quizStepView } from '../../domain/quizStepView.ts'
 import { PreviewActivity } from './PreviewActivity.tsx'
 import { createQuizWatcher, gateFromView, quizAvailability } from '../../application/quizWatcher.ts'
+import { LazyPdfPages } from './LazyPdfPages.tsx'
 
 const text = es.flow
 
@@ -237,13 +238,6 @@ export const StepHtml = ({ step, state, dispatch }: StepContext & { step: Welcom
 
 // ---- pdf -------------------------------------------------------------------------
 
-// Embedded viewers often show only the first page on touch devices (iOS), and
-// some browsers have none: lead with the buttons there.
-const inlinePdfSupported = (): boolean =>
-  typeof navigator !== 'undefined' &&
-  (navigator as Navigator & { pdfViewerEnabled?: boolean }).pdfViewerEnabled === true &&
-  !(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)
-
 export const StepPdf = ({
   step,
   document: doc,
@@ -263,7 +257,6 @@ export const StepPdf = ({
     )
   }
   const url = resolveImageUrl(doc.url)
-  const inline = inlinePdfSupported()
   return (
     <div className="flex flex-col gap-4 pt-4">
       <p className="px-[var(--flow-pad)] text-sm font-semibold text-ink-soft">
@@ -288,16 +281,13 @@ export const StepPdf = ({
           {text.pdf.download}
         </a>
       </div>
-      {inline ? (
-        <iframe
-          title={text.pdf.viewerTitle(doc.title)}
-          src={url}
-          referrerPolicy="no-referrer"
-          className="flow-frame"
+      <div className="px-[var(--flow-pad)]">
+        <LazyPdfPages
+          source={url}
+          label={text.pdf.viewerTitle(doc.title)}
+          fallback={text.pdf.failed}
         />
-      ) : (
-        <p className="px-[var(--flow-pad)] text-sm text-ink-soft">{text.pdf.touchHint}</p>
-      )}
+      </div>
       {step.ack && (
         <div className="px-[var(--flow-pad)] pb-[var(--flow-pad)]">
           <AckCheckbox
