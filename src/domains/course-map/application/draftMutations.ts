@@ -10,6 +10,7 @@ import {
   patchBubbleInCache,
   removeBubbleFromCache,
   replaceDraft,
+  serverBubbleVersion,
 } from './draftCache.ts'
 import { courseMapKeys, publishedKeys } from './queryKeys.ts'
 import { getWriteQueue } from './writeQueues.ts'
@@ -122,7 +123,7 @@ export const useDeleteBubble = (courseMapId: string) => {
       getWriteQueue(courseMapId).enqueue<void>({
         target: `bubble:${bubbleId}`,
         run: async () => {
-          const version = await currentBubbleVersion(queryClient, courseMapId, bubbleId)
+          const version = await serverBubbleVersion(courseMapId, bubbleId)
           await courseMapApi.deleteBubble(courseMapId, bubbleId, version)
         },
       }),
