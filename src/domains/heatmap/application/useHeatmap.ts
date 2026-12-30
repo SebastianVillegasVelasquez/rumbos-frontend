@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { useHostStats } from '../../../features/embed/hostStats.ts'
+import { useHostStats } from '../../embed/index.ts'
 import { createStatsController } from './statsController.ts'
 
 // Owns the heat map's request cycle while it is mounted. Mounting it asks the

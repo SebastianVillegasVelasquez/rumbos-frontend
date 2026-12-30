@@ -1,4 +1,4 @@
-import { legacyFieldProblems } from '../features/course-map/data/appearanceWire.ts'
+import { legacyFieldProblems } from '../domains/course-map/domain/appearanceWire.ts'
 import { trainerSettingsErrors, trainerSettingsWarnings } from './mockTrainerSettings.ts'
 import { ApiError, hasAuthHooks } from '../shared/api/client.ts'
 import { mockFeatures, mockLaunch, mockMe, withMockAuth } from './mockAuth.ts'
@@ -20,11 +20,11 @@ import { canonicalJson, sha256Hex } from '../shared/canonicalJson.ts'
 import {
   DESCRIPTION3D_MAX_LENGTH,
   TITLE3D_MAX_LENGTH,
-} from '../features/course-map/data/view3dLimits.ts'
+} from '../domains/course-map/domain/view3dLimits.ts'
 import { DEFAULT_BACKGROUND_URL } from '../assets/backgrounds/index.ts'
 import { DEMO_CLOSING, DEMO_WELCOME } from './mockDemoWelcome.ts'
-import { validateWelcome } from '../features/welcome/welcome.ts'
-import { validateFlow } from '../features/welcome/flow/flowSteps.ts'
+import { validateWelcome } from '../domains/welcome/domain/welcome.ts'
+import { validateFlow } from '../domains/welcome/domain/flowSteps.ts'
 import { inspectPdf } from './pdfInspect.ts'
 import type { CourseMapApi } from '../shared/api/courseMapApi.ts'
 import type { Warning } from '../shared/model/api.ts'

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { replaceEqualDeep } from '@tanstack/react-query'
-import { serializeAppearance } from '../features/course-map/data/appearanceWire.ts'
+import { serializeAppearance } from '../domains/course-map/domain/appearanceWire.ts'
 import { canonicalJson, sameJson, sha256Hex } from './canonicalJson.ts'
 import type { MapSettings } from './model/maps.ts'
 

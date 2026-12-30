@@ -1,4 +1,7 @@
-import { JOURNEY_PLACEHOLDERS, type JourneyBlock } from '../features/assessment/journeyTexts.ts'
+import {
+  JOURNEY_PLACEHOLDERS,
+  type JourneyBlock,
+} from '../domains/assessment/domain/journeyTexts.ts'
 import type { MapSettings } from '../shared/model/maps.ts'
 
 // The mock backend's answer to the trainer half of PUT /appearance, shaped like the

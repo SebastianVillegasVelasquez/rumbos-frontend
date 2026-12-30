@@ -1,25 +1,25 @@
 import { useMemo } from 'react'
 import { useQueries, type QueryClient, type UseQueryResult } from '@tanstack/react-query'
-import { fetchDraftConsistently } from '../../features/course-map/data/draftCache.ts'
-import { courseMapKeys } from '../../features/course-map/data/queryKeys.ts'
-import { retryTransient } from '../../shared/api/retry.ts'
-import { useCourseMapsByCourse } from '../../features/course-map/data/queries.ts'
-import type { CourseMapDetail } from '../../shared/model/maps.ts'
-import type { Activity, ResolvedCourseMap } from '../../shared/model/moodle.ts'
-import type {
-  MoodleState,
-  MoodleStateParams,
-} from '../../features/course-map/moodle/moodleState.ts'
-import { useEmbed } from '../../features/embed/EmbedContext.ts'
 import {
+  fetchDraftConsistently,
+  courseMapKeys,
+  useCourseMapsByCourse,
+  type MoodleState,
+  type MoodleStateParams,
+} from '../../domains/course-map/index.ts'
+import {
+  useEmbed,
   NOT_PLACED,
   applyHostStatus,
   indexCourseState,
   resolveHostBubbles,
   toActivity,
   type Placement,
-} from '../../features/embed/hostDerivation.ts'
-import { useHostState } from '../../features/embed/hostState.ts'
+  useHostState,
+} from '../../domains/embed/index.ts'
+import { retryTransient } from '../../shared/api/retry.ts'
+import type { CourseMapDetail } from '../../shared/model/maps.ts'
+import type { Activity, ResolvedCourseMap } from '../../shared/model/moodle.ts'
 
 // A module-level combine keeps the result stable until some level's data
 // actually changes.

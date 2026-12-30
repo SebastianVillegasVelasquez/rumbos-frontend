@@ -4,10 +4,9 @@ import { Button, IconButton } from '../../../components/ui/Button.tsx'
 import { Select } from '../../../components/ui/Select.tsx'
 import { announce } from '../../../components/ui/announce.ts'
 import { es } from '../../../i18n/es.ts'
-import type { BubbleHeat } from '../../../features/course-map/types/course-props.types.ts'
-import { useEmbed } from '../../../features/embed/EmbedContext.ts'
-import type { CourseStats } from '../../../features/embed/protocol.ts'
-import { HEAT_STOPS } from '../../../features/course-map/heatScale.ts'
+import type { BubbleHeat } from '../../course-map/index.ts'
+import { useEmbed, type CourseStats } from '../../embed/index.ts'
+import { HEAT_STOPS } from '../../course-map/index.ts'
 import {
   buildHeatRows,
   computeInsights,

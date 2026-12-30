@@ -5,15 +5,15 @@ import {
   REPORT_NOTE_MAX,
   reportText,
   sendReport,
-} from '../features/assessment/api.ts'
-import { setJourneyTextField } from '../features/assessment/journeyTexts.ts'
-import { setPolicy, setRules } from '../features/assessment/editor/trainingForm.ts'
+} from '../domains/assessment/infrastructure/api.ts'
+import { setJourneyTextField } from '../domains/assessment/domain/journeyTexts.ts'
+import { setPolicy, setRules } from '../domains/assessment/domain/trainingForm.ts'
 import { realCourseMapApi } from '../shared/api/courseMapApi.ts'
 import type { AppearanceUpdate, MapSettings } from '../shared/model/maps.ts'
 import { trainerApi } from '../domains/trainer/infrastructure/api.ts'
 import { practiceExamples } from '../domains/trainer/fixtures/practiceExamples.ts'
-import { createStep } from '../features/welcome/editor/flowEdit.ts'
-import { serializeAppearance } from '../features/course-map/data/appearanceWire.ts'
+import { createStep } from '../domains/welcome/domain/flowEdit.ts'
+import { serializeAppearance } from '../domains/course-map/domain/appearanceWire.ts'
 import { esAssessment } from '../i18n/assessment.es.ts'
 import { check, requestSchema, SPEC_PATH, specPresent } from './openapiSchema.ts'
 

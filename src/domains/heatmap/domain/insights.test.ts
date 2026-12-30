@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { CourseStats } from '../../../features/embed/protocol.ts'
-import {
-  HEAT_STOPS,
-  heatBin,
-  heatColor,
-  heatTextColor,
-} from '../../../features/course-map/heatScale.ts'
+import type { CourseStats } from '../../embed/domain/protocol.ts'
+import { HEAT_STOPS, heatBin, heatColor, heatTextColor } from '../../course-map/domain/heatScale.ts'
 import { buildHeatRows, computeInsights, minutesSince, percent } from './insights.ts'
 
 const stats = (

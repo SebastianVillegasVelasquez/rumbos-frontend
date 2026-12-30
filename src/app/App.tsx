@@ -1,12 +1,5 @@
 import { useActiveTheme, useBrandName, useThemeSlot, deriveTheme } from '../domains/theme/index.ts'
-import {
-  EditorShell,
-  type RailItem,
-  ScrollRegion,
-  ActivitySidebar,
-  PublicationBar,
-  TransferMenu,
-} from '../domains/editor-shell/ui/index.ts'
+import { EditorShell, type RailItem, ScrollRegion } from '../domains/editor-shell/ui/index.ts'
 import {
   readFullscreenOnOpen,
   readSection,
@@ -68,7 +61,105 @@ import { useResume, readResume } from '../domains/hud/index.ts'
 import { LazyAudioControl } from '../domains/audio/ui/index.ts'
 import type { AudioTrack } from '../domains/audio/index.ts'
 import { Wordmark } from '../domains/theme/ui/index.ts'
-import { themePath as themedPath, themeSkins } from '../features/course-map/themeSkins.ts'
+import {
+  type BubbleHeat,
+  themePath as themedPath,
+  themeSkins,
+  publishBubbleLayout,
+  rememberCourseMap,
+  ACTIVITY_OPEN_MODE,
+  createActivityOpener,
+  isSafeActivityUrl,
+  useCourseMap,
+  useCourseMapsByCourse,
+  useCreateBubble,
+  usePendingActivityIds,
+  usePublishedCourseMap,
+  usePublishedMapsByCourse,
+  useSkins,
+  useDeleteBubble,
+  useUpdateBubble,
+  isWriteDiscarded,
+  progressCounts,
+  continueTarget,
+  useCompletionNotices,
+  draftToRenderable,
+  publishedToRenderable,
+  useBackendMoodleState,
+  MoodleStateContext,
+  canConfigureCompletion,
+  completionNotices,
+} from '../domains/course-map/index.ts'
+import {
+  ActivityModal,
+  ActivitiesOverviewBody,
+  MapsHome,
+  CourseLevels,
+  WriteSyncHost,
+  LazyBackgroundPicker,
+  useImageSize,
+  useChangeBackground,
+  type MapCanvasControls,
+  LazyMapCanvas,
+  LazyActivitySidebar,
+  LazyPublicationBar,
+} from '../domains/course-map/ui/index.ts'
+import {
+  useKeepStageThroughTab,
+  preferredAspectRatio,
+  useHostCourseName,
+  useEmbed,
+  useHostCompletionEnabled,
+  useHostSupportsActivitySettings,
+  getHostTour,
+  useHostBrujulaAvailable,
+  useHostTutorAvailable,
+  RESERVED_CORNER_PX,
+  getHostFullscreen,
+  useHostFullscreen,
+  useFullscreenEntry,
+  useKeepStageThroughVideo,
+} from '../domains/embed/index.ts'
+import { LazyWelcomeCurtain, LazyWelcomeFlow, LazyBagDialog } from '../domains/welcome/ui/index.ts'
+import {
+  closingStepsFor,
+  closingFlowStateOf,
+  closingPlaceOf,
+  requiredContentDone,
+  entriesToOpenWith,
+  type ClosingFlowState,
+  useClosingProgress,
+  initialSim,
+  simAllDone,
+  simAttempt,
+  simCheckin,
+  simLastFailure,
+  simRulesOf,
+  simStatus,
+  simWelcomeDone,
+  simWelcomeSteps,
+  type SimState,
+  failureText,
+  routeInstructionsText,
+  markScreenSeen,
+  wasScreenSeen,
+  type JourneyScreen,
+  CLOSING_STATUS_KEY,
+  useClosingChecks,
+  useClosingStatus,
+} from '../domains/assessment/index.ts'
+import {
+  useCertificateCmids,
+  type FlowSimulation,
+  useWelcome,
+  welcomeTitle,
+} from '../domains/welcome/index.ts'
+import {
+  JourneySimulator,
+  ClosingCard,
+  JourneyOverlay,
+  RouteCard,
+} from '../domains/assessment/ui/index.ts'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Suspense,
@@ -91,118 +182,17 @@ import {
   RefreshCw,
   Flame,
 } from 'lucide-react'
-import { ActivityModal } from '../features/course-map/components/ActivityModal.tsx'
-import { ActivitiesOverviewBody } from '../features/course-map/components/ActivitiesOverview.tsx'
-import { useKeepStageThroughTab } from '../features/embed/useKeepStageThroughTab.ts'
-import { MapsHome } from '../features/course-map/components/MapsHome.tsx'
-import { CourseLevels } from '../features/course-map/components/CourseLevels.tsx'
-import { publishBubbleLayout } from '../features/course-map/bubbleLayout.ts'
-import { WriteSyncHost } from '../features/course-map/components/WriteSyncHost.tsx'
-import { LazyBackgroundPicker } from '../features/course-map/components/background/LazyBackgroundPicker.tsx'
-import { useImageSize } from '../features/course-map/components/background/useImageSize.ts'
-import { preferredAspectRatio } from '../features/embed/preferredSize.ts'
 import { isContentBubble, type Content } from '../shared/model/content.ts'
-import { useChangeBackground } from '../features/course-map/components/background/useChangeBackground.ts'
-import { rememberCourseMap } from '../features/course-map/data/recentMaps.ts'
-import {
-  ACTIVITY_OPEN_MODE,
-  createActivityOpener,
-  isSafeActivityUrl,
-} from '../features/course-map/activityOpener.ts'
-import {
-  useCourseMap,
-  useCourseMapsByCourse,
-  useCreateBubble,
-  usePendingActivityIds,
-  usePublishedCourseMap,
-  usePublishedMapsByCourse,
-  useSkins,
-} from '../features/course-map/data/queries.ts'
-import { useDeleteBubble, useUpdateBubble } from '../features/course-map/data/draftMutations.ts'
-import { isWriteDiscarded } from '../features/course-map/data/writeQueue.ts'
 import { ApiError, isPreconditionRequired, isUnreachable } from '../shared/api/client.ts'
-import { progressCounts } from '../features/course-map/progress.ts'
-import { useHostCourseName } from '../features/embed/hostCourse.ts'
-import { LazyWelcomeCurtain } from '../features/welcome/LazyWelcomeCurtain.tsx'
-import { LazyWelcomeFlow } from '../features/welcome/flow/LazyWelcomeFlow.tsx'
-import { closingStepsFor } from '../features/assessment/closingJourney.ts'
-import { useCertificateCmids } from '../features/welcome/flow/useCertificates.ts'
-import {
-  closingFlowStateOf,
-  closingPlaceOf,
-  requiredContentDone,
-  entriesToOpenWith,
-  type ClosingFlowState,
-} from '../features/assessment/closingResume.ts'
-import { useClosingProgress } from '../features/assessment/useClosingProgress.ts'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.tsx'
-import { LazyBagDialog } from '../features/welcome/flow/LazyBagDialog.tsx'
-import { JourneySimulator } from '../features/assessment/JourneySimulator.tsx'
-import {
-  initialSim,
-  simAllDone,
-  simAttempt,
-  simCheckin,
-  simLastFailure,
-  simRulesOf,
-  simStatus,
-  simWelcomeDone,
-  simWelcomeSteps,
-  type SimState,
-} from '../features/assessment/journeySimulation.ts'
 import { esCongratulations } from '../i18n/congratulations.es.ts'
-import type { FlowSimulation } from '../features/welcome/flow/flowSimulation.ts'
-import { ClosingCard, JourneyOverlay, RouteCard } from '../features/assessment/LazyJourney.tsx'
-import { failureText, routeInstructionsText } from '../features/assessment/journeyTexts.ts'
-import {
-  markScreenSeen,
-  wasScreenSeen,
-  type JourneyScreen,
-} from '../features/assessment/journeyScreens.ts'
-import {
-  CLOSING_STATUS_KEY,
-  useClosingChecks,
-  useClosingStatus,
-} from '../features/assessment/useClosingStatus.ts'
-import { useWelcome } from '../features/welcome/useWelcome.ts'
-import { welcomeTitle } from '../features/welcome/welcome.ts'
 import { focusHudControl } from '../shared/hud/ids.ts'
 import { viewerStorage } from '../shared/viewerStorage.ts'
-import { continueTarget } from '../features/course-map/continueTarget.ts'
-import { useCompletionNotices } from '../features/course-map/useCompletionNotices.ts'
-import { draftToRenderable, publishedToRenderable } from '../features/course-map/renderable.ts'
-import type {
-  BubbleHeat,
-  MapCanvasControls,
-} from '../features/course-map/types/course-props.types.ts'
 import type { RenderableBubble, RenderableBubble as Bubble } from '../shared/model/bubbles.ts'
 import type { MapInitialView, MapSettings } from '../shared/model/maps.ts'
 import type { Activity, ResolvedBubble } from '../shared/model/moodle.ts'
 import type { WelcomeStep } from '../shared/model/welcome.ts'
-import { useBackendMoodleState } from '../features/course-map/moodle/backendMoodleState.ts'
-import { MoodleStateContext } from '../features/course-map/moodle/moodleState.ts'
-import { useEmbed } from '../features/embed/EmbedContext.ts'
-import {
-  canConfigureCompletion,
-  completionNotices,
-} from '../features/course-map/completionNotices.ts'
-import {
-  useHostCompletionEnabled,
-  useHostSupportsActivitySettings,
-} from '../features/embed/hostState.ts'
-import {
-  getHostTour,
-  useHostBrujulaAvailable,
-  useHostTutorAvailable,
-} from '../features/embed/hostCapabilities.ts'
 import { useHostOverlayOpen } from '../shared/hostOverlay.ts'
-import {
-  RESERVED_CORNER_PX,
-  getHostFullscreen,
-  useHostFullscreen,
-} from '../features/embed/hostFullscreen.ts'
-import { useFullscreenEntry } from '../features/embed/useFullscreenEntry.ts'
-import { useKeepStageThroughVideo } from '../features/embed/useKeepStageThroughVideo.ts'
 import { useRoute, type Route } from '../hooks/useRoute.ts'
 import { Button, IconButton } from '../components/ui/Button.tsx'
 import { SegmentedControl } from '../components/ui/SegmentedControl.tsx'
@@ -211,6 +201,7 @@ import { useToast } from '../components/ui/toastContext.ts'
 import { es } from '../i18n/es.ts'
 import { isDataSaverActive } from '../fx/dataSaverStore.ts'
 import { FpsMeter } from '../fx/FpsMeter.tsx'
+import { LazyTransferMenu } from '../domains/transfer/ui/index.ts'
 import { isFpsDebugEnabled } from '../fx/debug.ts'
 
 // Edición: the draft, editable. Vista previa (sin guardar): the draft shown as a
@@ -226,11 +217,6 @@ const initialViewMode = (): ViewMode => {
   return view === 'published' || view === '3d' ? 'published' : 'edit'
 }
 
-// Konva (and its React bindings) is only needed once a map is actually open,
-// so it's kept out of the "Mis mapas" home bundle.
-const MapCanvas = lazy(() =>
-  import('../features/course-map/components/MapCanvas.tsx').then((m) => ({ default: m.MapCanvas }))
-)
 // Also Konva-heavy (skin previews render through the same BubbleVisual/Stage
 // machinery as the canvas), so it's lazy for the same reason.
 const AppearanceStudio = lazy(() =>
@@ -1252,7 +1238,7 @@ export function AppShell() {
           </p>
         }
       >
-        <MapCanvas
+        <LazyMapCanvas
           backgroundUrl={resolveImageUrl(renderable.imageUrl)}
           ariaLabel={
             progress.nothingTracked
@@ -1411,7 +1397,7 @@ export function AppShell() {
             onViewModeChange={setViewMode}
             transferMenu={
               isEditor ? (
-                <TransferMenu
+                <LazyTransferMenu
                   moodleCourseId={route.moodleCourseId}
                   onOpenLevel={(id) => navigate({ name: 'map', mapId: id })}
                 />
@@ -1770,7 +1756,7 @@ export function AppShell() {
   const sectionPanels = {
     activities: (
       <ScrollRegion memoryKey="activities" active={section === 'activities'} className="p-3 sm:p-4">
-        <ActivitySidebar
+        <LazyActivitySidebar
           {...sidebarProps}
           onPlace={placeFromList}
           className="flex min-w-0 flex-col"
@@ -1781,7 +1767,7 @@ export function AppShell() {
       moodleCourseId !== null ? (
         <ScrollRegion memoryKey="levels" active={section === 'levels'} className="p-3 sm:p-4">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <TransferMenu moodleCourseId={moodleCourseId} onOpenLevel={openLevel} />
+            <LazyTransferMenu moodleCourseId={moodleCourseId} onOpenLevel={openLevel} />
           </div>
           <CourseLevels
             embedded
@@ -1882,7 +1868,7 @@ export function AppShell() {
           onViewModeChange={setViewMode}
           publication={
             courseMapId ? (
-              <PublicationBar
+              <LazyPublicationBar
                 courseMapId={courseMapId}
                 isSaving={isSaving}
                 menuExtra={

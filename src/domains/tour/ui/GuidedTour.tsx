@@ -9,17 +9,17 @@ import {
 } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import { FALLBACK_SKIN } from '../../../features/course-map/resolveSkin.ts'
-import type { VisualState } from '../../../features/course-map/visualState.ts'
+import {
+  FALLBACK_SKIN,
+  type VisualState,
+  getBubbleLayout,
+  pickSpot,
+  useBubbleLayout,
+} from '../../course-map/index.ts'
 import { useHostOverlayOpen } from '../../../shared/hostOverlay.ts'
 import { setCoachTarget } from '../../../shared/hud/coachTarget.ts'
 import { HUD_MENU_BUTTON_ID, focusHudControl } from '../../../shared/hud/ids.ts'
 import { GAP, GUTTER, TOUCH_TARGET } from '../../../shared/hud/metrics.ts'
-import {
-  getBubbleLayout,
-  pickSpot,
-  useBubbleLayout,
-} from '../../../features/course-map/bubbleLayout.ts'
 import { placeCard, type Rect } from '../domain/cardPlacement.ts'
 import { setTourControl, useTourRequests } from '../application/tourControl.ts'
 import { rememberTour, shouldShowTour, type TourMemory } from '../infrastructure/tourMemory.ts'

@@ -5,15 +5,15 @@ import { Select } from '../../../../components/ui/Select.tsx'
 import { es } from '../../../../i18n/es.ts'
 import { getScene3d } from '../../../../scenes3d/registry.ts'
 import { ApiError } from '../../../../shared/api/client.ts'
-import { useUpdateView3d } from '../../../../features/course-map/data/draftMutations.ts'
-import { useView3dScenes } from '../../../../features/course-map/data/queries.ts'
-import type { CourseMapRead } from '../../../../shared/model/maps.ts'
-import type { Activity } from '../../../../shared/model/moodle.ts'
 import {
+  useUpdateView3d,
+  useView3dScenes,
   DESCRIPTION3D_MAX_LENGTH,
   TITLE3D_MAX_LENGTH,
-} from '../../../../features/course-map/data/view3dLimits.ts'
-import { isWriteDiscarded } from '../../../../features/course-map/data/writeQueue.ts'
+  isWriteDiscarded,
+} from '../../../course-map/index.ts'
+import type { CourseMapRead } from '../../../../shared/model/maps.ts'
+import type { Activity } from '../../../../shared/model/moodle.ts'
 import {
   asView3dErrorCode,
   autoAssign,

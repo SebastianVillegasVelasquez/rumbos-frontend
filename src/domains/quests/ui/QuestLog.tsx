@@ -17,8 +17,7 @@ import {
 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import type { ProgressCounts } from '../../../features/course-map/progress.ts'
-import type { VisualState } from '../../../features/course-map/visualState.ts'
+import type { ProgressCounts, VisualState } from '../../course-map/index.ts'
 import { CORNER, GAP, GUTTER, TOUCH_TARGET } from '../../../shared/hud/metrics.ts'
 import { QUEST_GROUP_ORDER, type QuestEntry, type QuestGroup } from '../domain/questEntries.ts'
 

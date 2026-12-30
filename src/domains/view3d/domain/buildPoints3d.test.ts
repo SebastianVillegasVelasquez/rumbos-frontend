@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { buildPoints3d, pinStateFor } from './buildPoints3d.ts'
-import type { RenderableMap } from '../../../features/course-map/renderable.ts'
+import type { RenderableMap } from '../../course-map/domain/renderable.ts'
 import type { RenderableBubble } from '../../../shared/model/bubbles.ts'
 import type { Activity, ResolvedCourseMap } from '../../../shared/model/moodle.ts'
 import type { View3d } from '../../../shared/model/view3d.ts'

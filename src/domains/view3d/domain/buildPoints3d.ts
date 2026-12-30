@@ -1,14 +1,14 @@
-import type { RenderableMap } from '../../../features/course-map/renderable.ts'
-import type { ResolvedCourseMap } from '../../../shared/model/moodle.ts'
-import type { LocalizedText3d, View3d } from '../../../shared/model/view3d.ts'
 import {
+  type RenderableMap,
   deriveVisualState,
   nextIncompleteSequence,
   type MapView,
   type VisualState,
-} from '../../../features/course-map/visualState.ts'
+  countsTowardProgress,
+} from '../../course-map/index.ts'
+import type { ResolvedCourseMap } from '../../../shared/model/moodle.ts'
+import type { LocalizedText3d, View3d } from '../../../shared/model/view3d.ts'
 import { isContentBubble } from '../../../shared/model/content.ts'
-import { countsTowardProgress } from '../../../features/course-map/progress.ts'
 import type { Locale3d, PinState, Point3D } from './protocol.ts'
 
 // The pin a student sees for each 2D visual state. A bubble in progress is

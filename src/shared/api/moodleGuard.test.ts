@@ -29,12 +29,12 @@ describe('guardMoodleBackendCall', () => {
 // and export dialogs, which skip the query when embedded. Everything else reads Moodle data
 // from the MoodleState the app gives it.
 const ALLOWED = new Set([
-  'features/course-map/data/queries.ts',
+  'domains/course-map/application/queries.ts',
   'shared/api/courseMapApi.ts',
   'mocks/mockCourseMapApi.ts',
   'mocks/mockAuth.ts',
-  'features/course-map/moodle/backendMoodleState.ts',
-  'features/course-map/components/CourseLevels.tsx',
+  'domains/course-map/application/backendMoodleState.ts',
+  'domains/course-map/ui/CourseLevels.tsx',
   'domains/transfer/application/useCourseTargets.ts',
 ])
 const FORBIDDEN =

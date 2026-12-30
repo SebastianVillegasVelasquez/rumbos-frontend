@@ -71,7 +71,7 @@ All clear AA (4.5:1) for text. Pink is decorative only by the existing rule.
   once after a token refresh, `ApiError`, status 0 = unreachable), `queries.ts` with TanStack
   Query, and a large mock (`mockCourseMapApi.ts`) switched by `VITE_USE_MOCK_API`.
 - **Settings**: `MapSettings` in `course-map/data/types.ts:86` with `welcome`, `audio`; the
-  editor tabs live in `features/welcome/editor/*`, `domains/audio/ui/editor/MusicTab.tsx`,
+  editor tabs live in `domains/welcome/ui/editor/*`, `domains/audio/ui/editor/MusicTab.tsx`,
   `domains/view3d/ui/editor/View3dTab.tsx`.
 - **Embed bundle budget**: `scripts/check-bundle-budget.mjs`, 350 KB gzipped, counts entry, html
   preloads and `EmbedRoot`, `App`, `MapCanvas` chunks with their static imports. Chunks behind a

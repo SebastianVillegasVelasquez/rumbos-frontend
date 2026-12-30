@@ -1,1 +1,1 @@
-export { TransferMenu } from './TransferMenu.tsx'
+export { LazyTransferMenu } from './LazyTransferMenu.tsx'

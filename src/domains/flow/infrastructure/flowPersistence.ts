@@ -1,5 +1,4 @@
-import type { FlowMethod } from '../../../features/embed/protocol.ts'
-import type { HostFlowProgress } from '../../../features/embed/hostFlow.ts'
+import type { FlowMethod, HostFlowProgress } from '../../embed/index.ts'
 import type { NewCompletion, ProgressEntry } from '../domain/flowReducer.ts'
 
 // Where the progress of the welcome flow lives. It is the host (Moodle) and

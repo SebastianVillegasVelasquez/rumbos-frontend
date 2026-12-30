@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { es } from '../i18n/es.ts'
 import { parseVideoInput } from '../domains/content/index.ts'
-import type { VideoProvider } from '../shared/model/content.ts'
 import {
   VIDEO_LOAD_TIMEOUT_MS,
   playerOrigin,
   playerUrl,
   subscribeMessages,
-} from '../features/welcome/videoPlayer.ts'
+} from '../domains/welcome/index.ts'
+import type { VideoProvider } from '../shared/model/content.ts'
 import { describeMessage, formatLog, pushLine, type ProbeLine } from './videoProbe.ts'
 
 const text = es.diag.probe

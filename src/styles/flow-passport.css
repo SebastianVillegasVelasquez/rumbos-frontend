@@ -1,4 +1,4 @@
-/* The closing flow's passport (features/welcome/flow/PassportStamp.tsx). It has its own paper
+/* The closing flow's passport (domains/welcome/ui/flow/PassportStamp.tsx). It has its own paper
    and ink colors, like a printed document, whatever the level theme is. */
 .passport-veil {
   position: fixed;

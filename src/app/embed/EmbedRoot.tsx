@@ -4,32 +4,34 @@ import { AppShell } from '../App.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import { ToastProvider } from '../../components/ui/Toast.tsx'
 import { es } from '../../i18n/es.ts'
-import { WriteSyncHost } from '../../features/course-map/components/WriteSyncHost.tsx'
-import { MoodleStateContext } from '../../features/course-map/moodle/moodleState.ts'
-import { EmbedErrorToasts } from '../../features/embed/EmbedErrorToasts.tsx'
-import { EmbedErrorBoundary } from '../../features/embed/EmbedErrorBoundary.tsx'
-import { EmbedContext, type EmbedContextValue } from '../../features/embed/EmbedContext.ts'
+import { WriteSyncHost } from '../../domains/course-map/ui/index.ts'
+import { MoodleStateContext } from '../../domains/course-map/index.ts'
 import {
+  EmbedErrorToasts,
+  EmbedErrorBoundary,
+  DisplayPrefsControls,
+} from '../../domains/embed/ui/index.ts'
+import {
+  EmbedContext,
+  type EmbedContextValue,
   createHostBridge,
   isEmbeddedInHost,
   parseHostOrigin,
   type HostBridge,
-} from '../../features/embed/hostBridge.ts'
-import { useHostMoodleState } from './hostMoodleState.ts'
-import { isHostOverlayOpen, subscribeHostOverlay } from '../../shared/hostOverlay.ts'
-import { getHostStateReceivedCount } from '../../features/embed/hostState.ts'
-import {
+  getHostStateReceivedCount,
   getActivityView,
   markActivityEmbedding,
   markActivityListLoading,
   markActivityOpening,
-} from '../../features/embed/hostActivities.ts'
-import { createHostReports } from '../../features/embed/hostReports.ts'
-import { createStateRequester } from '../../features/embed/stateRequester.ts'
-import type { EmbedErrorCode } from '../../features/embed/protocol.ts'
-import { DisplayPrefsControls } from '../../features/embed/DisplayPrefsControls.tsx'
-import { followHostDisplayPrefs } from '../../features/embed/displayPrefs.ts'
-import { createEmbedSession, type EmbedPhase } from '../../features/embed/session.ts'
+  createHostReports,
+  createStateRequester,
+  type EmbedErrorCode,
+  followHostDisplayPrefs,
+  createEmbedSession,
+  type EmbedPhase,
+} from '../../domains/embed/index.ts'
+import { useHostMoodleState } from './hostMoodleState.ts'
+import { isHostOverlayOpen, subscribeHostOverlay } from '../../shared/hostOverlay.ts'
 
 // Refreshing the host's CourseState: when the tab comes back into view, on a
 // gentle interval while it is visible, after the person returns from an

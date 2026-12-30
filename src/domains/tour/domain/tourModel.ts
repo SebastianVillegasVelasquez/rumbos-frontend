@@ -1,4 +1,4 @@
-import type { VisualState } from '../../../features/course-map/visualState.ts'
+import type { VisualState } from '../../course-map/index.ts'
 
 // The guided tour of the map: which steps there are for this map, in order. Pure, so a test
 // can check every combination. Each step either points at a control (found by its

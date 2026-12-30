@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { continueTarget } from '../../../features/course-map/continueTarget.ts'
+import { continueTarget } from '../../course-map/domain/continueTarget.ts'
 import type { RenderableBubble } from '../../../shared/model/bubbles.ts'
-import { progressCounts } from '../../../features/course-map/progress.ts'
-import { nextIncompleteSequence } from '../../../features/course-map/visualState.ts'
+import { progressCounts } from '../../course-map/domain/progress.ts'
+import { nextIncompleteSequence } from '../../course-map/domain/visualState.ts'
 import {
   applyHostStatus,
   indexCourseState,
   resolveHostBubbles,
-} from '../../../features/embed/hostDerivation.ts'
+} from '../../embed/domain/hostDerivation.ts'
 import { buildQuestEntries } from '../../quests/domain/questEntries.ts'
 
 const activity = (id: string, sequence: number, activityId: number): RenderableBubble => ({

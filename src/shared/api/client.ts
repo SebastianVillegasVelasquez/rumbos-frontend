@@ -5,7 +5,7 @@ export const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api/v1'
 export { ApiError }
 
 // Embed mode authenticates with a bearer token held in memory by the embed
-// session (see features/embed). Standalone never installs hooks, so its
+// session (see domains/embed). Standalone never installs hooks, so its
 // requests are unchanged and none of the embed code is loaded.
 export interface AuthHooks {
   getToken(): string | null

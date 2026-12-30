@@ -1,8 +1,4 @@
-import {
-  clearHostStats,
-  markStatsRequested,
-  markStatsSilent,
-} from '../../../features/embed/hostStats.ts'
+import { clearHostStats, markStatsRequested, markStatsSilent } from '../../embed/index.ts'
 
 // Asks the host for completion counts and notices when it never answers (a
 // plugin that predates contract v5.7 ignores the message). The numbers

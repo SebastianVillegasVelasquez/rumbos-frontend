@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { VisualState } from '../../../features/course-map/visualState.ts'
+import type { VisualState } from '../../course-map/domain/visualState.ts'
 import {
   buildTourSteps,
   initialTourState,

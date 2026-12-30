@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEmbed } from '../../../features/embed/EmbedContext.ts'
+import { useEmbed } from '../../embed/index.ts'
 import { courseMapApi } from '../../../shared/api/index.ts'
 import { retryTransient } from '../../../shared/api/retry.ts'
 import type { AuthMe } from '../../../shared/model/auth.ts'

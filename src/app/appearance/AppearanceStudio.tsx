@@ -4,6 +4,28 @@ import { SubNavLayout } from '../../domains/editor-shell/ui/index.ts'
 import { AUDIO_LIBRARY_PARAMS, MusicTab } from '../../domains/audio/ui/index.ts'
 import { View3dTab } from '../../domains/view3d/ui/index.ts'
 import { useAssets, resolveThumbUrl } from '../../domains/assets/index.ts'
+import { SkinStudio } from '../../domains/course-map/ui/index.ts'
+import { FlowTab } from '../../domains/welcome/ui/index.ts'
+import {
+  CongratulationsEditor,
+  JourneyTextsEditor,
+  TrainingTab,
+  SettingsIssuesList,
+  SettingsWarnings,
+} from '../../domains/assessment/ui/index.ts'
+import {
+  checkTrainingSettings,
+  issuesFromError,
+  useAssessmentForms,
+  useSettingsIssues,
+  trainingSupported,
+} from '../../domains/assessment/index.ts'
+import {
+  useReorderBubbles,
+  useUpdateAppearance,
+  useUpdateBubble,
+} from '../../domains/course-map/index.ts'
+import { useEmbed } from '../../domains/embed/index.ts'
 import { themeEs } from '../../i18n/theme.es.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Select } from '../../components/ui/Select.tsx'
@@ -11,32 +33,10 @@ import { ChevronUp, ChevronDown, Play, RotateCcw, Zap } from 'lucide-react'
 import { Button, IconButton } from '../../components/ui/Button.tsx'
 import { SegmentedControl } from '../../components/ui/SegmentedControl.tsx'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog.tsx'
-import { SkinStudio } from '../../features/course-map/components/SkinStudio.tsx'
-import { FlowTab } from '../../features/welcome/editor/FlowTab.tsx'
 import { describeSaveFailure } from './appearanceErrors.ts'
-import { CongratulationsEditor } from '../../features/assessment/editor/CongratulationsEditor.tsx'
-import { JourneyTextsEditor } from '../../features/assessment/editor/JourneyTextsEditor.tsx'
-import { TrainingTab } from '../../features/assessment/editor/TrainingTab.tsx'
-import {
-  SettingsIssuesList,
-  SettingsWarnings,
-} from '../../features/assessment/editor/SettingsIssues.tsx'
-import {
-  checkTrainingSettings,
-  issuesFromError,
-} from '../../features/assessment/editor/settingsIssues.ts'
-import { useAssessmentForms } from '../../features/assessment/editor/useAssessmentForms.ts'
-import { useSettingsIssues } from '../../features/assessment/editor/useSettingsIssues.ts'
-import { trainingSupported } from '../../features/assessment/editor/trainingForm.ts'
 import { useAnimationQuality, type QualitySetting } from '../../fx/quality.ts'
 import { sameJson } from '../../shared/canonicalJson.ts'
-import { useReorderBubbles } from '../../features/course-map/data/queries.ts'
-import {
-  useUpdateAppearance,
-  useUpdateBubble,
-} from '../../features/course-map/data/draftMutations.ts'
 import { es } from '../../i18n/es.ts'
-import { useEmbed } from '../../features/embed/EmbedContext.ts'
 import type { Bubble } from '../../shared/model/bubbles.ts'
 import type {
   AmbientKind,
