@@ -200,6 +200,12 @@ export const walkOn = async (dialog: Locator, name: string | RegExp = /^(Continu
   }).toPass({ timeout: 30_000 })
 }
 
+// Past the last stop of a closing with keepsakes, the suitcase opens before the goal.
+export const reachGoal = async (dialog: Locator, name?: string | RegExp) => {
+  await walkOn(dialog, name)
+  await dialog.getByRole('button', { name: 'Llegar a la meta' }).click()
+}
+
 // Once a keepsake is complete its sheet offers the suitcase instead of the way forward.
 // Saves it when that happens, so the circle behind can be checked.
 export const settle = async (dialog: Locator) => {
