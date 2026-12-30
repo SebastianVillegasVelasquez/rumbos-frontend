@@ -2,24 +2,50 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { es } from '../../../../i18n/es.ts'
 import { burst } from '../../../../fx/confetti.ts'
+import { viewerStorage } from '../../../../shared/viewerStorage.ts'
 import { chime, FlowGameContext, useFlowGame } from '../../application/game.ts'
+import { flowPoints, readBonus, saveBonus, type Bonus } from '../../domain/flowPoints.ts'
 
-export const FlowGameProvider = ({ children }: { children: ReactNode }) => {
-  const [xp, setXp] = useState(0)
+export const FlowGameProvider = ({
+  stepKey,
+  paid,
+  remember,
+  children,
+}: {
+  // The step on screen: a bonus is its own.
+  stepKey: string
+  // The steps that already pay.
+  paid: ReadonlySet<string>
+  // False in a preview or a simulation: nothing is read or written.
+  remember: boolean
+  children: ReactNode
+}) => {
+  const [saved] = useState<Bonus>(() => (remember ? readBonus(viewerStorage()) : {}))
+  const [earned, setEarned] = useState<Bonus>({})
+  const xp = flowPoints(paid, saved, earned)
   const [sound, setSound] = useState(false)
-  const reward = useCallback(
-    (points: number, from: Element) => {
-      setXp((value) => value + points)
+  const celebrate = useCallback(
+    (from: Element) => {
       burst(from)
       if (sound) chime([523, 659, 784])
     },
     [sound]
   )
+  const reward = (points: number, from: Element) => {
+    const total = (earned[stepKey] ?? 0) + points
+    setEarned({ ...earned, [stepKey]: total })
+    if (remember) saveBonus(viewerStorage(), stepKey, total)
+    celebrate(from)
+  }
   const toggleSound = () => {
     if (!sound) chime([660])
     setSound(!sound)
   }
-  return <FlowGameContext value={{ xp, sound, toggleSound, reward }}>{children}</FlowGameContext>
+  return (
+    <FlowGameContext value={{ xp, sound, toggleSound, celebrate, reward }}>
+      {children}
+    </FlowGameContext>
+  )
 }
 
 // Points and sound, for the flow's header.

@@ -1,12 +1,14 @@
 import { createContext, useContext } from 'react'
 
-// The playful side of a flow: points and optional sound for this visit only.
-// Nothing here is saved, and no progress depends on it.
+// The playful side of a flow: points (see flowPoints.ts) and optional sound. No progress
+// depends on it.
 export interface FlowGame {
   xp: number
   sound: boolean
   toggleSound: () => void
-  // Adds points and celebrates from the element that earned them.
+  // Celebrates from an element. A step done pays by itself.
+  celebrate: (from: Element) => void
+  // Adds a bonus to the current step and celebrates it.
   reward: (points: number, from: Element) => void
 }
 
@@ -14,6 +16,7 @@ export const FlowGameContext = createContext<FlowGame>({
   xp: 0,
   sound: false,
   toggleSound: () => {},
+  celebrate: () => {},
   reward: () => {},
 })
 

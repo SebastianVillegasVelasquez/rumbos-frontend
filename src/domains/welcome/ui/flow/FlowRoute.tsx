@@ -36,15 +36,15 @@ export const FlowRoute = ({
   const segments = stepperSegments(state)
   const total = segments.length
   const { points, path, progress } = routeLayout(total + 1)
-  const { reward } = useFlowGame()
+  const { celebrate } = useFlowGame()
   const done = segments.filter((segment) => segment.done).length
   const counted = useRef(done)
   const list = useRef<HTMLOListElement>(null)
-  // A step finished just now pays its points.
+  // A step finished just now is celebrated.
   useEffect(() => {
-    if (done > counted.current && list.current) reward(25, list.current)
+    if (done > counted.current && list.current) celebrate(list.current)
     counted.current = done
-  }, [done, reward])
+  }, [done, celebrate])
   const place = ([x, y]: [number, number]) => ({ left: `${x / 8}%`, top: `${y / 2.5}%` })
   const target = state.index + 1
   const { going, go } = useWalkTo(state.index)
