@@ -100,6 +100,7 @@ test('what is kept is still there after a reload, and the map opens the suitcase
   await flow.getByRole('button', { name: 'Guardar en mi maleta' }).click()
   // The backend has it, once, under the step's key.
   await expect.poll(() => kept).toEqual(['closenote1'])
+  await expect(flow.getByText('25 XP')).toBeVisible()
 
   // The student comes back: the app loads again and the map offers the suitcase.
   await page.getByRole('button', { name: '(Re)load app' }).dispatchEvent('click')
@@ -127,6 +128,7 @@ test('what is kept is still there after a reload, and the map opens the suitcase
   await expect(list).toHaveCount(0)
   await enter(page)
   await expect(dialog(page).getByRole('button', { name: 'Abrir mi maleta (1 de 2)' })).toBeVisible()
+  await expect(dialog(page).getByText('25 XP')).toBeVisible()
 })
 
 test('the suitcase counts everything, and opens each thing in a window over it', async ({

@@ -285,10 +285,12 @@ test.describe('practice trainer', () => {
   })
 
   test('progress by skill and my vocabulary', async ({ page, context }) => {
-    await open(page, context)
+    await open(page, context, { practice: { finished: { 'act-gram': 75 } } })
     await openStage(page)
     await stage(page).getByRole('button', { name: 'Mi progreso' }).click()
-    await expect(stage(page).getByText('3 de 10')).toBeVisible()
+    const grammar = stage(page).getByRole('listitem').filter({ hasText: 'Gramática' })
+    await expect(grammar.first()).toContainText('1 de 1')
+    await expect(grammar.last()).toContainText('75 %')
     await expect(stage(page).getByText('hello')).toBeVisible()
   })
 

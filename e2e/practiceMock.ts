@@ -12,6 +12,8 @@
 import { specReply, validated } from '../src/contracts/openapiExample.ts'
 
 export interface PracticeOptions {
+  // Activities finished before, with their best result.
+  finished?: Record<string, number>
   // catalog.enabled (false: the stage says it is not available).
   enabled?: boolean
   preview?: boolean
@@ -292,8 +294,9 @@ export class PracticeMock {
                   step_count: a.steps.length,
                   role: a.skill === 'dialogue' ? 'Recepcionista' : null,
                   can_do: ['Presentarte en inglés'],
-                  state: 'not_started',
-                  best_percent: null,
+                  ...(this.options.finished?.[id] === undefined
+                    ? { state: 'not_started', best_percent: null }
+                    : { state: 'finished', best_percent: this.options.finished[id] }),
                 }))
                 .filter((a) => this.preview || a.publication_state === 'published'),
             },
@@ -527,26 +530,6 @@ export class PracticeMock {
         }),
       }
     }
-
-    if (method === 'GET' && path === '/progress')
-      return {
-        status: 200,
-        body: {
-          by_skill: [
-            { skill: 'grammar', completed: 3, goal: 10 },
-            { skill: 'listening', completed: 0, goal: 10 },
-          ],
-          recent: [
-            {
-              activity_id: 'act-gram',
-              title: 'Verb to be',
-              skill: 'grammar',
-              finished_at: '2026-11-01T10:00:00Z',
-              score: 75,
-            },
-          ],
-        },
-      }
 
     if (method === 'DELETE' && path === '/me') return { status: 204, body: null }
     return null

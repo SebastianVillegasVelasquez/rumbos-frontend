@@ -13,12 +13,12 @@ import { Flag, Luggage, Trophy, X } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
 import type { WelcomeDocument, WelcomeStep } from '../../../../shared/model/welcome.ts'
-import { finalPassed, type ClosingStatus } from '../../../assessment/index.ts'
+import type { ClosingStatus } from '../../../assessment/index.ts'
 import { GIFTS, ICONS, keepsakeKind, kindOf } from '../../domain/closingKinds.ts'
 import { closingRoad, ROAD_BOX } from '../../domain/closingRoad.ts'
 import { PassportStamp } from './PassportStamp.tsx'
 import { isCertificateStep, type FlowEvent, type FlowState } from '../../../flow/index.ts'
-import { bagSteps, isKeepsake, type SuitcaseView } from '../../../suitcase/index.ts'
+import { isKeepsake, type SuitcaseView } from '../../../suitcase/index.ts'
 import { LazySuitcaseScene } from '../../../suitcase/ui/index.ts'
 import { burst, calm } from '../../../../fx/confetti.ts'
 import { useFlowGame } from '../../application/game.ts'
@@ -147,8 +147,9 @@ interface ClosingSceneProps {
   canNext: boolean
   nextLabel: string
   noteId: string
-  // What the student has put in the suitcase, and the way to put one more.
-  suitcase: SuitcaseView
+  // The way to put one more in the suitcase, and the keys of what is in it.
+  keep: SuitcaseView['keep']
+  inBag: ReadonlySet<string>
   // What the passport of a stamp step prints, and whether it reads the student's result.
   passport: { courseName: string; live: boolean }
 }
@@ -172,7 +173,8 @@ export const ClosingScene = ({
   canNext,
   nextLabel,
   noteId,
-  suitcase,
+  keep: putInSuitcase,
+  inBag,
   passport,
 }: ClosingSceneProps) => {
   const index = state.index
@@ -187,17 +189,8 @@ export const ClosingScene = ({
   const { going, go } = useWalkTo(index)
   const { lit, me, walking } = useWalk(path, points[going ?? index][0])
   const leaving = going !== null
-  const { reward } = useFlowGame()
+  const { celebrate } = useFlowGame()
 
-  // The same rule as the map's suitcase.
-  const inBag = new Set(
-    bagSteps(
-      keepsakes,
-      suitcase.keys,
-      new Set(steps.filter((_, i) => segments[i].done).map((item) => item.key)),
-      finalPassed(closingStatus)
-    ).map((item) => item.key)
-  )
   const count = inBag.size
 
   // Which stop the sheet was opened for; it stays mounted once shown, so a video
@@ -267,9 +260,9 @@ export const ClosingScene = ({
   const keep = (from: HTMLElement) => {
     const target = bag.current
     closeSheet()
-    suitcase.keep(step.key)
+    putInSuitcase(step.key)
     if (!target) return
-    reward(25, from)
+    celebrate(from)
     if (calm()) return
     const a = from.getBoundingClientRect()
     const b = target.getBoundingClientRect()
@@ -304,7 +297,7 @@ export const ClosingScene = ({
   const toSave = GIFTS.has(kind) && !inBag.has(step.key)
   // These have no button to save them: walking on puts them in the suitcase.
   const pack = () => {
-    if ((kind === 'stamp' || kind === 'quiz') && !inBag.has(step.key)) suitcase.keep(step.key)
+    if ((kind === 'stamp' || kind === 'quiz') && !inBag.has(step.key)) putInSuitcase(step.key)
   }
   const goal = total
   const nextStop = index + 1

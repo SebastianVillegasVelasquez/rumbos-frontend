@@ -6,17 +6,26 @@ import { esTrainer } from '../../../i18n/trainer.es.ts'
 import { trainerApi } from '../infrastructure/api.ts'
 import { dueWords, reviewReducer, startReview } from '../domain/reviewReducer.ts'
 import { TrainerCard } from './TrainerCard.tsx'
-import type { SavedWord } from '../domain/types.ts'
+import { finishedActivities, progressBySkill } from '../domain/practiceProgress.ts'
+import type { Catalog, SavedWord } from '../domain/types.ts'
 
 const text = esTrainer
 
-// S9: progress by skill, the latest activities, and "Mi vocabulario" with the way
+// S9: progress by skill, the finished activities, and "Mi vocabulario" with the way
 // into the review. Skills are text and a bar of cells, never color alone.
-export const Progress = ({ onBack, onReview }: { onBack: () => void; onReview: () => void }) => {
+export const Progress = ({
+  catalog,
+  onBack,
+  onReview,
+}: {
+  catalog: Catalog
+  onBack: () => void
+  onReview: () => void
+}) => {
   const ref = useRef<HTMLHeadingElement>(null)
   const client = useQueryClient()
   useEffect(() => ref.current?.focus(), [])
-  const progress = useQuery({ queryKey: ['trainer', 'progress'], queryFn: trainerApi.progress })
+  const finished = finishedActivities(catalog)
   const vocab = useQuery({ queryKey: ['trainer', 'vocabulary'], queryFn: trainerApi.vocabulary })
 
   return (
@@ -35,7 +44,7 @@ export const Progress = ({ onBack, onReview }: { onBack: () => void; onReview: (
         </>
       }
     >
-      {progress.isError || vocab.isError ? (
+      {vocab.isError ? (
         <p role="alert" className="font-semibold text-danger">
           {text.errors.unreachable}
         </p>
@@ -44,12 +53,9 @@ export const Progress = ({ onBack, onReview }: { onBack: () => void; onReview: (
           <section>
             <h3 className="text-sm font-extrabold">{text.progress.bySkill}</h3>
             <ul className="mt-2 flex flex-col gap-2">
-              {(progress.data?.by_skill ?? []).map((entry) => {
+              {progressBySkill(catalog).map((entry) => {
                 const cells = 10
-                const on = Math.min(
-                  cells,
-                  entry.goal > 0 ? Math.round((entry.completed / entry.goal) * cells) : 0
-                )
+                const on = Math.round((entry.completed / entry.total) * cells)
                 return (
                   <li key={entry.skill} className="flex flex-wrap items-center gap-3">
                     <span className="w-28 font-semibold">{text.home.skillNames[entry.skill]}</span>
@@ -59,7 +65,7 @@ export const Progress = ({ onBack, onReview }: { onBack: () => void; onReview: (
                       ))}
                     </span>
                     <span className="text-sm font-bold">
-                      {text.progress.of(entry.completed, entry.goal)}
+                      {text.progress.of(entry.completed, entry.total)}
                     </span>
                   </li>
                 )
@@ -68,17 +74,22 @@ export const Progress = ({ onBack, onReview }: { onBack: () => void; onReview: (
           </section>
 
           <section>
-            <h3 className="text-sm font-extrabold">{text.progress.recent}</h3>
-            {(progress.data?.recent ?? []).length === 0 ? (
-              <p className="text-ink-soft">{text.progress.noRecent}</p>
+            <h3 className="text-sm font-extrabold">{text.progress.finished}</h3>
+            {finished.length === 0 ? (
+              <p className="text-ink-soft">{text.progress.noneFinished}</p>
             ) : (
               <ul className="mt-1 flex flex-col gap-1">
-                {progress.data?.recent.map((entry) => (
-                  <li key={`${entry.activity_id}-${entry.finished_at}`}>
-                    {entry.title} · {text.home.skillNames[entry.skill]} ·{' '}
-                    <span className="font-bold">
-                      {text.progress.score(Math.round(entry.score))}
-                    </span>
+                {finished.map((entry) => (
+                  <li key={entry.id}>
+                    {entry.title} · {text.home.skillNames[entry.skill]}
+                    {entry.best_percent !== null && (
+                      <>
+                        {' · '}
+                        <span className="font-bold">
+                          {text.progress.score(Math.round(entry.best_percent))}
+                        </span>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

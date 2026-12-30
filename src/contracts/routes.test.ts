@@ -49,7 +49,6 @@ const calls: Record<string, () => Promise<unknown>> = {
   'trainerApi.saveWord': () => trainerApi.saveWord(ID),
   'trainerApi.removeWord': () => trainerApi.removeWord(ID),
   'trainerApi.review': () => trainerApi.review(ID, { knew_it: true }),
-  'trainerApi.progress': () => trainerApi.progress(),
   'trainerApi.deleteMine': () => trainerApi.deleteMine(),
   'assessmentApi.list': () => assessmentApi.list(),
   'assessmentApi.forms': () => assessmentApi.forms(),

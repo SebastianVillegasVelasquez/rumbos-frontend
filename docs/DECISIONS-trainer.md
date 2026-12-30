@@ -271,9 +271,8 @@ Nothing was added; the welcome text stays what the author writes.
   Strict for everyone was rejected for that reason; tolerant for everyone because it hides drift where it can be fixed.
 - **Future, not built:** a "repasar palabras" shortcut with a count on the home screen. The catalog carries no due-words
   count; `GET /trainer/progress` has `words_due`, but the progress screen already offers the review from the vocabulary
-  list, so the home entry waits for a design that wants it. Also noted: `TrainerProgress` in `types.ts` (`by_skill`,
-  `recent`) does not match the OpenAPI `Progress` (`lessons`, `words_saved`, `words_due`, `words_by_box`); not
-  checked against the spec yet.
+  list, so the home entry waits for a design that wants it. The progress screen reads the catalog (each
+  activity's skill, state and best result), not that route: it counts by lesson only.
 
 ## Welcome step 5, practice 409 and the tutor button
 

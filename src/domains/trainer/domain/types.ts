@@ -167,8 +167,3 @@ export interface Vocabulary {
   saved: SavedWord[]
   due_count: number
 }
-
-export interface TrainerProgress {
-  by_skill: { skill: Skill; completed: number; goal: number }[]
-  recent: { activity_id: string; title: string; skill: Skill; finished_at: string; score: number }[]
-}

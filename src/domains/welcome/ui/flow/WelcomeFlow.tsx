@@ -1,9 +1,10 @@
-import { useSuitcase } from '../../../suitcase/index.ts'
+import { bagSteps, doneKeys, useSuitcase } from '../../../suitcase/index.ts'
 import { resolveImageUrl } from '../../../assets/index.ts'
 import {
   createFlowState,
   flowReducer,
   gateOf,
+  isDone,
   newCompletions,
   toStepInfo,
   type FlowMode,
@@ -15,6 +16,7 @@ import {
 import { useEmbed, getHostFullscreen } from '../../../embed/index.ts'
 import {
   CLOSING_STATUS_KEY,
+  finalPassed,
   type ClosingStatus,
   type JourneySettings,
 } from '../../../assessment/index.ts'
@@ -121,6 +123,18 @@ const WelcomeFlow = ({
   const infos = () => steps.map((item) => toStepInfo(item, certificates))
   const [state, dispatch] = useReducer(flowReducer, undefined, () =>
     createFlowState(infos(), entries, mode, editorRole, simulation !== null)
+  )
+  // What is done, as the progress bar counts it; a review starts with a clean state, so there it
+  // is what was recorded before.
+  const doneSteps =
+    mode === 'review'
+      ? doneKeys(steps, entries)
+      : new Set(state.steps.filter((item) => isDone(state, item)).map((item) => item.key))
+  // The same rule as the map's suitcase.
+  const inBag: ReadonlySet<string> = new Set(
+    bagSteps(keepsakes, suitcase.keys, doneSteps, finalPassed(closingStatus)).map(
+      (item) => item.key
+    )
   )
   // Read through a ref: a new context object must not leave and re-enter the stage.
   const requestFullscreenRef = useRef(embed?.requestFullscreen)
@@ -308,7 +322,11 @@ const WelcomeFlow = ({
   const hero = step.type === 'welcome' && state.index === 0
 
   return (
-    <FlowGameProvider>
+    <FlowGameProvider
+      stepKey={step.key}
+      paid={flowKey === 'closing' ? inBag : doneSteps}
+      remember={mode !== 'preview' && simulation === null}
+    >
       <div
         ref={rootRef}
         role="dialog"
@@ -402,7 +420,8 @@ const WelcomeFlow = ({
                   canNext={!blocked}
                   nextLabel={nextLabel}
                   noteId={noteId}
-                  suitcase={suitcase}
+                  keep={suitcase.keep}
+                  inBag={inBag}
                   passport={{ courseName, live: mode !== 'preview' && !simulation }}
                 />
               ) : (

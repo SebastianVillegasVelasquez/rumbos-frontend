@@ -8,7 +8,6 @@ import type {
   SessionStart,
   SessionSummary,
   StepResponse,
-  TrainerProgress,
 } from '../domain/types.ts'
 import { readSavedWords } from './vocabularyWire.ts'
 
@@ -69,6 +68,5 @@ export const trainerApi = {
       method: 'POST',
       body,
     }),
-  progress: () => apiRequest<TrainerProgress>(`${BASE}/progress`),
   deleteMine: () => apiRequest<void>(`${BASE}/me`, { method: 'DELETE' }),
 }
