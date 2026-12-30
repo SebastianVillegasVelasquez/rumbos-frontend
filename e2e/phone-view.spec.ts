@@ -116,3 +116,25 @@ test('the text of a formatted-text step starts right under its title', async ({ 
   expect(text.height).toBeGreaterThan(240)
   await page.locator('#frame-wrap iframe').screenshot({ path: info.outputPath('text.png') })
 })
+
+test('the accessibility buttons fold on a phone and cover no text', async ({ page }, info) => {
+  await openWelcome(page, [note('welcnote01', 'Recomendaciones')])
+  await page.evaluate(() => {
+    const frame = document.querySelector('iframe')!.contentWindow!
+    frame.postMessage({ type: 'rumbos:host-fullscreen', v: 1, on: true }, '*')
+    frame.postMessage(
+      { type: 'rumbos:host-display-prefs', v: 1, fontScale: 1, contrast: false },
+      '*'
+    )
+  })
+  const group = app(page).getByRole('group', { name: 'Accesibilidad' })
+  const contrast = group.getByRole('button', { name: 'Alto contraste' })
+  await expect(group).toBeVisible()
+  await expect(contrast).toBeHidden()
+  const handle = (await group.boundingBox())!
+  const text = (await app(page).locator('.flow-frame').boundingBox())!
+  expect(text.x + text.width).toBeLessThanOrEqual(handle.x)
+  await page.locator('#frame-wrap iframe').screenshot({ path: info.outputPath('handle.png') })
+  await group.getByRole('button', { name: 'Accesibilidad' }).click()
+  await expect(contrast).toBeVisible()
+})

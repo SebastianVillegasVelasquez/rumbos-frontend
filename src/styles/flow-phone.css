@@ -67,6 +67,13 @@
     font-weight: 800;
   }
 
+  /* ---- room for the handle of the accessibility buttons, in fullscreen ---- */
+  :root:has([data-display-prefs]) .flow-card-scroll,
+  :root:has([data-display-prefs]) .cv-sheet,
+  :root:has([data-display-prefs]) .passport {
+    padding-right: 2.125rem;
+  }
+
   /* ---- a text step scrolls once: its document takes the room that is left ---- */
   .flow-world .flow-card[data-step='html'] .flow-scene-body {
     flex: 1 0 auto;
