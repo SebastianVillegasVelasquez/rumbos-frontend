@@ -19,7 +19,7 @@ import {
   newCompletions,
   toStepInfo,
   type FlowStepInfo,
-} from '../../flow/flowReducer.ts'
+} from '../../../domains/flow/domain/flowReducer.ts'
 import { waitingText } from './waitingText.ts'
 
 // The certificate step as the student meets it: its button, the "not yet" state and when it

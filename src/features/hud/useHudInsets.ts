@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import { cameraBridge, NO_INSETS } from '../view3d/cameraBridge.ts'
+import { cameraBridge, NO_INSETS } from '../../domains/view3d/index.ts'
 import { computeInsets, type HudEdge } from './insets.ts'
 
 const EDGES: readonly string[] = ['top', 'right', 'bottom', 'left']

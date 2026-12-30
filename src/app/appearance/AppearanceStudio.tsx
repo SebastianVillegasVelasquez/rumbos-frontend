@@ -13,7 +13,8 @@ import { AUDIO_LIBRARY_PARAMS } from '../../features/audio/editor/audioErrors.ts
 import { FlowTab } from '../../features/welcome/editor/FlowTab.tsx'
 import { describeSaveFailure } from './appearanceErrors.ts'
 import { MusicTab } from '../../features/audio/editor/MusicTab.tsx'
-import { View3dTab } from '../../features/view3d/editor/View3dTab.tsx'
+import { View3dTab } from '../../domains/view3d/ui/index.ts'
+import { useAssets, resolveThumbUrl } from '../../domains/assets/index.ts'
 import { CongratulationsEditor } from '../../features/assessment/editor/CongratulationsEditor.tsx'
 import { JourneyTextsEditor } from '../../features/assessment/editor/JourneyTextsEditor.tsx'
 import { TrainingTab } from '../../features/assessment/editor/TrainingTab.tsx'
@@ -30,13 +31,11 @@ import { useSettingsIssues } from '../../features/assessment/editor/useSettingsI
 import { trainingSupported } from '../../features/assessment/editor/trainingForm.ts'
 import { useAnimationQuality, type QualitySetting } from '../../fx/quality.ts'
 import { sameJson } from '../../shared/canonicalJson.ts'
-import { useAssets } from '../../features/assets/assetQueries.ts'
 import { useReorderBubbles } from '../../features/course-map/data/queries.ts'
 import {
   useUpdateAppearance,
   useUpdateBubble,
 } from '../../features/course-map/data/draftMutations.ts'
-import { resolveThumbUrl } from '../../features/assets/assetUrls.ts'
 import { es } from '../../i18n/es.ts'
 import { useEmbed } from '../../features/embed/EmbedContext.ts'
 import type { Bubble } from '../../shared/model/bubbles.ts'

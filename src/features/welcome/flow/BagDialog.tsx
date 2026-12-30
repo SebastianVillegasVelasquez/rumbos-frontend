@@ -5,7 +5,7 @@ import { Dialog } from '../../../components/ui/Dialog.tsx'
 import { es } from '../../../i18n/es.ts'
 import type { WelcomeStep } from '../../../shared/model/welcome.ts'
 import { BagList } from './BagList.tsx'
-import { isCertificateStep } from '../../flow/certificate.ts'
+import { isCertificateStep } from '../../../domains/flow/index.ts'
 import { ICONS, kindOf } from './closingKinds.ts'
 import { LiveStepActivity } from './StepActivity.tsx'
 

@@ -1,4 +1,4 @@
-import { isDone, type FlowState } from '../../flow/flowReducer.ts'
+import { isDone, type FlowState } from '../../../domains/flow/index.ts'
 
 // The segments of the flow's progress bar, derived from the one state that also
 // drives the "Paso N de M" label (`state.index`). A segment is exactly one of:

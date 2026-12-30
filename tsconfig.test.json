@@ -23,7 +23,7 @@
     "src/**/*.test.ts",
     "src/features/course-map/data/writeQueue.ts",
     "src/shared/canonicalJson.ts",
-    "src/features/assets/assetLimits.ts",
+    "src/domains/assets/domain/assetLimits.ts",
     "src/features/course-map/publicationText.ts",
     "src/i18n/es.ts"
   ]

@@ -10,7 +10,7 @@ import {
   moveStep,
   type NewStepLabels,
 } from '../editor/flowEdit.ts'
-import { toStepInfo } from '../../flow/flowReducer.ts'
+import { toStepInfo } from '../../../domains/flow/domain/flowReducer.ts'
 import {
   PURPOSE_BY_FLOW,
   SHARED_STEP_TYPES,

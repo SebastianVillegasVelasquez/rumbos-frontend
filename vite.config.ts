@@ -56,6 +56,13 @@ export default defineConfig(({ mode }) => {
           main: resolve(import.meta.dirname, 'index.html'),
           view3d: resolve(import.meta.dirname, '3d/index.html'),
         },
+        // A domain's index files only pass names on. Saying so keeps what a chunk does not
+        // use out of it (3D panel, editor screens) and the first download small.
+        treeshake: {
+          moduleSideEffects: [
+            { test: /\/src\/domains\/[^/]+\/(ui\/)?index\.ts$/, sideEffects: false },
+          ],
+        },
       },
     },
     // Dev-only: same-origin /api avoids CORS with the backend. Production needs

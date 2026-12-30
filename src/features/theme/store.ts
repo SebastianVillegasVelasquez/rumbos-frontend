@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { resolveImageUrl } from '../assets/assetUrls.ts'
+import { resolveImageUrl } from '../../domains/assets/index.ts'
 import { brandName } from './brand.ts'
 import { fontVars, uploadFamily, uploadedFonts } from './fonts.ts'
 import { deriveTheme } from './palette.ts'

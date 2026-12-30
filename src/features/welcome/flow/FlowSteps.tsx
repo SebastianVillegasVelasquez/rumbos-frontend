@@ -14,7 +14,13 @@ import { CheckCircle2, Download, ExternalLink, Info, Loader2, Play } from 'lucid
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
 import { API_BASE_URL } from '../../../shared/api/client.ts'
-import { resolveImageUrl } from '../../assets/assetUrls.ts'
+import { resolveImageUrl } from '../../../domains/assets/index.ts'
+import {
+  quizOf,
+  type FlowEvent,
+  type FlowState,
+  classifyQuiz,
+} from '../../../domains/flow/index.ts'
 import type {
   WelcomeDocument,
   WelcomeHtmlStep,
@@ -40,12 +46,10 @@ import {
   subscribeMessages,
   TIME_SUBSCRIPTION,
 } from '../videoPlayer.ts'
-import { quizOf, type FlowEvent, type FlowState } from '../../flow/flowReducer.ts'
 import { FlowStatus } from './FlowStatus.tsx'
 import { VideoGame } from './VideoGame.tsx'
 import { assetsOrigin, htmlStepFrameAttributes } from './htmlStepDocument.ts'
 import { CHECK_TIMEOUT_MS, checkinReducer, createCheckin, escapeDueAt } from './quizCheckin.ts'
-import { classifyQuiz } from '../../flow/quizOutcome.ts'
 import { quizStepView } from './quizStepView.ts'
 import { PreviewActivity } from './PreviewActivity.tsx'
 import { createQuizWatcher, gateFromView, quizAvailability } from './quizWatcher.ts'

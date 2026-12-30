@@ -1,5 +1,5 @@
 import type { QuizResult } from '../../embed/protocol.ts'
-import { confirmsCompletion } from '../../flow/quizOutcome.ts'
+import { confirmsCompletion } from '../../../domains/flow/index.ts'
 
 // The check-in half of a quiz step: what the viewer sees while the app asks Moodle
 // about the quiz, and when the recorded way out ("Continuar de todos modos") shows

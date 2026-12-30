@@ -1,5 +1,5 @@
 import { es } from '../../../i18n/es.ts'
-import { gateOf, type FlowState } from '../../flow/flowReducer.ts'
+import { gateOf, type FlowState } from '../../../domains/flow/index.ts'
 
 const text = es.flow
 

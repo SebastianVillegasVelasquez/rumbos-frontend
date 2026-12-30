@@ -16,7 +16,7 @@ import {
   activityStepModel,
   type ActivityMessage,
 } from './activityStepView.ts'
-import type { FlowEvent, FlowState } from '../../flow/flowReducer.ts'
+import type { FlowEvent, FlowState } from '../../../domains/flow/index.ts'
 import { EmbeddedFileView } from './EmbeddedFileView.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
 import { PreviewActivity } from './PreviewActivity.tsx'

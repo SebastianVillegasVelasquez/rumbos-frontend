@@ -15,7 +15,7 @@ import {
   DOCUMENT_MAX_BYTES,
   TITLE_MAX_LENGTH,
   checkDimensions,
-} from '../features/assets/assetLimits.ts'
+} from '../domains/assets/domain/assetLimits.ts'
 import { canonicalJson, sha256Hex } from '../shared/canonicalJson.ts'
 import {
   DESCRIPTION3D_MAX_LENGTH,

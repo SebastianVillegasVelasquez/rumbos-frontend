@@ -11,7 +11,7 @@ import {
   newCompletions,
   toStepInfo,
   type ProgressEntry,
-} from '../../flow/flowReducer.ts'
+} from '../../../domains/flow/domain/flowReducer.ts'
 import { settleSharedModules, sharedModuleStatus } from './sharedModule.ts'
 
 // The shared first module: asked for once per student, whatever the course.

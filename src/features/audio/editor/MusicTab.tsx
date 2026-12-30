@@ -4,14 +4,15 @@ import { Button } from '../../../components/ui/Button.tsx'
 import { Input } from '../../../components/ui/Input.tsx'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl.tsx'
 import { es } from '../../../i18n/es.ts'
-import { resolveCoverUrl, resolveImageUrl } from '../../assets/assetUrls.ts'
-import { ApiError, isUnreachable } from '../../../shared/api/client.ts'
 import {
+  resolveCoverUrl,
+  resolveImageUrl,
   useAssets,
   useCreateAsset,
   useRemoveAssetCover,
   useSetAssetCover,
-} from '../../assets/assetQueries.ts'
+} from '../../../domains/assets/index.ts'
+import { ApiError, isUnreachable } from '../../../shared/api/client.ts'
 import type { Asset, AssetListItem, AssetListParams } from '../../../shared/model/assets.ts'
 import { DEFAULT_MAP_AUDIO, type MapAudio } from '../../../shared/model/audio.ts'
 import type { MapSettings } from '../../../shared/model/maps.ts'

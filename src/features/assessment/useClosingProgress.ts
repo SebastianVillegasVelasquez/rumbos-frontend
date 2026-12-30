@@ -7,8 +7,9 @@ import {
   browserLocalStore,
   createFlowPersistence,
   type FlowPersistence,
-} from '../flow/flowPersistence.ts'
-import { toStepInfo, type ProgressEntry } from '../flow/flowReducer.ts'
+  toStepInfo,
+  type ProgressEntry,
+} from '../../domains/flow/index.ts'
 import { entriesAfterFinish } from './closingResume.ts'
 
 // The closing flow's progress, kept where the welcome flow's is: in Moodle, by map and step key

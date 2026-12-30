@@ -1,5 +1,5 @@
 // Entry of the 3D page (/3d/). Connects the world (world.js) to the host app
-// through the postMessage protocol in src/features/view3d/protocol.ts, or runs
+// through the postMessage protocol in src/domains/view3d/domain/protocol.ts, or runs
 // it on built-in demo data with /3d/?demo=1. The world itself never talks to
 // the network or to the host.
 import {
@@ -11,7 +11,7 @@ import {
   type PageMessage,
   type PinState,
   type Point3D,
-} from '../src/features/view3d/protocol.ts'
+} from '../src/domains/view3d/domain/protocol.ts'
 import scene from './scenes/region-encuentros.json'
 
 const params = new URLSearchParams(window.location.search)

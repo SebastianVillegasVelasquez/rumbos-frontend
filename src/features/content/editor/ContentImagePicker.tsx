@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { tabClass, tabListClass } from '../../../components/ui/tabStyles.ts'
 import { Dialog } from '../../../components/ui/Dialog.tsx'
 import { es } from '../../../i18n/es.ts'
-import { AssetLibrary } from '../../assets/AssetLibrary.tsx'
-import { AssetUploader } from '../../assets/AssetUploader.tsx'
+import { AssetLibrary, AssetUploader } from '../../../domains/assets/ui/index.ts'
 import type { AssetCreateResult, AssetListItem } from '../../../shared/model/assets.ts'
 
 interface ContentImagePickerProps {

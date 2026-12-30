@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { themeEs } from '../../../i18n/theme.es.ts'
 import { ApiError } from '../../../shared/api/client.ts'
-import { useAssets, useCreateAsset } from '../../assets/assetQueries.ts'
+import { useAssets, useCreateAsset } from '../../../domains/assets/index.ts'
 import type { LevelTheme, FontRef } from '../../../shared/model/theme.ts'
 import { ThemeFields, fieldLabel, selectClass } from './ThemeFields.tsx'
 

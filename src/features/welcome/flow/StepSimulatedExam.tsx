@@ -7,7 +7,7 @@ import type { JourneySettings } from '../../assessment/journeyTexts.ts'
 import { simExhausted, simPassed } from '../../assessment/journeySimulation.ts'
 import { simulateResult, type SimulatedOutcome } from '../../assessment/simulation.ts'
 import type { WelcomeAssessmentStep } from '../../../shared/model/welcome.ts'
-import type { FlowEvent, FlowState } from '../../flow/flowReducer.ts'
+import type { FlowEvent, FlowState } from '../../../domains/flow/index.ts'
 import type { FlowSimulation } from './flowSimulation.ts'
 
 const text = esAssessment.simulation

@@ -3,7 +3,7 @@
 The 3D world runs in its own page (`/3d/`, entry `3d/index.html` → `3d/main.ts`)
 inside an iframe of the app. The two sides only talk through `postMessage`.
 Everything here is implemented once, in
-[`src/features/view3d/protocol.ts`](../../src/features/view3d/protocol.ts), and
+[`src/domains/view3d/domain/protocol.ts`](../../src/domains/view3d/domain/protocol.ts), and
 imported by both sides (the page's `3d/main.ts` and the host hook
 `useView3dBridge.ts`), so the message shapes cannot drift apart.
 
@@ -93,7 +93,7 @@ downloads), `referrerpolicy="no-referrer"`, no `allow` features.
 
 At `init` and whenever the host theme changes (`data-theme`, class or style on
 `<html>`), the host reads its design tokens and sends them as `--r3d-*`
-variables (`src/features/view3d/themeVars.ts`):
+variables (`src/domains/view3d/ui/themeVars.ts`):
 
 | Variable                                               | Host token                                                   |
 | ------------------------------------------------------ | ------------------------------------------------------------ |
