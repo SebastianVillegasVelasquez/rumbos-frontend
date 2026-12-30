@@ -1595,12 +1595,14 @@ export const es = {
       resetReadonly:
         'Moodle no lo permitió. Activa el modo de edición del curso e inténtalo de nuevo.',
       resetOnlyEditor: 'Solo está disponible dentro de Moodle.',
-      flagsTitle: 'Pendientes de la importación',
+      flagsTitle: 'Pendientes del flujo',
       flags: {
         flow_quiz_unlinked:
           'Hay pasos de evaluación sin vincular: elige la evaluación de este curso.',
         document_dropped:
           'Se omitió un documento al importar: súbelo de nuevo y elígelo en su paso.',
+        activity_missing:
+          'Un paso muestra una actividad que ya no está en el curso: ábrelo y elígela de nuevo. El estudiante ve «Actividad no disponible».',
       },
     },
     view3d: {
