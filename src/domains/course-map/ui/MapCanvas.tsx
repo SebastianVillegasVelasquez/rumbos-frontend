@@ -1,5 +1,5 @@
 import type Konva from 'konva'
-import useImage from 'use-image'
+import { useImage } from '../../../lib/useImage.ts'
 import BubbleVisual from './BubbleVisual.tsx'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Stage, Layer, Image as KonvaImage } from '../../../lib/konva.ts'
@@ -104,7 +104,7 @@ export const MapCanvas = ({
   const stageRef = useRef<Konva.Stage | null>(null)
   const [viewport, setViewport] = useState({ x: 0, y: 0, scale: 1, zoomFactor: 1 })
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const [background] = useImage(backgroundUrl)
+  const background = useImage(backgroundUrl)
   const [iconPickerBubbleId, setIconPickerBubbleId] = useState<string | null>(null)
   const [hoveredBubbleId, setHoveredBubbleId] = useState<string | null>(null)
   // The heat map's details stay on the bubble that was tapped, for touch screens
