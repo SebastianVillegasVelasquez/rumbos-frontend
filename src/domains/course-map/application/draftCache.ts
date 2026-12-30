@@ -105,19 +105,30 @@ export const currentMapRevision = async (
   return (cached ?? (await reloadDraft(queryClient, mapId))).revision
 }
 
+const versionIn = (bubbles: Bubble[], bubbleId: string): number => {
+  const version = bubbles.find((bubble) => bubble.id === bubbleId)?.version
+  if (version === undefined)
+    throw new ApiError(404, { code: 'bubble_not_found', message: 'Burbuja no encontrada' })
+  return version
+}
+
 export const currentBubbleVersion = async (
   queryClient: QueryClient,
   mapId: string,
   bubbleId: string
 ): Promise<number> => {
-  const find = (map: CourseMapDetail | undefined) =>
-    map?.bubbles.find((bubble) => bubble.id === bubbleId)?.version
-  const cached = find(queryClient.getQueryData<CourseMapDetail>(detailKey(mapId)))
+  const cached = queryClient
+    .getQueryData<CourseMapDetail>(detailKey(mapId))
+    ?.bubbles.find((bubble) => bubble.id === bubbleId)?.version
   if (cached !== undefined) return cached
-  const fresh = find(await reloadDraft(queryClient, mapId))
-  if (fresh === undefined)
-    throw new ApiError(404, { code: 'bubble_not_found', message: 'Burbuja no encontrada' })
-  return fresh
+  return versionIn((await reloadDraft(queryClient, mapId)).bubbles, bubbleId)
+}
+
+// For a removal: the bubble has already left the cache, so its version comes from the server, and
+// that answer, which still has the bubble, must not go into the cache or it is drawn again.
+export const serverBubbleVersion = async (mapId: string, bubbleId: string): Promise<number> => {
+  const { bubbles } = await courseMapApi.getCourseMap(mapId)
+  return versionIn(bubbles, bubbleId)
 }
 
 export const isStatusOnly = (input: BubbleUpdate) =>
