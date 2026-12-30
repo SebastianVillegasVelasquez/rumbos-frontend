@@ -21,6 +21,10 @@ test('a phone held upright: whole map on demand and a rotate hint that stays dis
   await open()
   const hint = app(page).getByText('Gira tu teléfono para ver el mapa completo.')
   await expect(hint).toBeVisible()
+  // The zoom, at the right edge, leaves the hint and its close button alone.
+  const zoom = (await app(page).getByRole('group', { name: 'Tamaño del mapa' }).boundingBox())!
+  const close = (await app(page).getByRole('button', { name: 'Cerrar aviso' }).boundingBox())!
+  expect(close.x + close.width).toBeLessThanOrEqual(zoom.x)
   await app(page).getByRole('button', { name: 'Ver todo el mapa' }).click()
   await expect(app(page).getByRole('button', { name: 'Volver a mi parada' })).toBeVisible()
   await app(page).getByRole('button', { name: 'Cerrar aviso' }).click()

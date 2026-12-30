@@ -31,7 +31,7 @@ describe('hudMetrics', () => {
   })
 
   it('keeps the HUD controls from overlapping each other', () => {
-    const names = ['topLeft', 'chip', 'pill', 'cluster', 'guard', 'continue'] as const
+    const names = ['topLeft', 'chip', 'pill', 'cluster', 'zoom', 'guard', 'continue'] as const
     for (const input of grid()) {
       // Phone-sized portrait or landscape only; a 320 px-wide, 900 px-tall
       // window is not a real device, but it is still checked.
@@ -75,7 +75,7 @@ describe('hudMetrics', () => {
     assert.equal(wide.chipOnTop, false)
   })
 
-  it('keeps the unfolded cards inside the screen and out of the host corner', () => {
+  it('keeps the unfolded lists inside the screen and out of the host corner', () => {
     for (const input of grid()) {
       const { fanWidth, menuMaxHeight, toolsMaxHeight, rects } = hudMetrics(input)
       const menu: Rect = {
@@ -85,7 +85,8 @@ describe('hudMetrics', () => {
         h: menuMaxHeight,
       }
       const tools: Rect = {
-        x: input.width - GUTTER - fanWidth,
+        // Beside the zoom.
+        x: rects.zoom.x - GAP - fanWidth,
         y: rects.cluster.y - GAP - toolsMaxHeight,
         w: fanWidth,
         h: toolsMaxHeight,
@@ -117,7 +118,7 @@ describe('hudMetrics', () => {
 
   it('every control is at least 44 px', () => {
     const { rects } = hudMetrics({ ...base, width: 360, height: 640, guardsTouch: true })
-    for (const rect of [rects.topLeft, rects.guard, rects.continue]) {
+    for (const rect of [rects.topLeft, rects.zoom, rects.guard, rects.continue]) {
       assert.ok(rect && rect.h >= 44 && rect.w >= 44)
     }
   })

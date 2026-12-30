@@ -48,7 +48,7 @@ const reopen = async (page: Page) => {
     .catch(() => undefined)
 }
 
-const tour = (page: Page) => app(page).getByRole('dialog', { name: 'Recorrido por el mapa' })
+const tour = (page: Page) => app(page).getByRole('dialog', { name: 'Guía del mapa' })
 const title = (page: Page) => tour(page).getByRole('heading', { level: 2 })
 const progress = async (page: Page) =>
   (await tour(page).locator('p').first().textContent())?.trim() ?? ''
@@ -73,56 +73,21 @@ const walk = async (page: Page, each?: (n: number, name: string) => Promise<void
 }
 
 test.describe('guided tour', () => {
-  test('starts by itself after the welcome, one step per button, then bubbles, then what to do', async ({
-    page,
-  }) => {
+  test('starts by itself after the welcome and ends on the button to press', async ({ page }) => {
     await setUp(page)
     await load(page)
-    await expect(tour(page)).toBeVisible()
     await expect(tour(page).getByRole('button', { name: 'Omitir' })).toBeVisible()
-    expect(await progress(page)).toMatch(/^Paso 1 de \d+$/)
-    const total = Number((await progress(page)).match(/de (\d+)/)![1])
+    expect(await progress(page)).toBe('Paso 1 de 4')
+    // The map underneath stays as it is: no step opens a menu.
+    const titles = await walk(page, () =>
+      expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
+    )
+    expect(titles).toEqual(['Tu parada', 'Menú', 'Vista', 'Ahora te toca a ti'])
 
-    const titles = await walk(page)
-    expect(titles).toHaveLength(total)
-    expect(titles[0]).toBe('Menú del mapa')
-    expect(titles.at(-1)).toBe('Qué debes hacer')
-    // The buttons come first, in the order of the groups, with what the host announced.
-    for (const expected of [
-      'Misiones',
-      'Tutor virtual',
-      'Brújula',
-      'Ver el recorrido',
-      'Acercar',
-      'Alejar',
-    ])
-      expect(titles).toContain(expected)
-    expect(titles.indexOf('Menú del mapa')).toBeLessThan(titles.indexOf('Herramientas del mapa'))
-    expect(titles.indexOf('Herramientas del mapa')).toBeLessThan(titles.indexOf('Las burbujas'))
-    expect(titles.indexOf('Completada')).toBeLessThan(titles.indexOf('Qué debes hacer'))
-
-    // It closes, gives the focus back to the map's controls, and leaves nothing behind.
+    // It closes, leaves the focus on the way forward, and leaves nothing behind.
     await expect(tour(page)).toHaveCount(0)
     await expect(app(page).getByTestId('tour-spotlight')).toHaveCount(0)
-    await expect(menuButton(page)).toBeFocused()
-  })
-
-  test('unfolds the group it explains and folds it when it moves on', async ({ page }) => {
-    await setUp(page)
-    await load(page)
-    const menu = menuButton(page)
-    const tools = app(page).getByRole('button', { name: 'Herramientas del mapa', exact: true })
-    await expect(menu).toHaveAttribute('aria-expanded', 'false')
-    await tour(page).getByRole('button', { name: 'Siguiente' }).click() // Niveles or Misiones
-    await expect(menu).toHaveAttribute('aria-expanded', 'true')
-    for (let i = 0; i < 20 && (await title(page).textContent()) !== 'Herramientas del mapa'; i++)
-      await tour(page).getByRole('button', { name: 'Siguiente' }).click()
-    await expect(title(page)).toHaveText('Herramientas del mapa')
-    await expect(menu).toHaveAttribute('aria-expanded', 'false')
-    await tour(page).getByRole('button', { name: 'Siguiente' }).click()
-    await expect(tools).toHaveAttribute('aria-expanded', 'true')
-    await tour(page).getByRole('button', { name: 'Omitir' }).click()
-    await expect(tools).toHaveAttribute('aria-expanded', 'false')
+    await expect(app(page).locator('[data-tour="next"]')).toBeFocused()
   })
 
   test('Omitir and Escape end it, and it does not come back after reloading', async ({ page }) => {
@@ -168,19 +133,10 @@ test.describe('guided tour', () => {
     await tour(page).getByRole('button', { name: 'Omitir' }).click()
     await expect(tour(page)).toHaveCount(0)
     await openMenu(page)
-    await app(page).getByRole('button', { name: 'Ver el recorrido', exact: true }).click()
+    await app(page).getByRole('button', { name: 'Guía del mapa', exact: true }).click()
     await expect(tour(page)).toBeVisible()
-    await expect(title(page)).toHaveText('Menú del mapa')
+    await expect(title(page)).toHaveText('Tu parada')
     expect(await progress(page)).toMatch(/^Paso 1 de/)
-  })
-
-  test('leaves out what the host did not announce', async ({ page }) => {
-    await setUp(page, { brujula: 'off', tutor: 'off' })
-    await load(page)
-    const titles = await walk(page)
-    expect(titles).not.toContain('Brújula')
-    expect(titles).not.toContain('Tutor virtual')
-    expect(titles).toContain('Misiones')
   })
 
   test('without a host that remembers it, the browser does', async ({ page }) => {
@@ -199,7 +155,7 @@ test.describe('guided tour', () => {
     await load(page)
     await tour(page).getByRole('button', { name: 'Omitir' }).click()
     await expect(page.locator('#log')).toContainText('app→host rumbos:tour-done')
-    await expect(page.locator('#log')).toContainText(/rumbos:tour-done\s+version=1/)
+    await expect(page.locator('#log')).toContainText(/rumbos:tour-done\s+version=2/)
   })
 
   for (const frame of ['desktop', 'phone'] as const) {
@@ -240,9 +196,9 @@ test.describe('guided tour', () => {
     })
     await setUp(page)
     await load(page)
-    await expect(title(page)).toHaveText('Menú del mapa')
+    await expect(title(page)).toHaveText('Tu parada')
     await page.waitForTimeout(1500)
-    await expect(title(page)).toHaveText('Menú del mapa')
+    await expect(title(page)).toHaveText('Tu parada')
   })
 
   test('with reduced motion nothing is animated', async ({ page }) => {

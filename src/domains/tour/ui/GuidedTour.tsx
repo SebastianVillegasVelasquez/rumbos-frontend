@@ -9,26 +9,19 @@ import {
 } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
-import {
-  FALLBACK_SKIN,
-  type VisualState,
-  getBubbleLayout,
-  pickSpot,
-  useBubbleLayout,
-} from '../../course-map/index.ts'
+import { pickSpot, useBubbleLayout } from '../../course-map/index.ts'
 import { useHostOverlayOpen } from '../../../shared/hostOverlay.ts'
-import { setCoachTarget } from '../../../shared/hud/coachTarget.ts'
 import { HUD_MENU_BUTTON_ID, focusHudControl } from '../../../shared/hud/ids.ts'
 import { GAP, GUTTER, TOUCH_TARGET } from '../../../shared/hud/metrics.ts'
 import { placeCard, type Rect } from '../domain/cardPlacement.ts'
-import { setTourControl, useTourRequests } from '../application/tourControl.ts'
+import { setTourRunning, useTourRequests } from '../application/tourControl.ts'
 import { rememberTour, shouldShowTour, type TourMemory } from '../infrastructure/tourMemory.ts'
 import {
   buildTourSteps,
   initialTourState,
   tourReducer,
   type TourContext,
-  type TourStep,
+  type TourStepId,
 } from '../domain/tourModel.ts'
 
 interface GuidedTourProps {
@@ -38,7 +31,7 @@ interface GuidedTourProps {
   // Something else has the screen (Misiones, a card of the closing): the tour waits.
   hidden: boolean
   // What this map offers, from the HUD.
-  controls: Omit<TourContext, 'bubbleStates'>
+  controls: TourContext
   memory: TourMemory
   reportDone: (version: number) => void
   stageRef: RefObject<HTMLElement | null>
@@ -69,28 +62,7 @@ const buttonRect = (root: HTMLElement, id: string): Rect | null => {
   }
 }
 
-// One of the states drawn as the map draws it, for a step that has no real bubble to point at.
-const Swatch = ({ state }: { state: 'locked' | 'inProgress' | 'complete' }) => (
-  <svg
-    width="44"
-    height="44"
-    viewBox="0 0 44 44"
-    role="img"
-    aria-label={es.tour.example(es.tour.states[state])}
-    className="shrink-0"
-  >
-    <circle
-      cx="22"
-      cy="22"
-      r="19"
-      fill={FALLBACK_SKIN.palette[state].fill}
-      stroke="white"
-      strokeWidth="3"
-    />
-  </svg>
-)
-
-// The first-run guide: one step per button, then the bubbles, then what to do. A non-modal
+// The first-run guide: the student's stop, where the rest is, and what to press. A non-modal
 // dialog, like the guide it replaces: the card traps the keyboard, Escape or "Omitir" end it,
 // and the map underneath is left alone so pinching and dragging still work. The highlight
 // is a hole in a dark layer that follows the element it points at.
@@ -106,7 +78,7 @@ export const GuidedTour = ({
   const seenRequests = useRef(requests)
   const decided = useRef(false)
   const [running, setRunning] = useState(false)
-  const [steps, setSteps] = useState<TourStep[]>([])
+  const [steps, setSteps] = useState<TourStepId[]>([])
   const [state, dispatch] = useReducer(
     (current: typeof initialTourState, action: Parameters<typeof tourReducer>[1]) =>
       tourReducer(current, action, steps.length),
@@ -116,8 +88,7 @@ export const GuidedTour = ({
   const returnFocusTo = useRef<Element | null>(null)
 
   const start = () => {
-    const states = new Set<VisualState>(getBubbleLayout().spots.map((spot) => spot.state))
-    setSteps(buildTourSteps({ ...controls, bubbleStates: states }))
+    setSteps(buildTourSteps(controls))
     dispatch({ type: 'restart' })
     returnFocusTo.current = document.activeElement
     setRunning(true)
@@ -132,7 +103,7 @@ export const GuidedTour = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eligible])
 
-  // "Ver el recorrido": from the start, whenever it is asked for.
+  // "Guía del mapa": from the start, whenever it is asked for.
   useEffect(() => {
     if (requests === seenRequests.current) return
     seenRequests.current = requests
@@ -146,10 +117,13 @@ export const GuidedTour = ({
     rememberTour(memory, reportDone)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the tour ended: put the screen back
     setRunning(false)
-    setCoachTarget(null)
-    // Back to where the focus was; when that is gone (or was nowhere), to the menu button. The
-    // buttons are inert until the tour has let go of them, so it waits for that.
-    const target = returnFocusTo.current
+    // Finished on the button that starts the journey: the focus stays with it. Otherwise back to
+    // where it was; when that is gone (or was nowhere), to the menu button. The buttons are inert
+    // until the tour has let go of them, so it waits for that.
+    const target =
+      state.index === steps.length - 1 && steps[state.index] === 'next'
+        ? (stageRef.current?.querySelector('[data-tour="next"]') ?? null)
+        : returnFocusTo.current
     const restore = () => {
       if (target instanceof HTMLElement && target !== document.body && target.isConnected) {
         target.focus()
@@ -164,17 +138,11 @@ export const GuidedTour = ({
   const visible = running && !state.finished && !overlayOpen && !hidden && steps.length > 0
   const step = steps[Math.min(state.index, steps.length - 1)]
 
-  // Tell the groups of buttons which one to unfold, and that the tour is on.
+  // Tell the controls under it that the tour is on.
   useEffect(() => {
-    setTourControl({ running: visible, fan: visible && step ? step.fan : null })
-    return () => setTourControl({ running: false, fan: null })
-  }, [visible, step])
-
-  // The music disc keeps its pill quiet while the step that explains it is on.
-  useEffect(() => {
-    setCoachTarget(visible && step?.id === 'music' ? 'audio' : null)
-    return () => setCoachTarget(null)
-  }, [visible, step])
+    setTourRunning(visible)
+    return () => setTourRunning(false)
+  }, [visible])
 
   const onBack = useCallback(() => dispatch({ type: 'back' }), [])
   const onNext = useCallback(() => dispatch({ type: 'next' }), [])
@@ -196,7 +164,7 @@ export const GuidedTour = ({
 }
 
 interface TourCardProps {
-  step: TourStep
+  step: TourStepId
   index: number
   total: number
   direction: 1 | -1
@@ -223,20 +191,22 @@ const TourCard = ({
   const [target, setTarget] = useState<Rect | null>(null)
   const [cardHeight, setCardHeight] = useState(200)
   const isLast = index === total - 1
-  const text = es.tour.steps[step.id]
 
-  // The real bubble this step points at, when one of that state is on screen.
-  const stateWanted = step.bubbleState
+  // The student's stop, when it is on screen: the next one, or one they can open.
   const spot = useMemo(() => {
-    if (!stateWanted || !layout.container) return null
+    if (step !== 'stop' || !layout.container) return null
     const box = layout.container.getBoundingClientRect()
-    return pickSpot(layout.spots, { width: box.width, height: box.height }, stateWanted)
-  }, [stateWanted, layout])
-  const swatch: 'locked' | 'inProgress' | 'complete' | null =
-    stateWanted && stateWanted !== 'any' && !spot ? stateWanted : null
+    return (
+      pickSpot(layout.spots, box, 'next') ??
+      pickSpot(layout.spots, box, 'inProgress') ??
+      pickSpot(layout.spots, box, 'available')
+    )
+  }, [step, layout])
+  const title = es.tour.steps[step].title
+  const body = step === 'stop' && !spot ? es.tour.steps.stop.away : es.tour.steps[step].body
 
   // Follows the element it points at: a control, or a bubble of the map. Measured every frame
-  // (a handful of rectangles) so a resize, a scroll, a zoom or the groups unfolding are all
+  // (a handful of rectangles) so a resize, a scroll, or a zoom are all
   // covered without listening to each.
   useEffect(() => {
     let frame = 0
@@ -250,8 +220,8 @@ const TourCard = ({
             : { width: box.width, height: box.height }
         )
         let next: Rect | null = null
-        if (step.part === 'buttons' || step.id === 'next') {
-          next = buttonRect(root, step.id)
+        if (step !== 'stop') {
+          next = buttonRect(root, step)
         } else if (spot && layout.container) {
           const from = layout.container.getBoundingClientRect()
           next = {
@@ -270,20 +240,20 @@ const TourCard = ({
   }, [step, spot, layout.container, stageRef])
 
   // A control that is not on this screen after all: go on to the next step, or back, without
-  // a gap in the tour. Waits a moment for the group to unfold before deciding.
-  const missing = (step.part === 'buttons' || step.id === 'next') && target === null
+  // a gap in the tour. Waits a moment before deciding.
+  const missing = step !== 'stop' && target === null
   useEffect(() => {
     if (!missing) return
     const timer = window.setTimeout(() => {
       // Not measured yet is not the same as not there: a slow device may not have drawn a
       // frame in this time, and the step must not be skipped for that.
       const root = stageRef.current
-      if (root && buttonRect(root, step.id)) return
+      if (root && buttonRect(root, step)) return
       if (direction === 1) onNext()
       else onBack()
     }, 400)
     return () => window.clearTimeout(timer)
-  }, [missing, direction, onNext, onBack, step.id, stageRef])
+  }, [missing, direction, onNext, onBack, step, stageRef])
 
   useEffect(() => {
     nextRef.current?.focus()
@@ -311,7 +281,6 @@ const TourCard = ({
     gutter: GUTTER,
     gap: GAP + 4,
     reservedBottom: hole ? 0 : TOUCH_TARGET + GAP,
-    side: step.fan === 'menu' ? 'right' : step.fan === 'tools' ? 'left' : undefined,
   })
 
   // The keyboard stays on the card: Tab goes round its buttons, Escape ends the tour.
@@ -352,9 +321,8 @@ const TourCard = ({
                 top: hole.top,
                 width: hole.width,
                 height: hole.height,
-                borderRadius: step.part === 'bubbles' ? '9999px' : 12,
-                boxShadow:
-                  '0 0 0 9999px rgba(8, 16, 36, 0.74), 0 0 0 3px #ffffff, 0 0 0 6px #12284a',
+                borderRadius: step === 'stop' ? '9999px' : 18,
+                boxShadow: '0 0 0 4px var(--color-accent), 0 0 0 9999px rgba(8, 16, 36, 0.74)',
               }
             : { inset: 0, background: 'rgba(8, 16, 36, 0.74)' }
         }
@@ -370,20 +338,27 @@ const TourCard = ({
         className="pointer-events-auto absolute z-[80] rounded-lg border-strong bg-surface p-4 text-ink shadow-md"
         style={{ left: place.left, top: place.top, width: cardWidth }}
       >
-        <p className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+        <p className="flex items-center gap-2 text-sm font-bold text-ink-soft">
+          <span aria-hidden className="flex gap-1.5">
+            {Array.from({ length: total }, (_, i) => (
+              <span
+                key={i}
+                className={`h-2.5 rounded-pill border-hair ${
+                  i === index ? 'w-6 bg-accent' : i < index ? 'w-2.5 bg-ink' : 'w-2.5 bg-surface'
+                }`}
+              />
+            ))}
+          </span>
           {es.tour.progress(index + 1, total)}
         </p>
-        <h2 id="tour-title" className="font-heading text-xl font-extrabold leading-snug">
-          {text.title}
+        <h2 id="tour-title" className="mt-2 font-heading text-2xl font-extrabold leading-snug">
+          {title}
         </h2>
-        <div className="mt-2 flex items-start gap-3">
-          {swatch && <Swatch state={swatch} />}
-          <p id="tour-body" className="text-base font-semibold leading-relaxed text-ink">
-            {text.body}
-          </p>
-        </div>
+        <p id="tour-body" className="mt-1 text-lg font-semibold leading-relaxed text-ink">
+          {body}
+        </p>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <Button variant="surface" dense size="sm" onClick={onEnd}>
+          <Button variant="ghost" size="sm" onClick={onEnd}>
             {es.tour.skip}
           </Button>
           <div className="flex items-center gap-2">
@@ -392,14 +367,14 @@ const TourCard = ({
                 {es.tour.back}
               </Button>
             )}
-            <Button ref={nextRef} size="sm" onClick={onNext}>
+            <Button ref={nextRef} variant="secondary" size="sm" onClick={onNext}>
               {isLast ? es.tour.done : es.tour.next}
             </Button>
           </div>
         </div>
         {/* Read out on every step after the first (the first is read as the dialog opens). */}
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {index > 0 ? `${es.tour.progress(index + 1, total)}. ${text.title}. ${text.body}` : ''}
+          {index > 0 ? `${es.tour.progress(index + 1, total)}. ${title}. ${body}` : ''}
         </div>
       </div>
     </>

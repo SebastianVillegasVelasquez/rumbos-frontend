@@ -577,7 +577,7 @@ export function AppShell() {
           onShowWelcome={welcomeState.reopen}
           audio={
             audioTrack ? (
-              <LazyAudioControl track={audioTrack} diagnostics={audioDiagnostics} pill={false} />
+              <LazyAudioControl track={audioTrack} diagnostics={audioDiagnostics} />
             ) : null
           }
           continueAction={continueAction}

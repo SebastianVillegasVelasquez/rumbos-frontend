@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { app, skipTour } from './support.ts'
 
-// The controls of the map fade while nobody touches anything. "Continuar" is the way forward,
-// so it stays whole.
-test('the continue button does not fade with the other controls', async ({ page }) => {
+// The secondary controls of the map fade while nobody touches anything. "Continuar", the menus and
+// the zoom never do: a faded button reads as one that cannot be pressed.
+test('the controls of the map never fade', async ({ page }) => {
   await page.goto('/mock-host/index.html')
   const input = page.locator('label:has-text("app URL") input')
   const current = await input.inputValue()
@@ -14,6 +14,6 @@ test('the continue button does not fade with the other controls', async ({ page 
   await welcome.getByRole('button', { name: 'Cerrar' }).first().click()
   await skipTour(page)
   await expect(app(page).locator('[data-hud-dim="true"]')).toBeVisible({ timeout: 10_000 })
-  await expect(app(page).locator('.hud-dimmable').last()).toHaveCSS('opacity', '0.45')
-  await expect(app(page).locator('[data-tour="next"]')).toHaveCSS('opacity', '1')
+  for (const name of ['next', 'menu', 'tools'])
+    await expect(app(page).locator(`[data-tour="${name}"]`)).toHaveCSS('opacity', '1')
 })

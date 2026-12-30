@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { app, menuButton, setFrameSize, toolsButton } from './support.ts'
 
-// The student HUD: one button per corner that unfolds short cards (what each does, in one
-// line). Open and close with the button, Escape or a press outside; reachable with the
+// The student HUD: one button per corner that unfolds a short list of names. An entry with a
+// panel shows it in the place of the list: two layers are never open at once. Open and close with the button, Escape or a press outside; reachable with the
 // keyboard; and the map keeps working with a group open.
 
 const ready = async (page: Page, size: [number, number]) => {
@@ -28,8 +28,8 @@ const sizes: Array<[string, [number, number]]> = [
 ]
 
 for (const [name, size] of sizes) {
-  test.describe(`HUD cards (${name})`, () => {
-    test('the menu unfolds, explains each card and folds with the button', async ({ page }) => {
+  test.describe(`HUD menus (${name})`, () => {
+    test('the menu unfolds, names each entry and folds with the button', async ({ page }) => {
       await ready(page, size)
       const quests = app(page).getByRole('button', { name: 'Misiones', exact: true })
       await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
@@ -45,21 +45,11 @@ for (const [name, size] of sizes) {
       await expect(quests).toBeHidden()
     })
 
-    test('pressing the text of a card does what its button does', async ({ page }) => {
-      await ready(page, size)
-      await menuButton(page).click()
-      await app(page).getByText('Mira tu progreso y las actividades del nivel.').click()
-      await expect(app(page).locator('[aria-describedby="hud-quests-what"]')).toHaveAttribute(
-        'aria-expanded',
-        'true'
-      )
-    })
-
     test('Escape folds it and gives the focus back to its button', async ({ page }) => {
       await ready(page, size)
       await menuButton(page).focus()
       await page.keyboard.press('Enter')
-      // From the keyboard the focus steps into the first card.
+      // From the keyboard the focus steps into the first entry.
       await expect(
         app(page).getByRole('group', { name: 'Menú del mapa' }).getByRole('button').first()
       ).toBeFocused()
@@ -68,12 +58,11 @@ for (const [name, size] of sizes) {
       await expect(menuButton(page)).toBeFocused()
     })
 
-    test('a press outside folds it, and leaves the other group alone', async ({ page }) => {
+    test('opening one closes the other, and a press outside folds it', async ({ page }) => {
       await ready(page, size)
       await toolsButton(page).click()
-      await expect(app(page).getByRole('button', { name: 'Acercar', exact: true })).toBeVisible()
+      await expect(toolsButton(page)).toHaveAttribute('aria-expanded', 'true')
       await menuButton(page).click()
-      // The tools group is not told to stay: a press on the menu button is outside it.
       await expect(toolsButton(page)).toHaveAttribute('aria-expanded', 'false')
       await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true')
       await app(page)
@@ -82,31 +71,52 @@ for (const [name, size] of sizes) {
       await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
     })
 
-    test('the tools group has zoom, no recenter, and the music card last', async ({ page }) => {
+    test('the zoom is always at hand, outside the groups', async ({ page }) => {
       await ready(page, size)
+      const zoom = app(page).getByRole('group', { name: 'Tamaño del mapa' })
+      await zoom.getByRole('button', { name: 'Acercar', exact: true }).click()
+      await zoom.getByRole('button', { name: 'Alejar', exact: true }).click()
       await toolsButton(page).click()
-      const buttons = app(page).getByRole('group', { name: 'Herramientas del mapa' })
-      await expect(buttons.getByRole('button', { name: 'Acercar', exact: true })).toBeVisible()
-      await expect(buttons.getByRole('button', { name: 'Alejar', exact: true })).toBeVisible()
-      await expect(app(page).getByRole('button', { name: /Recentrar/ })).toHaveCount(0)
+      // The list opens beside it.
+      const list = app(page).getByRole('group', { name: 'Vista del mapa' })
+      await expect(list.getByRole('button', { name: 'Pantalla completa' })).toBeVisible()
       await page.screenshot({ path: `test-results/hud-tools-open-${name}.png` })
-      // Zoom can be pressed again and again: the group stays open.
-      await buttons.getByRole('button', { name: 'Acercar', exact: true }).click()
-      await expect(toolsButton(page)).toHaveAttribute('aria-expanded', 'true')
-      const names = await buttons
-        .getByRole('button')
-        .evaluateAll((all) =>
-          all.map((button) => button.getAttribute('aria-label') ?? button.textContent ?? '')
-        )
-      if (names.length > 2) expect(names[names.length - 1]).toMatch(/^(?!Acercar|Alejar)/)
+      const [a, b] = [(await list.boundingBox())!, (await zoom.boundingBox())!]
+      expect(a.x + a.width).toBeLessThanOrEqual(b.x)
+    })
+
+    test('a panel replaces the list, with the way back and the way out', async ({ page }) => {
+      await ready(page, size)
+      await menuButton(page).click()
+      const menu = app(page).getByRole('group', { name: 'Menú del mapa' })
+      const quests = menu.getByRole('button', { name: 'Misiones', exact: true })
+      const settings = menu.getByRole('button', { name: 'Ajustes', exact: true })
+      await settings.click()
+      await expect(menu.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+      await expect(quests).toHaveCount(0)
+      await expect(menu.getByRole('button', { name: 'Volver al menú' })).toBeFocused()
+      await page.screenshot({ path: `test-results/hud-settings-${name}.png` })
+      await menu.getByRole('switch').click()
+      await expect(menu.getByRole('switch')).toBeChecked()
+      // Back to the entry it came from; Escape does the same, one step at a time.
+      await menu.getByRole('button', { name: 'Volver al menú' }).click()
+      await expect(settings).toBeFocused()
+      await settings.click()
+      await page.keyboard.press('Escape')
+      await expect(quests).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(menuButton(page)).toBeFocused()
+      await menuButton(page).click()
+      await settings.click()
+      await menu.getByRole('button', { name: 'Cerrar' }).click()
+      await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
     })
 
     test('a drag that starts on the map reaches it and folds the group', async ({ page }) => {
       await ready(page, size)
       await toolsButton(page).click()
-      const zoomIn = app(page).getByRole('button', { name: 'Acercar', exact: true })
-      await expect(zoomIn).toBeVisible()
-      // The cards only cover what they show: the middle of the map takes the press.
+      await expect(toolsButton(page)).toHaveAttribute('aria-expanded', 'true')
+      // The list only covers what they show: the middle of the map takes the press.
       // Mouse coordinates are the host page's: add where the app's frame sits in it.
       const frame = await page.locator('#frame-wrap iframe').boundingBox()
       const x = (frame?.x ?? 0) + size[0] / 2
@@ -121,46 +131,37 @@ for (const [name, size] of sizes) {
   })
 }
 
-test('the panel a card opens is drawn over the cards', async ({ page }) => {
-  // A low window: the panel has no room under its card and opens over the others.
-  await ready(page, [1065, 420])
-  await menuButton(page).click()
-  await app(page)
-    .getByRole('button', { name: /^Ajustes/ })
-    .click()
-  const panel = app(page).locator('[data-radix-popper-content-wrapper]')
-  await expect(panel.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
-  // At every point of the panel, the panel itself is what a press reaches.
-  const covered = () =>
-    panel.evaluate((element) => {
-      const box = element.getBoundingClientRect()
-      let hidden = 0
-      for (let row = 1; row < 10; row++)
-        for (let column = 1; column < 10; column++) {
-          const top = document.elementFromPoint(
-            box.left + (box.width * column) / 10,
-            box.top + (box.height * row) / 10
-          )
-          if (!element.contains(top)) hidden++
-        }
-      return hidden
-    })
-  const onCards = await panel.evaluate((element) => {
-    const box = element.getBoundingClientRect()
-    return [...document.querySelectorAll('.hud-fan-panel[data-open="true"] .hud-fan-card')].some(
-      (card) => {
-        const other = card.getBoundingClientRect()
-        return other.top < box.bottom - 8 && other.bottom > box.top + 8
-      }
-    )
+// The windows the course gives the map, a low one and a small phone among them.
+for (const size of [
+  [1536, 560],
+  [1200, 680],
+  [360, 640],
+] as [number, number][])
+  test(`every entry is inside the window at ${size.join('x')}`, async ({ page }) => {
+    await ready(page, size)
+    for (const button of [menuButton(page), toolsButton(page)]) {
+      await button.click()
+      const list = app(page).locator('.hud-fan-panel[data-open="true"]')
+      await expect(list).toHaveCSS('opacity', '1')
+      const fits = await list.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        return (
+          box.left >= 0 &&
+          box.top >= 0 &&
+          box.right <= innerWidth &&
+          box.bottom <= innerHeight &&
+          element.scrollHeight <= element.clientHeight
+        )
+      })
+      expect(fits).toBe(true)
+      await page
+        .locator('#frame-wrap')
+        .screenshot({ path: `test-results/map-${size.join('x')}-${await button.innerText()}.png` })
+      await button.click()
+    }
   })
-  expect(onCards).toBe(true)
-  await expect.poll(covered, { timeout: 4000 }).toBe(0)
-  await panel.getByRole('switch').click()
-  await expect(panel.getByRole('switch')).toBeChecked()
-})
 
-test('reduced motion: the cards appear without a transition', async ({ page }) => {
+test('reduced motion: the lists appear without a transition', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await ready(page, [1280, 720])
   await menuButton(page).click()

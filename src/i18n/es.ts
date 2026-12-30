@@ -787,98 +787,33 @@ export const es = {
   // The guided tour of the map: one step per button, then the bubbles, then what to do. Plain
   // words and short sentences on purpose: older readers and screen readers go through it.
   tour: {
-    label: 'Recorrido por el mapa',
+    label: 'Guía del mapa',
     progress: (step: number, total: number) => `Paso ${step} de ${total}`,
     back: 'Anterior',
     next: 'Siguiente',
     skip: 'Omitir',
     done: 'Entendido',
     // The cards of the menu that starts it again.
-    replayTitle: 'Ver el recorrido',
-    replayCard: 'Vuelve a ver esta guía del mapa.',
-    // What a bubble of a state looks like, when none of that state is on screen.
-    example: (state: string) => `Ejemplo de una burbuja ${state}`,
-    states: { locked: 'bloqueada', inProgress: 'en curso', complete: 'completada' },
+    replayTitle: 'Guía del mapa',
+    replayCard: 'Vuelve a ver cómo se usa el mapa.',
     steps: {
+      stop: {
+        title: 'Tu parada',
+        body: 'Esta es la actividad que sigue. Tócala para entrar.',
+        // No stop to point at on this screen.
+        away: 'Cada número del mapa es una actividad. Se hacen en orden, una por una.',
+      },
       menu: {
-        title: 'Menú del mapa',
-        body: 'Este botón está arriba a la izquierda. Al pulsarlo se abre una lista con lo que puedes hacer en el mapa. Púlsalo otra vez para cerrarla.',
-      },
-      levels: {
-        title: 'Niveles',
-        body: 'Aquí cambias de nivel dentro del curso. Pulsa el botón y elige el nivel al que quieres ir.',
-      },
-      quests: {
-        title: 'Misiones',
-        body: 'Aquí ves tu progreso y la lista de actividades del nivel. Desde la lista puedes abrir la actividad que quieras.',
-      },
-      trainer: {
-        title: 'Entrenar',
-        body: 'Practica con ejercicios de este mapa para repasar lo que vas aprendiendo. Si todavía no está disponible, el botón te explica por qué.',
-      },
-      tutor: {
-        title: 'Tutor virtual',
-        body: 'Es un asistente con inteligencia artificial. Pregúntale tus dudas. Se abre en una ventana y la cierras con la X de la esquina.',
-      },
-      brujula: {
-        title: 'Brújula',
-        body: 'Brújula es el asistente de la plataforma: te ayuda a encontrar cursos y a resolver dudas. Se abre un chat abajo a la derecha y puedes minimizarlo cuando termines.',
-      },
-      settings: {
-        title: 'Ajustes',
-        body: 'Aquí activas el ahorro de datos y puedes volver a ver la bienvenida del curso.',
-      },
-      replay: {
-        title: 'Ver el recorrido',
-        body: 'Si quieres repetir esta guía, pulsa este botón. Puedes hacerlo las veces que quieras.',
+        title: 'Menú',
+        body: 'Aquí ves tu avance, practicas y pides ayuda. También puedes repetir esta guía.',
       },
       tools: {
-        title: 'Herramientas del mapa',
-        body: 'Este botón está abajo a la derecha. Al pulsarlo se abren los controles para acercar, alejar y ver mejor el mapa.',
-      },
-      zoomIn: {
-        title: 'Acercar',
-        body: 'Hace más grande el mapa para ver los detalles. También puedes acercar con dos dedos o con la rueda del ratón.',
-      },
-      zoomOut: {
-        title: 'Alejar',
-        body: 'Hace más pequeño el mapa para ver más burbujas a la vez.',
-      },
-      view: {
-        title: 'Vista 3D',
-        body: 'Cambia entre el mapa plano y un mundo en 3D. Puedes volver a la vista anterior cuando quieras.',
-      },
-      fullscreen: {
-        title: 'Pantalla completa',
-        body: 'Muestra el mapa ocupando toda la pantalla. Para salir, usa el botón de salir que aparece en la esquina.',
-      },
-      music: {
-        title: 'Música',
-        body: 'Pausa o reanuda la música del mapa y cambia el volumen.',
-      },
-      bubbles: {
-        title: 'Las burbujas',
-        body: 'Cada burbuja del mapa es una actividad o un paso del curso. Toca una burbuja para abrirla.',
-      },
-      locked: {
-        title: 'Burbujas bloqueadas',
-        body: 'Las burbujas se desbloquean en orden. Una burbuja bloqueada se ve apagada: primero completa las anteriores.',
+        title: 'Vista',
+        body: 'Cambia cómo ves el mapa. Con los botones + y − lo haces más grande o más pequeño.',
       },
       next: {
-        title: 'La que sigue',
-        body: 'Este botón dice cuál es la siguiente actividad. Púlsalo y el mapa te lleva hasta su burbuja para que la encuentres.',
-      },
-      inProgress: {
-        title: 'En curso',
-        body: 'Si empiezas una actividad y no la terminas, su burbuja queda en curso. Vuelve a abrirla para terminarla.',
-      },
-      complete: {
-        title: 'Completada',
-        body: 'Cuando terminas una actividad, su burbuja se marca como completada y cambia de color. Tu avance también aparece en Misiones.',
-      },
-      goal: {
-        title: 'Qué debes hacer',
-        body: 'Completa cada paso del mapa, en orden. Cuando completes todas las burbujas, podrás pasar al cierre del curso.',
+        title: 'Ahora te toca a ti',
+        body: 'Si no sabes qué hacer, pulsa este botón. Te muestra tu parada y luego la abre.',
       },
     },
   },
@@ -1033,9 +968,17 @@ export const es = {
     open: (name: string) => `Abrir: ${name}`,
     resetView: 'Reiniciar vista',
     noTracking: 'Este nivel no registra progreso',
-    // The two buttons that unfold the corner groups, and what each card says it does.
+    // The two buttons that unfold the corner groups: the word on them, and their full name, which
+    // starts with that word. Then what each entry does.
+    menuShort: 'Menú',
     menu: 'Menú del mapa',
-    tools: 'Herramientas del mapa',
+    toolsShort: 'Vista',
+    tools: 'Vista del mapa',
+    zoom: 'Tamaño del mapa',
+    back: 'Volver al menú',
+    close: 'Cerrar',
+    view3d: 'Vista 3D',
+    view2d: 'Vista 2D',
     cards: {
       levels: 'Elige otro nivel del curso.',
       quests: 'Mira tu progreso y las actividades del nivel.',
@@ -1091,8 +1034,6 @@ export const es = {
     publishedExit: 'Salir de la vista guardada',
   },
   view3d: {
-    switchTo3d: 'Cambiar a la vista 3D',
-    switchTo2d: 'Cambiar a la vista 2D',
     iframeTitle: (mapTitle: string) => `Mundo 3D: ${mapTitle}`,
     loading: 'Cargando el mundo 3D…',
     loadError: 'No se pudo cargar la vista 3D.',

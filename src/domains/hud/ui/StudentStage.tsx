@@ -4,7 +4,7 @@ import { Button } from '../../../components/ui/Button.tsx'
 import { subscribeHostBrujulaClosed, subscribeHostTutorClosed } from '../../embed/index.ts'
 import type { ProgressCounts } from '../../course-map/index.ts'
 import { GuidedTour } from '../../tour/ui/index.ts'
-import { useTourControl, type TourMemory } from '../../tour/index.ts'
+import { useTourRunning, type TourMemory } from '../../tour/index.ts'
 import { PANEL_WIDTH } from '../../quests/ui/index.ts'
 import { ArrowLeft } from 'lucide-react'
 import {
@@ -15,6 +15,7 @@ import {
   type HudMetrics,
 } from '../../../shared/hud/metrics.ts'
 import { HUD_MENU_BUTTON_ID, focusHudControl } from '../../../shared/hud/ids.ts'
+import { useHudSurface } from '../application/useHudSurface.ts'
 import { useIdleDim } from '../application/useIdleDim.ts'
 import { useHudInsets } from '../application/useHudInsets.ts'
 import { useStageSize } from '../application/useStageSize.ts'
@@ -113,7 +114,8 @@ export const StudentStage = ({
   const stageRef = useRef<HTMLDivElement>(null)
   const { width, height } = useStageSize(stageRef)
   const dimmed = useIdleDim(questsOpen)
-  const tourRunning = useTourControl().running
+  const tourRunning = useTourRunning()
+  const surface = useHudSurface(questsOpen, onToggleQuests)
   useHudInsets(stageRef, reportInsets)
 
   // The host closed the tutor it opened: the button gets focus back.
@@ -154,6 +156,7 @@ export const StudentStage = ({
       <div className="contents" inert={curtain !== null || overlay !== null || tourRunning}>
         <HudMenu
           metrics={metrics}
+          surface={surface}
           onOpenLevels={onOpenLevels}
           onToggleQuests={onToggleQuests}
           questsOpen={questsOpen}
@@ -197,6 +200,7 @@ export const StudentStage = ({
 
         <HudTools
           metrics={metrics}
+          surface={surface}
           covered={sheetOpen}
           view={view}
           zoom={zoom}
@@ -221,14 +225,7 @@ export const StudentStage = ({
           reportDone={reportTourDone}
           stageRef={stageRef}
           controls={{
-            levels: Boolean(onOpenLevels),
-            trainer: trainer !== null,
-            tutor: tutor?.kind === 'ready',
-            brujula: brujula !== null,
-            zoom: zoom !== null && zoom !== undefined,
-            view: view !== null && view !== undefined,
-            fullscreen: onEnterFullscreen !== null,
-            music: audio !== null,
+            tools: Boolean(view || audio || onEnterFullscreen),
             continueButton: continueAction.kind === 'continue',
           }}
         />
