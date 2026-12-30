@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, setFrameSize, skipTour } from './support.ts'
+import { app, openMenu, setFrameSize, skipTour } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 
 // The last screen of the closing: the level the student finished and the way to the next one.
@@ -73,6 +73,16 @@ test('a student who passed is sent to the course the author chose', async ({ pag
   await expect(page.getByText('Would go to the next level: course 12')).toBeVisible()
 })
 
+test('it can be opened again from the map menu', async ({ page }) => {
+  await finish(page, { level: 'A1', nextCourseId: 12 })
+  await farewell(page).getByRole('button', { name: 'Volver al mapa' }).click()
+  await expect(farewell(page)).toHaveCount(0)
+  await skipTour(page)
+  await openMenu(page)
+  await app(page).getByRole('button', { name: 'Fin del nivel' }).click()
+  await expect(farewell(page).getByRole('button', { name: 'Ir al nivel A2' })).toBeVisible()
+})
+
 test('without access to the next course there is only the way back to the map', async ({
   page,
 }) => {
@@ -102,6 +112,12 @@ test('a student who did not pass is encouraged, not congratulated', async ({ pag
   await expect(screen.getByRole('heading', { name: '¡Estás muy cerca!' })).toBeVisible()
   await expect(screen.getByText('Felicitaciones')).toHaveCount(0)
   await expect(screen.getByRole('button')).toHaveText(['Volver al mapa'])
+  // Only a level that was passed keeps the way back to this screen.
+  await screen.getByRole('button', { name: 'Volver al mapa' }).click()
+  await skipTour(page)
+  await openMenu(page)
+  await expect(app(page).getByRole('button', { name: 'Misiones', exact: true })).toBeVisible()
+  await expect(app(page).getByRole('button', { name: 'Fin del nivel' })).toHaveCount(0)
 })
 
 test('it fits a phone, upright and on its side', async ({ page }, info) => {

@@ -113,6 +113,7 @@ export const StudentView = ({
     stageTaken,
     editorSeesClosing,
     dismissRoute,
+    openFarewell,
   } = journey
   const tutorAvailable = useHostTutorAvailable()
   const brujulaAvailable = useHostBrujulaAvailable()
@@ -156,6 +157,7 @@ export const StudentView = ({
             ? { onOpen: () => setClosingOpen(true) }
             : null
         }
+        farewell={openFarewell ? { onOpen: openFarewell } : null}
         overlay={stageOverlay({
           renderable,
           trainer,

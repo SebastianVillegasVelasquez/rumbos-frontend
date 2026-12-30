@@ -5,17 +5,22 @@ import { es } from '../../i18n/es.ts'
 export const continueActionOf = ({
   allComplete,
   openNextLevel,
+  openFarewell = null,
   target,
   armed,
 }: {
   allComplete: boolean
   // Null on the course's last level.
   openNextLevel: (() => void) | null
+  // Null until the closing is finished and passed.
+  openFarewell?: (() => void) | null
   target: { name: string; open: () => void; show: () => void } | null
   armed: boolean
 }): ContinueAction => {
   if (allComplete)
-    return openNextLevel ? { kind: 'next-level', onClick: openNextLevel } : { kind: 'done' }
+    return openNextLevel
+      ? { kind: 'next-level', onClick: openNextLevel }
+      : { kind: 'done', onClick: openFarewell }
   if (!target) return { kind: 'none' }
   return armed
     ? { kind: 'continue', label: es.hud.open(target.name), onClick: target.open }

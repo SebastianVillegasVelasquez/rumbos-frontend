@@ -28,7 +28,18 @@ it('offers the next level once everything is complete, or says it is done', () =
     kind: 'next-level',
     onClick: openNextLevel,
   })
-  assert.deepEqual(continueActionOf({ ...pending, allComplete: true }), { kind: 'done' })
+  assert.deepEqual(continueActionOf({ ...pending, allComplete: true }), {
+    kind: 'done',
+    onClick: null,
+  })
+})
+
+it('opens the end of the level again from "Nivel completado"', () => {
+  const openFarewell = () => {}
+  assert.deepEqual(continueActionOf({ ...pending, allComplete: true, openFarewell }), {
+    kind: 'done',
+    onClick: openFarewell,
+  })
 })
 
 it('offers nothing without a next activity', () => {
