@@ -40,6 +40,9 @@ export interface Launch {
   preview: boolean
 }
 
+// Every state of the exam is a line or two and at most a button, in the middle of the card.
+const BODY = 'flow-pad flex flex-col items-center gap-3 text-center'
+
 // The check-in step. It reads GET /assessments, says the state in words, and
 // launches the runner inside the flow's own stage. "Terminar" opens only when the
 // attempt was submitted (whatever the result; for the final too, where it means "this attempt
@@ -129,7 +132,7 @@ export const StepAssessment = ({
 
   if (load.kind === 'unreachable')
     return (
-      <div className="flow-pad flex flex-col gap-3">
+      <div className={BODY}>
         <p role="alert" className="flow-prose font-semibold">
           {text.unreachable}
         </p>
@@ -144,7 +147,7 @@ export const StepAssessment = ({
 
   if (load.kind === 'loading')
     return (
-      <div className="flow-pad" aria-busy="true">
+      <div className={BODY} aria-busy="true">
         <p role="status" className="flow-prose flex items-center gap-2">
           <Loader2 size={18} strokeWidth={2.5} aria-hidden className="animate-spin" />
           {text.checking}
@@ -154,7 +157,7 @@ export const StepAssessment = ({
 
   if (load.kind === 'passed')
     return (
-      <div className="flow-pad">
+      <div className={BODY}>
         <p role="status" className="flow-prose font-semibold">
           {text.passed}
         </p>
@@ -164,7 +167,7 @@ export const StepAssessment = ({
 
   if (load.kind === 'unavailable')
     return (
-      <div className="flow-pad flex flex-col gap-3">
+      <div className={BODY}>
         {outcome === 'fallback' ? (
           <p role="status" className="flow-prose">
             {text.skipNote}
@@ -205,7 +208,7 @@ export const StepAssessment = ({
   const inProgress = item?.in_progress ?? null
   const remainingMs = inProgress ? Date.parse(inProgress.deadline_at) - loadedAt : null
   return (
-    <div className="flow-pad flex flex-col gap-3">
+    <div className={BODY}>
       {(state.editor || list.preview) && (
         <p
           role="note"
