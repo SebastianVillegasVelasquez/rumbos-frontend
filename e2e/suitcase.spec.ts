@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { validated } from '../src/contracts/openapiExample.ts'
 import { closingStatus, serveClosingStatus } from './closingStatus.ts'
-import { app, openMenu, skipTour } from './support.ts'
+import { app, openMenu, setFrameSize, skipTour } from './support.ts'
 
 // The closing suitcase is kept by the backend: what a student puts in it is still there after
 // a reload, the map can open it, and the flow shows it once more before the goal.
@@ -54,12 +54,12 @@ const serveSuitcase = async (context: BrowserContext, kept: string[]) => {
   })
 }
 
-const visit = async (page: Page) => {
+const visit = async (page: Page, flow: object = closing) => {
   await page.goto('/mock-host/index.html')
   const input = page.locator('label:has-text("app URL") input')
   const base = (await input.inputValue()).split('?')[0]
   await input.fill(
-    `${base}?mockStableIds=1&mockWelcome=disabled&mockClosingJson=${encodeURIComponent(JSON.stringify(closing))}`
+    `${base}?mockStableIds=1&mockWelcome=disabled&mockClosingJson=${encodeURIComponent(JSON.stringify(flow))}`
   )
   await page.getByRole('button', { name: '(Re)load app' }).click()
   const level = app(page).getByRole('button', { name: /^1/ }).first()
@@ -105,19 +105,85 @@ test('what is kept is still there after a reload, and the map opens the suitcase
   await page.getByRole('button', { name: '(Re)load app' }).dispatchEvent('click')
   await visit(page)
   await openMenu(page)
-  const bag = app(page).getByRole('button', { name: 'Mi maleta (1)' })
+  const bag = app(page).getByRole('button', { name: 'Mi maleta (1 de 2)' })
   await expect(bag).toBeVisible({ timeout: 20_000 })
   await bag.click()
   const list = app(page).getByRole('dialog', { name: 'Mi maleta' })
   await expect(list.getByText('Tu guía')).toBeVisible()
   await expect(list.getByText('Audiolibro')).toHaveCount(0)
 
+  // Touching it opens it again.
+  await list.screenshot({ path: info.outputPath('map-bag.png') })
+  await list.getByRole('button', { name: 'Tu guía', exact: true }).click()
+  const window = app(page).getByTestId('keepsake')
+  await expect(window.locator('iframe')).toBeVisible()
+  // Escape closes the window alone: the suitcase is still there.
+  await page.keyboard.press('Escape')
+  await expect(window).toHaveCount(0)
+  await expect(list).toBeVisible()
+
   // The flow, entered again, counts it from the first stop.
-  await page.screenshot({ path: info.outputPath('map-bag.png') })
   await page.keyboard.press('Escape')
   await expect(list).toHaveCount(0)
   await enter(page)
   await expect(dialog(page).getByRole('button', { name: 'Abrir mi maleta (1 de 2)' })).toBeVisible()
+})
+
+test('the suitcase counts everything, and opens each thing in a window over it', async ({
+  page,
+  context,
+}, info) => {
+  const kept = ['closenote1', 'closeseal1']
+  await serveSuitcase(context, kept)
+  await serveClosingStatus(context, { value: closingStatus('passed') })
+  await visit(page, {
+    ...closing,
+    steps: [
+      ...closing.steps,
+      { ...common, type: 'assessment', key: 'closefinal', title: 'Examen final', purpose: 'final' },
+      { ...common, type: 'moodle_activity', key: 'closecert1', title: 'Tu certificado', cmid: 116 },
+      { ...common, type: 'stamp', key: 'closeseal1', title: 'Tu sello', label: 'A1' },
+    ],
+  })
+  const congratulations = app(page).getByTestId('congratulations')
+  await congratulations.getByRole('button').click()
+  await closeIntro(page)
+  await openMenu(page)
+  // The exam is there because the backend says it was passed: nobody saved it.
+  const bag = app(page).getByRole('button', { name: 'Mi maleta (3 de 5)' })
+  await bag.click()
+  const map = app(page).getByRole('dialog', { name: 'Mi maleta' })
+  await expect(map.getByText('Por descubrir')).toHaveCount(2)
+  const window = app(page).getByTestId('keepsake')
+  await map.getByRole('button', { name: 'Examen final', exact: true }).click()
+  await expect(window.getByText('92 %')).toBeVisible()
+  await page.waitForTimeout(500)
+  await page.locator('#frame-wrap').screenshot({ path: info.outputPath('exam.png') })
+  await window.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(map.getByRole('button', { name: 'Examen final', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+
+  // The same from the road, which does not move.
+  await enter(page)
+  const flow = dialog(page)
+  const place = flow.getByText(/^Paso \d de 6/).first()
+  const before = await place.innerText()
+  await flow.getByRole('button', { name: 'Abrir mi maleta (3 de 5)' }).click()
+  await flow.getByRole('button', { name: 'Tu sello', exact: true }).click()
+  await expect(window.getByText(/^¡Sello obtenido!/)).toBeVisible()
+  await setFrameSize(page, 375, 740)
+  await page.waitForTimeout(500)
+  await page.locator('#frame-wrap').screenshot({ path: info.outputPath('seal.png') })
+  await page.keyboard.press('Escape')
+  await expect(window).toHaveCount(0)
+  await setFrameSize(page, 1200, 700)
+  await flow.getByRole('button', { name: 'Tu guía', exact: true }).click()
+  await expect(window.locator('iframe')).toBeVisible()
+  await page.waitForTimeout(500)
+  await page.locator('#frame-wrap').screenshot({ path: info.outputPath('note.png') })
+  await window.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(flow.getByRole('heading', { name: 'Mi maleta' })).toBeVisible()
+  expect(await place.innerText()).toBe(before)
 })
 
 test('a map with an empty suitcase has no button for it', async ({ page, context }) => {

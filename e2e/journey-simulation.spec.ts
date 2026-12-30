@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test'
-import { app, openMenu, walkOn } from './support.ts'
+import { app, openMenu, reachGoal, walkOn } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // "Simular recorrido", the only simulator: both journeys from the welcome flow to their end, as
@@ -199,7 +199,7 @@ test('check-in passed: congratulations, then the closing without the final', asy
 
   const dialog = closingDialog(page)
   await walkToFinalless(page)
-  await walkOn(dialog, /^(Continuar|Terminar|Empezar viaje|Recoger recuerdos)$/)
+  await reachGoal(dialog, /^(Continuar|Terminar|Empezar viaje|Recoger recuerdos)$/)
   await expect(dialog).toHaveCount(0)
   await expect(sim(page).getByRole('button', { name: /Intento de la final/ })).toHaveCount(0)
   await assertNoSideEffects()
@@ -255,7 +255,7 @@ test('check-in failed: route, all done, three failed finals, reset, then a pass'
   await dialog.getByRole('button', { name: 'Simular no aprobar' }).click()
   await expect(dialog.getByRole('heading', { name: 'Intento 1 de 3: no aprobaste' })).toBeVisible()
   await expect(dialog.getByText('No aprobaste este intento. Te quedan 2 de 3.')).toBeVisible()
-  await walkOn(dialog, /^(Continuar|Terminar|Empezar viaje|Recoger recuerdos)$/)
+  await reachGoal(dialog, /^(Continuar|Terminar|Empezar viaje|Recoger recuerdos)$/)
   await expect(dialog).toHaveCount(0)
   await expect(card).toContainText('Intento 1 de 3: no aprobaste')
 

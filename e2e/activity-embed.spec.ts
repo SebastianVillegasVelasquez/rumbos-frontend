@@ -181,10 +181,10 @@ test.describe('seeing a keepsake again', () => {
     await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
     await skipTour(page)
     await openMenu(page)
-    await app(page).getByRole('button', { name: 'Mi maleta (1)' }).click()
+    await app(page).getByRole('button', { name: 'Mi maleta (1 de 1)' }).click()
     await app(page).getByRole('button', { name: 'Guía de inicio', exact: true }).click()
     await expect(pdfObject(page)).toBeVisible()
-    await app(page).getByRole('button', { name: 'Volver a la maleta' }).click()
+    await app(page).getByTestId('keepsake').getByRole('button', { name: 'Cerrar' }).click()
     await expect(pdfObject(page)).toHaveCount(0)
   })
 

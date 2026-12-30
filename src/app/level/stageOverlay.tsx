@@ -1,5 +1,5 @@
 import { LazyTrainerStage } from '../../domains/trainer/ui/index.ts'
-import { LazyWelcomeFlow } from '../../domains/welcome/ui/index.ts'
+import { LazyFarewell, LazyWelcomeFlow } from '../../domains/welcome/ui/index.ts'
 import { entriesToOpenWith } from '../../domains/assessment/index.ts'
 import { JourneyOverlay } from '../../domains/assessment/ui/index.ts'
 import type { ReactNode } from 'react'
@@ -22,9 +22,12 @@ export const stageOverlay = ({
     certificateWithheld,
     flowSimulation,
     journeySteps,
+    keepsakes,
     journeyScreen,
     finishJourneyScreen,
     finishClosing,
+    farewell,
+    closeFarewell,
   },
   exitPreview,
   hostCourseName,
@@ -44,6 +47,8 @@ export const stageOverlay = ({
       simulation={flowSimulation}
       flowKey="closing"
       steps={journeySteps}
+      keepsakes={keepsakes}
+      closingStatus={closingStatus}
       mode={exitPreview !== null ? 'preview' : 'normal'}
       entries={
         exitPreview !== null
@@ -73,5 +78,12 @@ export const stageOverlay = ({
       onContinue={finishJourneyScreen}
       simulated={simulating}
       journeyTexts={renderable.settings}
+    />
+  ) : farewell ? (
+    <LazyFarewell
+      settings={renderable.settings}
+      mood={farewell}
+      courseName={hostCourseName?.trim() || renderable.title}
+      onClose={closeFarewell}
     />
   ) : null

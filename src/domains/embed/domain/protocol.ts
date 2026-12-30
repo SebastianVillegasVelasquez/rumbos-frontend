@@ -83,6 +83,8 @@ export interface HostCapabilities {
   // Contract v5.15: the host can hand over the file of a resource (a PDF, audio, an image) so the
   // closing flow shows it inside its own sheet instead of opening the overlay.
   embed: boolean
+  // Contract v5.18: the host knows the course of the next level and can go there.
+  nextLevel: boolean
 }
 
 // Contract v5.14: what the host remembers for the user. `mapTour` is the highest version of the
@@ -109,6 +111,7 @@ export const NO_CAPABILITIES: HostCapabilities = {
   brujula: false,
   tour: false,
   embed: false,
+  nextLevel: false,
 }
 
 export const parseCapabilities = (value: unknown): HostCapabilities =>
@@ -120,6 +123,7 @@ export const parseCapabilities = (value: unknown): HostCapabilities =>
         brujula: value.brujula === true,
         tour: value.tour === true,
         embed: value.embed === true,
+        nextLevel: value.nextLevel === true,
       }
     : NO_CAPABILITIES
 
@@ -376,7 +380,18 @@ export type HostDisplayPrefsMessage = {
   contrast: boolean
 }
 
+// Contract v5.18: whether the user can go on to the next level, and its name. `courseId` is the one
+// the app asked with (null: the site's chain of levels). No address and no reason ever travel.
+export interface HostNextLevelMessage {
+  type: 'rumbos:host-next-level'
+  v: 1
+  courseId: number | null
+  available: boolean
+  name: string
+}
+
 export type HostMessage =
+  | HostNextLevelMessage
   | HostDisplayPrefsMessage
   | HostFlowProgressMessage
   | HostQuizResultMessage
@@ -489,6 +504,10 @@ export type AppMessage =
     }
   | { type: 'rumbos:request-quiz-result'; v: 1; cmid: number }
   | { type: 'rumbos:flow-reset'; v: 1; mapId: string }
+  // Contract v5.18: ask whether the user can enter the next level, and go there. A course id or
+  // null, never an address: the host builds it.
+  | { type: 'rumbos:request-next-level'; v: 1; courseId: number | null }
+  | { type: 'rumbos:open-next-level'; v: 1; courseId: number | null }
 
 export type NoContentReason = 'no_saved_map' | 'empty_map'
 
@@ -514,6 +533,8 @@ export const toWireMessage = (message: AppMessage): unknown => {
       FLOW_METHODS.includes(message.method)
       ? message
       : null
+  if (message.type === 'rumbos:request-next-level' || message.type === 'rumbos:open-next-level')
+    return message.courseId === null || isPositiveId(message.courseId) ? message : null
   if (message.type === 'rumbos:request-quiz-result')
     return isPositiveId(message.cmid) ? message : null
   if (message.type === 'rumbos:request-stats') {
@@ -886,6 +907,13 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
       if (data.error !== undefined && data.error !== null) return null
       const result = parseQuizResult(data.result)
       return result ? { type: 'rumbos:host-quiz-result', v: 1, cmid: data.cmid, result } : null
+    }
+    case 'rumbos:host-next-level': {
+      const { courseId, available } = data
+      if (courseId !== null && !isPositiveId(courseId)) return null
+      const name = cleanText(data.name, MAX_COURSE_NAME_LENGTH)
+      if (typeof available !== 'boolean' || name === null) return null
+      return { type: 'rumbos:host-next-level', v: 1, courseId, available, name: name.trim() }
     }
     case 'rumbos:host-activities': {
       if (data.error === 'capability' || data.error === 'unavailable')

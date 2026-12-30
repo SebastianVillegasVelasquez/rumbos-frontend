@@ -233,9 +233,9 @@ export const HudMenu = ({
               <IconButton
                 variant="surface"
                 id={SUITCASE_BUTTON_ID}
-                aria-label={es.hud.suitcase(suitcase.count)}
+                aria-label={es.hud.suitcase(suitcase.count, suitcase.total)}
                 aria-describedby="hud-suitcase-what"
-                title={es.hud.suitcase(suitcase.count)}
+                title={es.hud.suitcase(suitcase.count, suitcase.total)}
                 onClick={() => {
                   close()
                   suitcase.onOpen()

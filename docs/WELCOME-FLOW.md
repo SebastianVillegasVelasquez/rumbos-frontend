@@ -321,19 +321,39 @@ copy.
   `GET /trainer/assessments`; the final step then takes its item from `GET /trainer/closing` and decides from
   `outcome.final.status`, never from the item's `state` (`assessment/finalOffer.ts`).
 
+### The farewell
+
+After the last step (and after the congratulations, when they are due) the closing ends with one screen of the level the
+map teaches (`FarewellScreen`): the four levels as stamps, the author's words or the level's own, and a button to the next
+course. B2 lights the four stamps and has no button.
+
+- **Settings:** `closing.farewell { level, title, message, nextCourseId }`, all optional. Without `level` it is the
+  trainer's, when the training or the exams are on. A map with no level has no farewell.
+- **Who sees it:** a student who passed is sent on; one with attempts left is encouraged to try again. With the attempts
+  spent, or a final whose result the backend does not say, there is none (`farewellMood`).
+- **The button** shows only when Moodle says the student can enter the course: see v5.18 in [EMBED.md](EMBED.md).
+
 ### The suitcase
+
+There is one suitcase screen (`SuitcaseScene`), wherever it is opened from: the lessons of the map, the keepsakes from the
+HUD, or the road. What the student has floats over the suitcase as the object it is, and what is missing is a silhouette.
 
 The closing road's suitcase (the `cv-bag` of `ClosingScene`) is kept by the backend, per student and
 course (`GET /trainer/closing/suitcase`, `PUT /trainer/closing/suitcase/{step_key}`; D77 in the
 backend's `docs/DECISIONS-trainer.md`).
 
-- **What goes in:** a keepsake step (`video`, `html`, `pdf`, `moodle_activity`) the student chose to save. The
-  backend refuses any other key (an exam, a quiz, the stamp): the suitcase is a choice, never a result. Whether
-  a step is done stays Moodle's word and whether the exam is passed the backend's; the bag shows a step when
-  it was saved **or** Moodle has it done, and writes neither.
-- **Where it shows:** on the road (the bag button), in the HUD of the map as "Mi maleta (n)" once there is
+- **What goes in:** everything the closing gives: videos, documents, activities, the certificate, the quiz, the
+  final exam and the stamp. Only the greeting does not count. Content is put in with "Guardar en mi maleta"; the quiz
+  and the stamp when the student walks on. Moodle's record of a step done counts as well.
+- **The exam** is never saved by the app (the backend refuses its key): it is in the suitcase once
+  `outcome.final.status` says it was passed.
+- **The total** (`keepsakes` of `useJourney`) counts a certificate that is still withheld, so it does not grow on the
+  way, and leaves out a final the student is exempt from.
+- **Opening one** shows it in a window over the suitcase (`KeepsakePopup`), from the map and from the road. It never
+  moves the traveller and records nothing.
+- **Where it shows:** on the road (the bag button), in the HUD of the map as "Mi maleta (n de m)" once there is
   something in it (`src/domains/suitcase`), and once more before the goal: asking for
-  the way past the last stop opens "Tu maleta, antes de llegar" with the same list, and "Llegar a la meta" walks
+  the way past the last stop opens "Tu maleta, antes de llegar" with the same suitcase, and "Llegar a la meta" walks
   on. It appears only when the closing has keepsakes.
 - **Not persisted:** an editor's preview and the simulation keep the bag in the component only.
 - **If the backend cannot be reached,** the bag still shows what the student put in during the visit; the

@@ -1,10 +1,11 @@
 import { CLOSING_BUTTON_ID } from '../../domains/hud/ui/index.ts'
-import { bagSteps, doneKeys, useStoredSuitcase } from '../../domains/suitcase/index.ts'
+import { bagSteps, doneKeys, isKeepsake, useStoredSuitcase } from '../../domains/suitcase/index.ts'
 import { QUESTS_BUTTON_ID } from '../../domains/quests/ui/index.ts'
 import { progressCounts } from '../../domains/course-map/index.ts'
 import { useEmbed } from '../../domains/embed/index.ts'
 import {
   closingStepsFor,
+  finalPassed,
   closingFlowStateOf,
   closingPlaceOf,
   requiredContentDone,
@@ -25,12 +26,14 @@ import {
   useClosingStatus,
 } from '../../domains/assessment/index.ts'
 import {
+  farewellLevel,
+  farewellMood,
   useCertificateCmids,
   type FlowSimulation,
   useWelcome,
 } from '../../domains/welcome/index.ts'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isContentBubble } from '../../shared/model/content.ts'
 import { esCongratulations } from '../../i18n/congratulations.es.ts'
 import { focusHudControl } from '../../shared/hud/ids.ts'
@@ -57,6 +60,8 @@ export const useJourney = ({
     clearJourney,
     closingOpen,
     setClosingOpen,
+    farewellDue,
+    setFarewellDue,
     journeyDismissed,
     setJourneyDismissed,
   },
@@ -103,10 +108,6 @@ export const useJourney = ({
   // The suitcase a returning student can open from the map: what they chose to keep (the
   // backend's list) and the keepsakes Moodle already has done.
   const storedBag = useStoredSuitcase(studentJourney)
-  const bag = useMemo(
-    () => bagSteps(closingSteps, storedBag, doneKeys(closingSteps, closingProgress.entries ?? [])),
-    [closingSteps, storedBag, closingProgress.entries]
-  )
   const [suitcaseOpen, setSuitcaseOpen] = useState(false)
   const simRules = simRulesOf(renderable?.settings ?? NO_SETTINGS)
   const simWelcome = simWelcomeSteps(
@@ -116,6 +117,15 @@ export const useJourney = ({
   const closingStatus = sim
     ? simStatus(sim, simRules, bubbles.filter((bubble) => !isContentBubble(bubble)).length)
     : realStatus
+  // All this student can take home: a certificate still withheld counts too, so the total does
+  // not grow on the way; a final they are exempt from does not.
+  const keepsakes = closingStepsFor(closingSteps, closingStatus).filter(isKeepsake)
+  const bag = bagSteps(
+    keepsakes,
+    storedBag,
+    doneKeys(keepsakes, closingProgress.entries ?? []),
+    finalPassed(closingStatus)
+  )
   // What an exam step of a simulated flow reads and writes.
   const flowSimulation: FlowSimulation | null = sim
     ? {
@@ -192,15 +202,27 @@ export const useJourney = ({
   if (closingOpen && closingSteps.length > 0 && journeySteps.length === 0) setClosingOpen(false)
   const journeyScreen: JourneyScreen | null =
     closingPlace?.kind === 'screen' && !closingOpen && !journeyBlocked ? closingPlace.screen : null
-  const showClosingCard = closingPlace?.kind === 'card' && !closingOpen && !journeyBlocked
+  // The last screen of the closing, after everything else has been said. An editor looking at
+  // the flow sees the one of a student who passed.
+  const farewell =
+    farewellDue && renderable && farewellLevel(renderable.settings) !== null
+      ? exitPreview !== null && !simulating
+        ? 'passed'
+        : farewellMood(closingStatus, closingSteps)
+      : null
+  const farewellOpen =
+    farewell !== null && journeyScreen === null && !closingOpen && !journeyBlocked
+  const showClosingCard =
+    closingPlace?.kind === 'card' && !closingOpen && !farewellOpen && !journeyBlocked
   const showRouteCard =
     closingPlace?.kind === 'route' &&
     !journeyDismissed.includes('route') &&
     !closingOpen &&
+    !farewellOpen &&
     !journeyBlocked
   const simFailed = sim ? simLastFailure(sim, simRules) : null
   // The closing or a journey screen has the stage: what opens by itself on a level waits.
-  const stageTaken = closingOpen || journeyScreen !== null
+  const stageTaken = closingOpen || journeyScreen !== null || farewellOpen
   const finishJourneyScreen = () => {
     if (!journeyScreen || !renderable) return
     // The congratulations come once per browser; the "attempts spent" screen once per visit.
@@ -225,11 +247,16 @@ export const useJourney = ({
     // A student has no closing button: the focus goes back to the HUD.
     focusHudControl(CLOSING_BUTTON_ID, QUESTS_BUTTON_ID)
   }, [closingOpen])
-  const finishClosing = (done: Parameters<typeof closingProgress.finish>[0]) => {
+  const finishClosing = (done: Parameters<typeof closingProgress.finish>[0], arrived: boolean) => {
     setClosingOpen(false)
+    setFarewellDue(arrived)
     if (simulating) setJourneyDismissed((list) => [...list, 'closing'])
     if (exitPreview === null) closingProgress.finish(done)
     void queryClient.invalidateQueries({ queryKey: CLOSING_STATUS_KEY })
+  }
+  const closeFarewell = () => {
+    setFarewellDue(false)
+    focusHudControl(CLOSING_BUTTON_ID, QUESTS_BUTTON_ID)
   }
   const dismissRoute = () => setJourneyDismissed((list) => [...list, 'route'])
 
@@ -238,6 +265,7 @@ export const useJourney = ({
     certificates,
     studentJourney,
     closingProgress,
+    keepsakes,
     bag,
     suitcaseOpen,
     setSuitcaseOpen,
@@ -260,6 +288,8 @@ export const useJourney = ({
     finishJourneyScreen,
     editorSeesClosing,
     finishClosing,
+    farewell: farewellOpen ? farewell : null,
+    closeFarewell,
     dismissRoute,
   }
 }

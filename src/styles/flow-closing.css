@@ -120,23 +120,11 @@
   font-weight: 800;
   letter-spacing: 0.12em;
 }
-.cv-bag-list {
-  display: grid;
-  gap: 8px;
-  width: min(20rem, 100%);
-}
-.cv-bag-list button,
-.cv-bag-row {
-  display: flex;
-  width: 100%;
-  min-height: 44px;
-  align-items: center;
-  gap: 12px;
-  border: 2px solid var(--cv-ink, currentColor);
-  border-radius: 14px;
-  padding: 6px 12px;
-  font-weight: 800;
-  text-align: left;
+/* The suitcase, over the road. */
+.cv-case {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
 }
 .cv-stop {
   --stop: min(clamp(2.75rem, 6cqw, 4.5rem), 86cqw / var(--nodes));

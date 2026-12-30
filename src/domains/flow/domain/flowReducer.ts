@@ -100,6 +100,8 @@ export interface FlowState {
   unavailable: Record<string, boolean>
   // The viewer went past the last step (or closed a review): the flow is over.
   finished: boolean
+  // It ended by walking past the last step, not by closing a review or a preview.
+  arrived: boolean
 }
 
 export const isDone = (state: FlowState, step: FlowStepInfo): boolean => {
@@ -161,6 +163,7 @@ export const createFlowState = (
     holdsExam,
     unavailable: {},
     finished: false,
+    arrived: false,
   }
 }
 
@@ -417,7 +420,7 @@ export const flowReducer = (state: FlowState, event: FlowEvent): FlowState => {
           ? replaceRecord(state.done, step.key, { revision: step.revision, method: gate.method })
           : state.done
       const last = state.index >= state.steps.length - 1
-      if (last) return { ...state, done, finished: true }
+      if (last) return { ...state, done, finished: true, arrived: true }
       const index = state.index + 1
       return { ...state, done, index, furthest: Math.max(state.furthest, index) }
     }

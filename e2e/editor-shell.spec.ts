@@ -340,6 +340,36 @@ test.describe('step cards', () => {
   })
 })
 
+test.describe('the final message of the closing', () => {
+  test('takes a level and a course id, and shows how it looks', async ({ page }, info) => {
+    await openEditor(page, 1000)
+    await openAppearanceTab(page, 'Cierre')
+    const section = page.getByRole('region', { name: 'Mensaje final' })
+    // A closing without steps has no end to speak of.
+    await expect(section).toHaveCount(0)
+    await page
+      .getByRole('button', { name: /Actividad de Moodle/ })
+      .first()
+      .click()
+    await section.getByLabel('Nivel que termina').selectOption('A2')
+    const course = section.getByLabel('Curso del siguiente nivel')
+    await course.fill('12a')
+    await expect(section.getByRole('alert')).toBeVisible()
+    await course.fill('12')
+    await expect(section.getByRole('alert')).toHaveCount(0)
+    await section.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: info.outputPath('farewell-editor.png') })
+    await section.getByRole('button', { name: 'Ver el mensaje final' }).click()
+    const preview = page.getByTestId('farewell')
+    await expect(preview.getByRole('heading', { name: '¡Completaste el nivel A2!' })).toBeVisible()
+    await preview.getByRole('button', { name: 'Volver al mapa' }).click()
+    await expect(preview).toHaveCount(0)
+    // The last level leads nowhere.
+    await section.getByLabel('Nivel que termina').selectOption('B2')
+    await expect(course).toHaveCount(0)
+  })
+})
+
 test.describe('scroll memory', () => {
   test('puts the content back where it was after a trip to the map', async ({ page }) => {
     await openEditor(page, 1000, 500)
