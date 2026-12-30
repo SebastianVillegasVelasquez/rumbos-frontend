@@ -238,6 +238,7 @@ test.describe('exam audio against the real session and real elements', () => {
     else await page.waitForTimeout(800)
     // Out of the exam, back to the welcome step, and use the switch.
     await dialog(page).getByRole('button', { name: 'Volver al mapa' }).click()
+    await dialog(page).getByRole('button', { name: 'Salir', exact: true }).click()
     await dialog(page).getByRole('button', { name: 'Atrás' }).click()
     await expect(musicSwitch(page)).toHaveAttribute('aria-checked', 'true')
     await musicSwitch(page).click()

@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ClipboardCheck, Timer } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 
 import { esAssessment } from '../../../i18n/assessment.es.ts'
@@ -14,6 +14,8 @@ import {
   type ExamState,
 } from '../domain/examReducer.ts'
 import { ExamResult } from './ExamResult.tsx'
+import { ExamRoute, type RouteStop } from './ExamRoute.tsx'
+import { sectionIcon } from './sectionIcon.ts'
 import { failureText, type JourneySettings } from '../domain/journeyTexts.ts'
 import { ItemView, SharedBlock } from './ItemViews.tsx'
 
@@ -53,32 +55,68 @@ export interface ExamRunnerProps {
   journeyTexts?: JourneySettings | null
 }
 
-const Dots = ({ state, goto }: { state: ExamState; goto: (index: number) => void }) => (
-  <ol aria-label={text.runner.progress} className="mt-2 flex items-center">
-    {state.summaries.map((section, index) => {
-      const kind =
-        index === state.sectionIndex && state.view === 'section'
-          ? 'current'
-          : state.sections[index]
-            ? 'visited'
-            : 'pending'
-      return (
-        <li key={section.key} className="flex min-w-0 flex-1">
-          <button
-            type="button"
-            className="flow-seg"
-            data-kind={kind === 'pending' ? 'pending' : kind}
-            aria-current={kind === 'current' ? 'step' : undefined}
-            aria-label={text.runner.sectionDot(index + 1, section.title, kind)}
-            onClick={() => goto(index)}
-          >
-            <span aria-hidden />
-          </button>
-        </li>
-      )
-    })}
+const Dots = ({ stops, goto }: { stops: readonly RouteStop[]; goto: (index: number) => void }) => (
+  <ol aria-label={text.runner.progress} className="exam-dots mt-2 flex items-center">
+    {stops.map((stop, index) => (
+      <li key={stop.key} className="flex min-w-0 flex-1">
+        <button
+          type="button"
+          className="flow-seg"
+          data-kind={stop.kind}
+          aria-current={stop.kind === 'current' ? 'step' : undefined}
+          aria-label={text.runner.sectionDot(index + 1, stop.title, stop.kind, stop.answered)}
+          onClick={() => goto(index)}
+        >
+          <span aria-hidden />
+        </button>
+      </li>
+    ))}
   </ol>
 )
+
+// Leaving with the clock running is asked first, in the place of the footer it was pressed on.
+const LeaveQuestion = ({
+  unsaved,
+  onStay,
+  onLeave,
+}: {
+  unsaved: boolean
+  onStay: () => void
+  onLeave: () => void
+}) => {
+  const stay = useRef<HTMLButtonElement>(null)
+  useEffect(() => stay.current?.focus(), [])
+  return (
+    <footer
+      role="alertdialog"
+      aria-labelledby="exam-leave-title"
+      aria-describedby="exam-leave-body"
+      className="flow-card-foot justify-between bg-sun-tint"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return
+        event.stopPropagation()
+        onStay()
+      }}
+    >
+      <div className="min-w-0 flex-1 basis-64">
+        <h3 id="exam-leave-title" className="text-lg font-extrabold">
+          {text.leave.title}
+        </h3>
+        <p id="exam-leave-body" className="font-semibold">
+          {unsaved ? text.leave.unsaved : text.leave.body}
+        </p>
+      </div>
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        <Button variant="surface" dense onClick={onLeave}>
+          {text.leave.leave}
+        </Button>
+        <Button ref={stay} variant="secondary" onClick={onStay}>
+          {text.leave.stay}
+        </Button>
+      </div>
+    </footer>
+  )
+}
 
 const Banner = ({ children, tone }: { children: React.ReactNode; tone: 'sun' | 'danger' }) => (
   <p
@@ -106,6 +144,7 @@ export const ExamRunner = ({
   const exam = useExam(purpose, onFinished)
   const { state } = exam
 
+  const [leaving, setLeaving] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const title = info.title || text.titles[purpose]
   const left = Math.max(0, info.attempts.max - info.attempts.used)
@@ -119,6 +158,21 @@ export const ExamRunner = ({
   useEffect(() => {
     headingRef.current?.focus()
   }, [screen])
+
+  const stops: RouteStop[] = state.summaries.map((section, index) => ({
+    key: section.key,
+    title: section.title,
+    kind:
+      index === state.sectionIndex && state.view === 'section'
+        ? 'current'
+        : state.sections[index]
+          ? 'visited'
+          : 'pending',
+    answered:
+      state.sections[index] !== null && unanswered.every((entry) => entry.sectionIndex !== index),
+  }))
+  // The check-in has no goal to reach: its result is where the student starts.
+  const atGoal = isFinished(state.phase) && purpose === 'final'
 
   // The review lists unanswered items by number, so it needs every section.
   const reviewReady = allSectionsLoaded(state)
@@ -277,6 +331,13 @@ export const ExamRunner = ({
           tabIndex={-1}
           className="flow-title font-heading font-extrabold outline-none"
         >
+          <span className="exam-section-icon">
+            {createElement(sectionIcon(state.summaries[state.sectionIndex]?.key ?? ''), {
+              size: 24,
+              strokeWidth: 2.5,
+              'aria-hidden': true,
+            })}
+          </span>
           {text.runner.sectionLine(line.index, line.total, line.title)}
         </h2>
         {state.sectionError === state.sectionIndex ? (
@@ -316,7 +377,7 @@ export const ExamRunner = ({
   })()
 
   return (
-    <div className="flow-stage relative">
+    <div className="flow-stage exam-stage relative" data-purpose={purpose}>
       <div
         className="flow-card"
         data-wide="true"
@@ -347,7 +408,7 @@ export const ExamRunner = ({
             </div>
           </div>
           {(live || submitting) && state.summaries.length > 0 && (
-            <Dots state={state} goto={exam.gotoSection} />
+            <Dots stops={stops} goto={exam.gotoSection} />
           )}
         </header>
 
@@ -361,32 +422,43 @@ export const ExamRunner = ({
 
         <div className="flow-card-scroll">{body}</div>
 
-        <footer className="flow-card-foot justify-between">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {live && state.view === 'section' && state.sectionIndex > 0 ? (
-              <Button variant="ghost" onClick={() => exam.gotoSection(state.sectionIndex - 1)}>
-                <ArrowLeft size={18} strokeWidth={3} aria-hidden />
-                {text.runner.previous}
-              </Button>
-            ) : live && state.view === 'review' ? (
-              <Button variant="ghost" onClick={exam.closeReview}>
-                <ArrowLeft size={18} strokeWidth={3} aria-hidden />
-                {text.review.back}
-              </Button>
-            ) : (
-              <Button variant="ghost" onClick={onExit}>
-                {text.close}
-              </Button>
-            )}
-            {live && state.view === 'section' && !lastSection && (
-              <Button variant="surface" dense onClick={exam.openReview}>
-                {text.runner.review}
-              </Button>
-            )}
-          </div>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{primary}</div>
-        </footer>
+        {live && leaving ? (
+          <LeaveQuestion
+            unsaved={state.saveStatus === 'failed' || hasUnsaved(state)}
+            onStay={() => setLeaving(false)}
+            onLeave={onExit}
+          />
+        ) : (
+          <footer className="flow-card-foot justify-between">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {live && state.view === 'section' && state.sectionIndex > 0 ? (
+                <Button variant="ghost" onClick={() => exam.gotoSection(state.sectionIndex - 1)}>
+                  <ArrowLeft size={18} strokeWidth={3} aria-hidden />
+                  {text.runner.previous}
+                </Button>
+              ) : live && state.view === 'review' ? (
+                <Button variant="ghost" onClick={exam.closeReview}>
+                  <ArrowLeft size={18} strokeWidth={3} aria-hidden />
+                  {text.review.back}
+                </Button>
+              ) : (
+                <Button variant="ghost" onClick={live ? () => setLeaving(true) : onExit}>
+                  {text.close}
+                </Button>
+              )}
+              {live && state.view === 'section' && !lastSection && (
+                <Button variant="surface" dense onClick={exam.openReview}>
+                  {text.runner.review}
+                </Button>
+              )}
+            </div>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{primary}</div>
+          </footer>
+        )}
       </div>
+      {(live || submitting || atGoal) && stops.length > 0 && (
+        <ExamRoute stops={stops} atGoal={atGoal} goto={exam.gotoSection} />
+      )}
     </div>
   )
 }
@@ -471,7 +543,7 @@ const Review = ({
             {ready ? text.review.confirmBody(unanswered.length) : text.review.confirmBodyUnknown}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={exam.submit}>
+            <Button variant="secondary" onClick={exam.submit}>
               {text.review.confirm}
             </Button>
             <Button variant="surface" onClick={() => setConfirming(false)}>
