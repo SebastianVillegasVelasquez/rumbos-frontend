@@ -1,3 +1,4 @@
+import type { ClosingStatus } from '../../assessment/index.ts'
 import type { StampOutcome } from './stamp.ts'
 
 // The words of the passport stamp, kept apart from the drawing.
@@ -10,10 +11,20 @@ export const ringText = (text: string): string => {
   return upper.length > RING_LENGTH ? `${upper.slice(0, RING_LENGTH - 1).trimEnd()}…` : upper
 }
 
-// The day Moodle marked the course complete, never today: a dash while there is none.
-export const passportDate = (iso: string | null): string => {
+// When the student finished: the day Moodle marked the course complete or, until its cron does,
+// the day the final exam was passed. Never today: null while there is neither.
+export const completedAt = (
+  courseCompletedAt: string | null,
+  status: Pick<ClosingStatus, 'final'> | null | undefined
+): string | null => {
+  if (courseCompletedAt) return courseCompletedAt
+  const best = status?.final?.item?.best
+  return best?.passed ? best.finished_at : null
+}
+
+export const passportDate = (iso: string | null): string | null => {
   const date = iso ? new Date(iso) : null
-  if (!date || Number.isNaN(date.getTime())) return '—'
+  if (!date || Number.isNaN(date.getTime())) return null
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
       .formatToParts(date)

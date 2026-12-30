@@ -7,7 +7,7 @@ import { useHostHolder } from '../../../embed/index.ts'
 import type { WelcomeStampStep } from '../../../../shared/model/welcome.ts'
 import { burst, calm } from '../../../../fx/confetti.ts'
 import { chime, useFlowGame } from '../../application/game.ts'
-import { passportDate, passportMessage } from '../../domain/passport.ts'
+import { completedAt, passportDate, passportMessage } from '../../domain/passport.ts'
 import { stampFor } from '../../domain/stamp.ts'
 import { StampMark } from './StampMark.tsx'
 
@@ -78,7 +78,7 @@ export const PassportStamp = ({
   const slot = useRef<HTMLDivElement>(null)
 
   const name = live ? (holder.userName ?? '—') : text.sampleName
-  const date = passportDate(live ? holder.courseCompletedAt : null)
+  const date = passportDate(live ? completedAt(holder.courseCompletedAt, closing.data) : null)
   const level = step.label?.trim() || null
 
   const stamp = () => {
@@ -155,7 +155,7 @@ export const PassportStamp = ({
                 <Field label={text.route} value={courseName} />
                 <div className="passport-row">
                   {level && <Field label={text.level} value={level} />}
-                  <Field label={text.date} value={date} />
+                  {date && <Field label={text.date} value={date} />}
                 </div>
               </div>
               <div className="passport-page passport-stamps">

@@ -17,7 +17,7 @@ const DrawnStamp = ({
   course: string
   level: string | null
   outcome: StampOutcome
-  date: string
+  date: string | null
 }) => {
   const word = outcome === 'passed' ? text.passed : text.visited
   return (
@@ -77,18 +77,22 @@ const DrawnStamp = ({
           strokeWidth="3"
           strokeLinejoin="round"
         />
-        <rect x="50" y="118" width="100" height="20" rx="3" stroke="none" />
-        <text
-          className="passport-band"
-          x="100"
-          y="132.5"
-          stroke="none"
-          fontSize="12"
-          fontWeight="900"
-          textAnchor="middle"
-        >
-          {date.toLocaleUpperCase('es-CO')}
-        </text>
+        {date && (
+          <>
+            <rect x="50" y="118" width="100" height="20" rx="3" stroke="none" />
+            <text
+              className="passport-band"
+              x="100"
+              y="132.5"
+              stroke="none"
+              fontSize="12"
+              fontWeight="900"
+              textAnchor="middle"
+            >
+              {date.toLocaleUpperCase('es-CO')}
+            </text>
+          </>
+        )}
       </g>
     </svg>
   )
@@ -104,7 +108,7 @@ export const StampMark = ({
   step: WelcomeStampStep
   course: string
   outcome: StampOutcome
-  date: string
+  date: string | null
 }) => {
   const pictureId = stampPictureId(step, outcome)
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set())
