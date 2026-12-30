@@ -1,4 +1,3 @@
-import { esJourney } from '../../../../i18n/closingJourney.es.ts'
 import { useSuitcase } from '../../../suitcase/index.ts'
 import { resolveImageUrl } from '../../../assets/index.ts'
 import {
@@ -14,24 +13,11 @@ import {
   isCertificateStep,
 } from '../../../flow/index.ts'
 import { useEmbed, getHostFullscreen } from '../../../embed/index.ts'
-import {
-  CLOSING_STATUS_KEY,
-  simLastFailure,
-  failureText,
-  type JourneySettings,
-} from '../../../assessment/index.ts'
+import { CLOSING_STATUS_KEY, type JourneySettings } from '../../../assessment/index.ts'
 import { LazyExamRunner } from '../../../assessment/ui/index.ts'
 import { ClosingScene } from './ClosingScene.tsx'
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useReducer,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react'
-import { ArrowLeft, Hourglass, Maximize2 } from 'lucide-react'
+import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
+import { Hourglass } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { useDataSaver } from '../../../../fx/dataSaverStore.ts'
 import { es } from '../../../../i18n/es.ts'
@@ -39,14 +25,8 @@ import type { FlowKey, WelcomeDocument, WelcomeStep } from '../../../../shared/m
 import { useCurtainMusic } from '../../application/useCurtainMusic.ts'
 import { PLACEHOLDER } from '../../domain/welcome.ts'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import { StepActivity } from './StepActivity.tsx'
-import { StepHtml, StepPdf, StepQuiz, StepVideo, StepWelcome } from './FlowSteps.tsx'
-import { StepAssessment, type Launch } from './StepAssessment.tsx'
-import { StepPreviewExam } from './StepPreviewExam.tsx'
-import { FlowGameProvider, GameControls } from './GameHud.tsx'
-import { BoardingPass, StepRoute } from './StepExtras.tsx'
-import { StepSharedModule } from './StepSharedModule.tsx'
-import { StepSimulatedExam } from './StepSimulatedExam.tsx'
+import type { Launch } from './StepAssessment.tsx'
+import { FlowGameProvider } from './GameHud.tsx'
 import type { FlowSimulation } from '../../domain/flowSimulation.ts'
 import { FlowMusicChoice } from './FlowMusicChoice.tsx'
 import { FlowStatus } from './FlowStatus.tsx'
@@ -55,6 +35,10 @@ import { mayStartMusic, offersMusicChoice, previewSwitchStart } from '../../doma
 import { wantsFullStage } from '../../domain/stagePolicy.ts'
 import { waitingText } from '../../domain/waitingText.ts'
 import { useCertificateCmids } from '../../application/useCertificates.ts'
+import { FlowHeader } from './FlowHeader.tsx'
+import { StepBody } from './StepBody.tsx'
+import { nextLabelOf } from './nextLabel.ts'
+import { trapFocus } from './trapFocus.ts'
 
 const text = es.flow
 
@@ -86,9 +70,6 @@ export interface WelcomeFlowProps {
   // The certificate activities the caller knows of; the course's own when absent.
   certificates?: ReadonlySet<number>
 }
-
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
 
 // The welcome flow: a full-screen dialog over the map with the step indicator,
 // the content of the current step (which scrolls inside itself), "Atrás" and
@@ -236,22 +217,6 @@ const WelcomeFlow = ({
     return () => window.clearInterval(timer)
   }, [timed, state.index])
 
-  const trapFocus = (event: KeyboardEvent) => {
-    if (event.key !== 'Tab') return
-    const items = [...(rootRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
-    if (items.length === 0) return
-    const first = items[0]
-    const last = items[items.length - 1]
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
-
-  const isLast = state.index === total - 1
   const certificate = isCertificateStep(step, certificates)
   const note = waitingText(state, certificate)
   const blocked = !gate.canContinue || verdictPending
@@ -266,126 +231,46 @@ const WelcomeFlow = ({
     simulation === null || simulation.checkin !== null
       ? -1
       : steps.findIndex((item) => item.type === 'assessment' && item.purpose === 'check_in')
-  const skipVisible = mode === 'preview' && pendingExam === -1
-  const jumpVisible = pendingExam !== -1 && pendingExam !== state.index
+  const nextLabel = nextLabelOf({ step, state, flowKey, simulation, journeyTexts })
+  // The boarding pass is its own night scene.
+  const boarding =
+    !simulation &&
+    step.type === 'assessment' &&
+    step.purpose === 'check_in' &&
+    !boarded &&
+    !state.assessment[step.key]
 
-  function nextLabelOf() {
-    if (step.type === 'welcome' && step.buttonLabel?.trim()) return step.buttonLabel.trim()
-    if (step.type === 'welcome' && state.index === 0)
-      return flowKey === 'closing' ? esJourney.collect : es.welcome.start
-    // A simulated failed final is on screen: its button may carry the author's own words.
-    if (simulation && step.type === 'assessment' && step.purpose === 'final') {
-      const attempt =
-        state.assessment[step.key] === 'done' ? simLastFailure(simulation, simulation.rules) : null
-      const own =
-        attempt === null
-          ? ''
-          : failureText(journeyTexts, {
-              attempt,
-              max: simulation.rules.finalMaxAttempts,
-              threshold: simulation.rules.policy.pass_percent,
-            }).ctaLabel
-      if (own) return own
-    }
-    return isLast ? text.finish : text.next
-  }
-  const nextLabel = nextLabelOf()
-
-  const body = (() => {
-    switch (step.type) {
-      case 'welcome':
-        return (
-          <StepWelcome
-            message={step.message}
-            extra={
-              offersMusicChoice({ hasMusic, stepType: step.type }) ? (
-                <FlowMusicChoice
-                  on={preview ? previewOn : music.on}
-                  track={track}
-                  dataSaver={dataSaver}
-                  onToggle={preview ? () => setPreviewOn((value) => !value) : music.toggle}
-                />
-              ) : null
-            }
+  const body = (
+    <StepBody
+      step={step}
+      state={state}
+      dispatch={dispatch}
+      flowKey={flowKey}
+      mode={mode}
+      documents={documents}
+      courseName={courseName}
+      certificate={certificate}
+      simulation={simulation}
+      journeyTexts={journeyTexts}
+      boarding={boarding}
+      onBoard={() => setBoarded(true)}
+      onLaunch={setLaunch}
+      onNext={goNext}
+      nextLabel={nextLabel}
+      welcomeExtra={
+        offersMusicChoice({ hasMusic, stepType: step.type }) ? (
+          <FlowMusicChoice
+            on={preview ? previewOn : music.on}
+            track={track}
+            dataSaver={dataSaver}
+            onToggle={preview ? () => setPreviewOn((value) => !value) : music.toggle}
           />
-        )
-      case 'video':
-        return <StepVideo key={step.key} step={step} onStart={beginMusic} onHold={hold} />
-      case 'html':
-        return <StepHtml key={step.key} step={step} state={state} dispatch={dispatch} />
-      case 'pdf':
-        return (
-          <StepPdf
-            key={step.key}
-            step={step}
-            document={documents.find((item) => item.assetId === step.assetId) ?? null}
-            state={state}
-            dispatch={dispatch}
-          />
-        )
-      case 'assessment':
-        if (simulation)
-          return (
-            <StepSimulatedExam
-              key={step.key}
-              step={step}
-              state={state}
-              dispatch={dispatch}
-              simulation={simulation}
-              journeyTexts={journeyTexts}
-            />
-          )
-        // A preview never reaches the exam itself: no list, no "Empezar", no attempt.
-        // The boarding pass leads to the diagnostic; torn once per visit.
-        if (step.purpose === 'check_in' && !boarded && !state.assessment[step.key])
-          return (
-            <BoardingPass step={step} courseName={courseName} onBoard={() => setBoarded(true)} />
-          )
-        if (mode === 'preview') return <StepPreviewExam key={step.key} />
-        return (
-          <StepAssessment
-            key={step.key}
-            step={step}
-            state={state}
-            dispatch={dispatch}
-            onLaunch={setLaunch}
-          />
-        )
-      case 'route':
-        return (
-          <StepRoute
-            key={step.key}
-            step={step}
-            completed={state.acked[step.key] === true}
-            onLeave={goNext}
-            leaveLabel={nextLabelOf()}
-            onComplete={() => dispatch({ type: 'ack', checked: true })}
-          />
-        )
-      // The passport is its own dialog (ClosingScene).
-      case 'stamp':
-        return null
-      case 'quiz':
-        return <StepQuiz key={step.key} step={step} state={state} dispatch={dispatch} />
-      case 'shared_module':
-        return <StepSharedModule key={step.key} step={step} state={state} dispatch={dispatch} />
-      case 'moodle_activity':
-        return (
-          <StepActivity
-            key={step.key}
-            step={step}
-            state={state}
-            dispatch={dispatch}
-            certificate={certificate}
-            embedded={flowKey === 'closing'}
-            // Only where "Continuar" is closed: elsewhere the footer already moves on.
-            onLeave={
-              mode === 'normal' && step.mandatory ? () => dispatch({ type: 'close' }) : undefined
-            }
-          />
-        )
-    }
-  })()
+        ) : null
+      }
+      onVideoStart={beginMusic}
+      onVideoHold={hold}
+    />
+  )
 
   const status = (note || gate.canSkip) && (
     <div className="mb-3 flex flex-wrap items-center justify-center gap-3 px-3">
@@ -407,13 +292,6 @@ const WelcomeFlow = ({
   )
 
   const kindName = certificate ? es.activityTypes.customcert : text.stepKinds[step.type]
-  // The boarding pass is its own night scene.
-  const boarding =
-    !simulation &&
-    step.type === 'assessment' &&
-    step.purpose === 'check_in' &&
-    !boarded &&
-    !state.assessment[step.key]
   // The first welcome step is a hero: centered, with one centered primary action.
   const hero = step.type === 'welcome' && state.index === 0
 
@@ -424,7 +302,7 @@ const WelcomeFlow = ({
         role="dialog"
         aria-modal="true"
         aria-label={flowKey === 'closing' ? text.closingDialog : text.dialog}
-        onKeyDown={trapFocus}
+        onKeyDown={(event) => trapFocus(event, rootRef.current)}
         className="absolute inset-0 z-50 flex flex-col overflow-clip bg-ink text-white"
       >
         <div
@@ -475,60 +353,15 @@ const WelcomeFlow = ({
               data-scene={flowKey === 'closing' ? 'journey' : boarding ? 'night' : 'day'}
               data-step={step.type}
             >
-              <header className="flow-card-head">
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                  {state.index > 0 && (
-                    <Button
-                      variant="surface"
-                      size="sm"
-                      dense
-                      aria-label={text.back}
-                      onClick={() => dispatch({ type: 'back' })}
-                    >
-                      <ArrowLeft size={16} strokeWidth={3} aria-hidden />
-                    </Button>
-                  )}
-                  <p className="flow-pill mr-auto text-sm font-bold">
-                    {/* A phone has room for the count only; the full line is still read out. */}
-                    <span className="max-sm:sr-only">
-                      {text.stepLine(state.index + 1, total, kindName)}
-                    </span>
-                    <span aria-hidden className="sm:hidden">
-                      {state.index + 1}/{total}
-                    </span>
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <GameControls />
-                    {onEnterFullscreen && (
-                      <Button variant="surface" size="sm" dense onClick={onEnterFullscreen}>
-                        <Maximize2 size={16} strokeWidth={2.5} aria-hidden />
-                        {/* Icon only on a narrow window; the name stays for assistive tech. */}
-                        <span className="max-[480px]:sr-only">{es.welcome.fullscreen}</span>
-                      </Button>
-                    )}
-                    {jumpVisible && (
-                      <Button
-                        variant="surface"
-                        size="sm"
-                        dense
-                        onClick={() => dispatch({ type: 'jump', index: pendingExam })}
-                      >
-                        {text.jumpToExam}
-                      </Button>
-                    )}
-                    {(mode === 'review' || skipVisible) && (
-                      <Button
-                        variant="surface"
-                        size="sm"
-                        dense
-                        onClick={() => dispatch({ type: 'close' })}
-                      >
-                        {mode === 'review' ? text.close : text.skipPreview}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </header>
+              <FlowHeader
+                state={state}
+                total={total}
+                kindName={kindName}
+                mode={mode}
+                dispatch={dispatch}
+                onEnterFullscreen={onEnterFullscreen}
+                pendingExam={pendingExam}
+              />
 
               {mode !== 'normal' && (
                 <p
