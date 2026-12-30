@@ -10,8 +10,8 @@ export interface ReviewState {
   cards: SavedWord[]
   index: number
   revealed: boolean
-  // The answer being sent, kept so a retry repeats the same attempt.
-  pending: { wordId: string; attemptId: string; knew: boolean } | null
+  // The answer being sent, kept so a retry sends the same one.
+  pending: { wordId: string; knew: boolean } | null
   knew: number
 }
 
@@ -26,7 +26,7 @@ export const startReview = (cards: SavedWord[]): ReviewState => ({
 
 export type ReviewEvent =
   | { type: 'reveal' }
-  | { type: 'answer'; knew: boolean; attemptId: string }
+  | { type: 'answer'; knew: boolean }
   | { type: 'saved' }
   | { type: 'failed' }
   | { type: 'retry' }
@@ -42,7 +42,7 @@ export const reviewReducer = (state: ReviewState, event: ReviewEvent): ReviewSta
       return {
         ...state,
         phase: 'sending',
-        pending: { wordId: card.word_id, attemptId: event.attemptId, knew: event.knew },
+        pending: { wordId: card.word_id, knew: event.knew },
       }
     }
     case 'saved': {

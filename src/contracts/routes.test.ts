@@ -42,10 +42,13 @@ const calls: Record<string, () => Promise<unknown>> = {
     })
   },
   'trainerApi.finish': () => trainerApi.finish(ID),
-  'trainerApi.vocabulary': () => trainerApi.vocabulary(),
+  'trainerApi.vocabulary': () => {
+    reply = []
+    return trainerApi.vocabulary()
+  },
   'trainerApi.saveWord': () => trainerApi.saveWord(ID),
   'trainerApi.removeWord': () => trainerApi.removeWord(ID),
-  'trainerApi.review': () => trainerApi.review(ID, { attempt_id: ID, knew: true }),
+  'trainerApi.review': () => trainerApi.review(ID, { knew_it: true }),
   'trainerApi.progress': () => trainerApi.progress(),
   'trainerApi.deleteMine': () => trainerApi.deleteMine(),
   'assessmentApi.list': () => assessmentApi.list(),
@@ -55,8 +58,7 @@ const calls: Record<string, () => Promise<unknown>> = {
   'assessmentApi.save': () => assessmentApi.save(ID, []),
   'assessmentApi.submit': () => assessmentApi.submit(ID),
   'assessmentApi.result': () => assessmentApi.result(ID),
-  sendReport: () =>
-    sendReport({ activity_id: 'a', step_id: null, item_id: null, reason: 'other', note: null }),
+  sendReport: () => sendReport({ activity_id: 'a', step_id: null, text: 'Otro' }),
 }
 
 describe('routes the front calls against openapi.json', () => {

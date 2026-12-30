@@ -1,9 +1,8 @@
-import { CheckCircle2, Clock, Flag, Info } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CheckCircle2, Clock, Info } from 'lucide-react'
+import { useEffect } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
 import { esAssessment } from '../../i18n/assessment.es.ts'
 import { failureText, type JourneySettings } from './journeyTexts.ts'
-import { ReportForm } from './ReportForm.tsx'
 import type { SimulatedOutcome } from './simulation.ts'
 import type { AssessmentPolicy, AssessmentPurpose, AssessmentResult } from './types.ts'
 
@@ -71,7 +70,6 @@ export const ExamResult = ({
   // The map's own words for a failed final; without them, Rumbos' copy.
   journeyTexts?: JourneySettings | null
 }) => {
-  const [reporting, setReporting] = useState(false)
   const left = Math.max(0, result.attempts.max - result.attempts.used)
   // The rule this attempt was graded with; the policy's where an older backend sends none.
   const threshold: number | null = result.pass_percent ?? policy?.pass_percent ?? null
@@ -187,21 +185,11 @@ export const ExamResult = ({
       </p>
       <p className="text-sm text-ink-soft">{text.noAnswers}</p>
 
-      {/* No report and no new attempt in a simulation: both would be real calls. */}
-      {simulated ? null : reporting ? (
-        <div className="rounded-md border-soft p-4">
-          <ReportForm onClose={() => setReporting(false)} />
-        </div>
-      ) : (
+      {/* No new attempt in a simulation: it would be a real call. */}
+      {!simulated && onAgain && left > 0 && !result.passed && (
         <div className="flex flex-wrap gap-2">
-          {onAgain && left > 0 && !result.passed && (
-            <Button variant="secondary" onClick={onAgain}>
-              {text.again}
-            </Button>
-          )}
-          <Button variant="surface" dense onClick={() => setReporting(true)}>
-            <Flag size={16} strokeWidth={2.5} aria-hidden />
-            {text.report}
+          <Button variant="secondary" onClick={onAgain}>
+            {text.again}
           </Button>
         </div>
       )}

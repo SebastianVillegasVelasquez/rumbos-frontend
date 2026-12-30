@@ -54,13 +54,18 @@ export const assessmentApi = {
 }
 
 export type ReportReason = 'wrong_answer' | 'unclear' | 'audio' | 'offensive' | 'other'
-export const REPORT_NOTE_MAX = 500
+// The backend stores one text of up to 500 characters: the reason, then the note.
+const REPORT_TEXT_MAX = 500
+export const REPORT_NOTE_MAX = 440
 
-// "Reportar un error" (practice step, or the whole exam from its result screen).
+export const reportText = (reason: string, note: string): string => {
+  const more = note.trim()
+  return (more === '' ? reason : `${reason}: ${more}`).slice(0, REPORT_TEXT_MAX)
+}
+
+// "Reportar un error" on a practice step. An exam has no activity to report against.
 export const sendReport = (report: {
-  activity_id: string | null
+  activity_id: string
   step_id: string | null
-  item_id: string | null
-  reason: ReportReason
-  note: string | null
+  text: string
 }): Promise<void> => apiRequest<void>(`${BASE}/reports`, { method: 'POST', body: report })

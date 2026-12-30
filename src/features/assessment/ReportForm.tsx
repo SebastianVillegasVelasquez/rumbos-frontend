@@ -1,20 +1,19 @@
 import { useId, useState } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
 import { esAssessment } from '../../i18n/assessment.es.ts'
-import { REPORT_NOTE_MAX, sendReport, type ReportReason } from './api.ts'
+import { REPORT_NOTE_MAX, reportText, sendReport, type ReportReason } from './api.ts'
 
 const text = esAssessment.report
 const REASONS = Object.keys(text.reasons) as ReportReason[]
 
 // "Reportar un error": a reason and an optional note, posted to /reports. Used on a
-// practice step and on the exam's result screen (for the whole exam). Failure keeps
-// what was typed and offers the retry; nothing here is a trap.
+// practice step. Failure keeps what was typed and offers the retry; nothing here is a trap.
 export const ReportForm = ({
-  activityId = null,
+  activityId,
   stepId = null,
   onClose,
 }: {
-  activityId?: string | null
+  activityId: string
   stepId?: string | null
   onClose: () => void
 }) => {
@@ -29,9 +28,7 @@ export const ReportForm = ({
       await sendReport({
         activity_id: activityId,
         step_id: stepId,
-        item_id: null,
-        reason,
-        note: note.trim() === '' ? null : note.trim(),
+        text: reportText(text.reasons[reason], note),
       })
       setStatus('sent')
     } catch {
