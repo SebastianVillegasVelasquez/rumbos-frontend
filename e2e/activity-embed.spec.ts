@@ -134,6 +134,9 @@ test.describe('closing sheet: the file inside the page', () => {
     await expect(small.getByText('Página 1 de 1. Cartilla')).toBeAttached({ timeout: 15_000 })
     const before = (await small.boundingBox())!
     const enlarge = dialog(page).getByRole('button', { name: 'Ampliar', exact: true })
+    // In sight before the document, without scrolling the sheet.
+    await expect(enlarge).toBeInViewport({ ratio: 1 })
+    expect((await enlarge.boundingBox())!.y).toBeLessThan(before.y)
     await enlarge.click()
 
     const large = app(page).getByTestId('pdf-large')

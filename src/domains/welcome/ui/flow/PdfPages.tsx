@@ -116,7 +116,7 @@ const goToPage = (box: HTMLElement, number: number) => {
   if (page) box.scrollTop += page.getBoundingClientRect().top - box.getBoundingClientRect().top
 }
 
-// The pages in a box that scrolls, and the buttons under it.
+// The pages in a box that scrolls, and the buttons over it: under it they would be out of sight.
 const Reader = ({
   view,
   label,
@@ -137,6 +137,32 @@ const Reader = ({
       className={`flex w-full flex-col gap-2 ${large ? 'min-h-0 flex-1' : ''}`}
       data-pdf={view.status}
     >
+      {view.status === 'open' && (
+        <div className="flex flex-wrap items-center gap-2">
+          {children}
+          <Button
+            variant="surface"
+            size="sm"
+            aria-label={text.smaller}
+            disabled={zoom === 0}
+            onClick={() => setZoom(zoom - 1)}
+          >
+            <ZoomOut size={16} strokeWidth={2.5} aria-hidden />
+          </Button>
+          <Button
+            variant="surface"
+            size="sm"
+            aria-label={text.larger}
+            disabled={zoom === ZOOMS.length - 1}
+            onClick={() => setZoom(zoom + 1)}
+          >
+            <ZoomIn size={16} strokeWidth={2.5} aria-hidden />
+          </Button>
+          <span className="text-sm font-semibold text-ink-soft">
+            {text.pages(view.document.numPages)}
+          </span>
+        </div>
+      )}
       <div
         ref={boxRef}
         role="region"
@@ -165,32 +191,6 @@ const Reader = ({
           ))
         )}
       </div>
-      {view.status === 'open' && (
-        <div className="flex flex-wrap items-center gap-2">
-          {children}
-          <Button
-            variant="surface"
-            size="sm"
-            aria-label={text.smaller}
-            disabled={zoom === 0}
-            onClick={() => setZoom(zoom - 1)}
-          >
-            <ZoomOut size={16} strokeWidth={2.5} aria-hidden />
-          </Button>
-          <Button
-            variant="surface"
-            size="sm"
-            aria-label={text.larger}
-            disabled={zoom === ZOOMS.length - 1}
-            onClick={() => setZoom(zoom + 1)}
-          >
-            <ZoomIn size={16} strokeWidth={2.5} aria-hidden />
-          </Button>
-          <span className="text-sm font-semibold text-ink-soft">
-            {text.pages(view.document.numPages)}
-          </span>
-        </div>
-      )}
     </div>
   )
 }
