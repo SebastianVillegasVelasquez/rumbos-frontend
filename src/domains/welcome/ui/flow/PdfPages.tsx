@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { ZoomIn, ZoomOut } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
+import * as RadixDialog from '@radix-ui/react-dialog'
+import { Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react'
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
@@ -9,6 +10,8 @@ const text = es.flow.pdfViewer
 const ZOOMS = [1, 1.5, 2, 3]
 // A canvas never has more pixels across than this: phones refuse the very large ones.
 const MAX_CANVAS_WIDTH = 2400
+// How wide a page is on a wide screen before zooming: wider, only a slice of it would be in sight.
+const PAGE_WIDTH = '64rem'
 // Until the first page is read, a page is thought to be A4.
 const A4 = 210 / 297
 
@@ -76,7 +79,10 @@ const PdfPage = ({
       ref={box}
       data-pdf-page={number}
       className="mx-auto bg-white shadow-sm"
-      style={{ width: `${zoom * 100}%`, aspectRatio: own?.ratio ?? ratio }}
+      style={{
+        width: `calc(min(100%, ${PAGE_WIDTH}) * ${zoom})`,
+        aspectRatio: own?.ratio ?? ratio,
+      }}
     >
       <canvas ref={canvas} aria-hidden className="block h-full w-full" />
       <p className="sr-only">{`${text.page(number, pdf.numPages)}. ${own?.words ?? ''}`}</p>
@@ -97,10 +103,162 @@ type View =
   | { status: 'failed' }
   | { status: 'open'; document: PDFDocumentProxy; ratio: number }
 
-// A PDF drawn page by page in a box of its own, which scrolls.
+// The page at the top of a box, and back to it: the reader keeps their place between the small
+// box and the large one.
+const pageInSight = (box: HTMLElement): number => {
+  const top = box.getBoundingClientRect().top
+  const pages = [...box.querySelectorAll<HTMLElement>('[data-pdf-page]')]
+  const page = pages.find((node) => node.getBoundingClientRect().bottom > top + 40)
+  return Number(page?.dataset.pdfPage ?? 1)
+}
+const goToPage = (box: HTMLElement, number: number) => {
+  const page = box.querySelector(`[data-pdf-page="${number}"]`)
+  if (page) box.scrollTop += page.getBoundingClientRect().top - box.getBoundingClientRect().top
+}
+
+// The pages in a box that scrolls, and the buttons under it.
+const Reader = ({
+  view,
+  label,
+  large = false,
+  boxRef,
+  children,
+}: {
+  view: Exclude<View, { status: 'failed' }>
+  label: string
+  large?: boolean
+  boxRef?: Ref<HTMLDivElement>
+  // One more button.
+  children?: ReactNode
+}) => {
+  const [zoom, setZoom] = useState(0)
+  return (
+    <div
+      className={`flex w-full flex-col gap-2 ${large ? 'min-h-0 flex-1' : ''}`}
+      data-pdf={view.status}
+    >
+      <div
+        ref={boxRef}
+        role="region"
+        aria-label={label}
+        aria-busy={view.status === 'loading'}
+        // Reached with the keyboard, so its pages can be scrolled.
+        tabIndex={0}
+        data-pdf-scroll
+        className={`border-soft w-full space-y-3 overflow-auto rounded-md bg-surface-muted p-2 ${
+          large ? 'min-h-0 flex-1' : 'h-[55vh] min-h-64'
+        }`}
+      >
+        {view.status === 'loading' ? (
+          <p role="status" className="p-3 text-sm text-ink-soft">
+            {text.loading}
+          </p>
+        ) : (
+          Array.from({ length: view.document.numPages }, (_, i) => (
+            <PdfPage
+              key={i}
+              document={view.document}
+              number={i + 1}
+              ratio={view.ratio}
+              zoom={ZOOMS[zoom]}
+            />
+          ))
+        )}
+      </div>
+      {view.status === 'open' && (
+        <div className="flex flex-wrap items-center gap-2">
+          {children}
+          <Button
+            variant="surface"
+            size="sm"
+            aria-label={text.smaller}
+            disabled={zoom === 0}
+            onClick={() => setZoom(zoom - 1)}
+          >
+            <ZoomOut size={16} strokeWidth={2.5} aria-hidden />
+          </Button>
+          <Button
+            variant="surface"
+            size="sm"
+            aria-label={text.larger}
+            disabled={zoom === ZOOMS.length - 1}
+            onClick={() => setZoom(zoom + 1)}
+          >
+            <ZoomIn size={16} strokeWidth={2.5} aria-hidden />
+          </Button>
+          <span className="text-sm font-semibold text-ink-soft">
+            {text.pages(view.document.numPages)}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// The same document over the whole app, at the page the reader was on.
+const LargeReader = ({
+  view,
+  label,
+  page,
+  opener,
+  onClose,
+}: {
+  view: Extract<View, { status: 'open' }>
+  label: string
+  page: number
+  // Where the focus goes back to.
+  opener: RefObject<HTMLButtonElement | null>
+  onClose: (page: number) => void
+}) => {
+  const box = useRef<HTMLDivElement | null>(null)
+  const close = () => onClose(box.current ? pageInSight(box.current) : page)
+  return (
+    <RadixDialog.Root open onOpenChange={(open) => !open && close()}>
+      <RadixDialog.Portal>
+        <RadixDialog.Content
+          aria-describedby={undefined}
+          data-testid="pdf-large"
+          data-own-escape
+          className="fixed inset-0 z-[90] flex flex-col gap-2 bg-surface p-2 text-ink focus:outline-none sm:p-3"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            if (box.current) goToPage(box.current, page)
+            // The arrows and Page Down move the document at once.
+            box.current?.focus({ preventScroll: true })
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            opener.current?.focus({ preventScroll: true })
+          }}
+          // Events bubble through the portal: the flow below has a focus trap of its own.
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          {/* The host may keep its own exit in the top right corner. */}
+          <div className="flex items-center gap-3 pr-16">
+            <RadixDialog.Close asChild>
+              <Button variant="surface" size="sm" className="shrink-0">
+                <Minimize2 size={16} strokeWidth={2.5} aria-hidden />
+                {text.reduce}
+              </Button>
+            </RadixDialog.Close>
+            <RadixDialog.Title className="min-w-0 truncate font-heading text-lg font-extrabold">
+              {label}
+            </RadixDialog.Title>
+          </div>
+          <Reader view={view} label={label} large boxRef={box} />
+        </RadixDialog.Content>
+      </RadixDialog.Portal>
+    </RadixDialog.Root>
+  )
+}
+
+// A PDF drawn page by page in a box of its own, which scrolls and can be enlarged.
 const PdfPages = ({ source, label, fallback }: PdfPagesProps) => {
   const [view, setView] = useState<View>({ status: 'loading' })
-  const [zoom, setZoom] = useState(0)
+  // The page the large reader opens at; null while it is closed.
+  const [largeAt, setLargeAt] = useState<number | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const enlarge = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let live = true
@@ -133,58 +291,31 @@ const PdfPages = ({ source, label, fallback }: PdfPagesProps) => {
       </p>
     )
   return (
-    <div className="flex w-full flex-col gap-2" data-pdf={view.status}>
-      <div
-        role="region"
-        aria-label={label}
-        aria-busy={view.status === 'loading'}
-        // Reached with the keyboard, so its pages can be scrolled.
-        tabIndex={0}
-        data-pdf-scroll
-        className="border-soft h-[55vh] min-h-64 w-full space-y-3 overflow-auto rounded-md bg-surface-muted p-2"
-      >
-        {view.status === 'loading' ? (
-          <p role="status" className="p-3 text-sm text-ink-soft">
-            {text.loading}
-          </p>
-        ) : (
-          Array.from({ length: view.document.numPages }, (_, i) => (
-            <PdfPage
-              key={i}
-              document={view.document}
-              number={i + 1}
-              ratio={view.ratio}
-              zoom={ZOOMS[zoom]}
-            />
-          ))
-        )}
-      </div>
-      {view.status === 'open' && (
-        <div className="flex items-center gap-2">
-          <Button
-            variant="surface"
-            size="sm"
-            aria-label={text.smaller}
-            disabled={zoom === 0}
-            onClick={() => setZoom(zoom - 1)}
-          >
-            <ZoomOut size={16} strokeWidth={2.5} aria-hidden />
-          </Button>
-          <Button
-            variant="surface"
-            size="sm"
-            aria-label={text.larger}
-            disabled={zoom === ZOOMS.length - 1}
-            onClick={() => setZoom(zoom + 1)}
-          >
-            <ZoomIn size={16} strokeWidth={2.5} aria-hidden />
-          </Button>
-          <span className="text-sm font-semibold text-ink-soft">
-            {text.pages(view.document.numPages)}
-          </span>
-        </div>
+    <>
+      <Reader view={view} label={label} boxRef={box}>
+        <Button
+          ref={enlarge}
+          variant="secondary"
+          size="sm"
+          onClick={() => setLargeAt(box.current ? pageInSight(box.current) : 1)}
+        >
+          <Maximize2 size={16} strokeWidth={2.5} aria-hidden />
+          {text.enlarge}
+        </Button>
+      </Reader>
+      {view.status === 'open' && largeAt !== null && (
+        <LargeReader
+          view={view}
+          label={label}
+          page={largeAt}
+          opener={enlarge}
+          onClose={(page) => {
+            setLargeAt(null)
+            if (box.current) goToPage(box.current, page)
+          }}
+        />
       )}
-    </div>
+    </>
   )
 }
 

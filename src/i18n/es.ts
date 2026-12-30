@@ -646,6 +646,8 @@ export const es = {
       pages: (count: number) => (count === 1 ? '1 página' : `${count} páginas`),
       smaller: 'Alejar el documento',
       larger: 'Acercar el documento',
+      enlarge: 'Ampliar',
+      reduce: 'Reducir',
     },
     pdf: {
       pages: (count: number) => (count === 1 ? '1 página' : `${count} páginas`),
