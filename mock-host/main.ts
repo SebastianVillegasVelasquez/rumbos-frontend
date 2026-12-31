@@ -15,6 +15,8 @@ interface Row {
   availability: Availability
   info: string
   completion: Completion
+  // Contract v5.19: the user has been in it.
+  started?: boolean
   // Contract v5.17: a shared activity the user completed in another course.
   elsewhere?: boolean
 }
@@ -55,6 +57,14 @@ const sections = [1, 2, 3, 4].map((n) => ({ id: n, number: n, name: `Semana ${n}
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
+const MAP_ACTIVITY = [
+  'only noted',
+  'completes',
+  'completes late',
+  'left unfinished',
+  'no answer',
+] as const
+
 const config = {
   role: 'student' as 'student' | 'editor',
   courseId: 1,
@@ -88,6 +98,8 @@ const config = {
   // Contract v5.18: the course of the next level. "no access" is a student who cannot enter it;
   // "off" plays a plugin that predates it.
   nextLevel: 'open' as 'open' | 'no access' | 'off',
+  // What happens in an activity opened from the map. Only noted by default.
+  mapActivity: 'only noted' as (typeof MAP_ACTIVITY)[number],
   // What the mock backend reports for this tenant (GET /auth/me) and supports.
   widgets: false,
   contentSupport: true,
@@ -168,6 +180,7 @@ const toHostActivity = (row: Row, availability: string) => ({
   availability,
   availabilityInfo: availability === 'restricted' ? row.info || null : null,
   completion: row.completion,
+  ...(row.started && row.completion === 'incomplete' && { started: true }),
   ...(row.elsewhere && { completedElsewhere: true }),
 })
 
@@ -471,6 +484,20 @@ const answerActivityOpen = (cmid: unknown, extra: Record<string, unknown>) => {
     }, 1000)
 }
 
+// An activity of the map: the plugin sends the refreshed state first, then the end of the
+// overlay. "late": the completion is written after that first state, as a slow SCORM does.
+const playMapActivity = (row: (typeof rows)[number]) => {
+  if (config.mapActivity === 'only noted') return
+  send({ type: 'rumbos:host-overlay', v: 1, open: true })
+  setTimeout(() => {
+    row.started = true
+    if (config.mapActivity === 'completes') row.completion = 'complete'
+    if (config.mapActivity !== 'no answer') pushState()
+    if (config.mapActivity === 'completes late') row.completion = 'complete'
+    send({ type: 'rumbos:host-overlay', v: 1, open: false })
+  }, 700)
+}
+
 // ---- The file of a resource inside the app's page (contract v5.15) -----------------------
 
 const EMBED_SCENARIOS = [
@@ -655,6 +682,7 @@ window.addEventListener('message', (event) => {
         ? `Would open https://moodle.example/mod/${row.modname}/view.php?id=${row.cmid}`
         : `Unknown cmid ${String(data.cmid)}: nothing to open`
       log('host', { type: 'note', text: note })
+      if (row) playMapActivity(row)
       return
     }
     case 'rumbos:open-activity-settings': {
@@ -1059,6 +1087,10 @@ const buildControls = () => {
     }),
     button('Unsolicited host-launch', () =>
       send({ type: 'rumbos:host-launch', v: 1, assertion: assertion() })
+    ),
+    labelled(
+      'activity opened from the map',
+      select(MAP_ACTIVITY, config.mapActivity, (value) => (config.mapActivity = value))
     ),
     // An activity popup above the app: the app pauses; on close the host sends
     // the refreshed state (change a completion first to see the live effects).
