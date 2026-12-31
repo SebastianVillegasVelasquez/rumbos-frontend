@@ -157,22 +157,23 @@ const MatchAudio = ({ item, number, response, onChange }: ViewProps<MatchAudioIt
                   className="exam-pick"
                   aria-pressed={picked?.side === 'clip' && picked.id === clip.id}
                   data-paired={place !== null}
-                  aria-label={
-                    place
-                      ? copy.clipPaired(index + 1, placeText)
-                      : picked?.side === 'clip' && picked.id === clip.id
-                        ? copy.clipSelected(index + 1)
-                        : text.audioLabel(index + 1)
-                  }
                   onClick={() => pick('clip', clip.id)}
                 >
                   <span className="exam-pick-tag" aria-hidden>
                     {index + 1}
                   </span>
                   {place ? (
-                    <CourseText>{placeText}</CourseText>
+                    <span>
+                      <span className="sr-only">{copy.clipJoined(index + 1)} </span>
+                      <CourseText>{placeText}</CourseText>
+                    </span>
                   ) : (
-                    <span>{text.audioLabel(index + 1)}</span>
+                    <span>
+                      {text.audioLabel(index + 1)}
+                      {picked?.side === 'clip' && picked.id === clip.id && (
+                        <span className="sr-only">{copy.clipSelected}</span>
+                      )}
+                    </span>
                   )}
                 </button>
                 {place && (

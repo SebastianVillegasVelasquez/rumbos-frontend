@@ -150,8 +150,8 @@ export const esAssessment = {
     match: {
       hint: 'Elige un audio y luego el lugar que le corresponde. Para quitar una unión, elígela de nuevo.',
       joined: 'Unión hecha.',
-      clipSelected: (n: number) => `Audio ${n}, elegido`,
-      clipPaired: (n: number, place: string) => `Audio ${n}, unido con ${place}`,
+      clipSelected: ', elegido',
+      clipJoined: (n: number) => `Audio ${n}, unido con`,
       place: (text: string) => text,
       placeJoined: (n: number) => `, unido con el audio ${n}`,
       remove: 'Quitar unión',
