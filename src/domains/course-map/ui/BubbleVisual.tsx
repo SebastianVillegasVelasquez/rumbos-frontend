@@ -21,12 +21,11 @@ import type { ImageSkin, ImageSkinState, SkinPalette } from '../../../shared/mod
 import { sharedTicker } from '../../../fx/ticker.ts'
 import { useAnimationQuality } from '../../../fx/quality.ts'
 import { IDLE } from '../../../fx/constants.ts'
-import { labelOffset } from './viewport/fit.ts'
+import { labelOffset, NEXT_SCALE } from './viewport/fit.ts'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const HOVER_SCALE = 1.12
-const NEXT_SCALE = 1.25
 const GOLD = '#ffc425'
 const NAVY = '#12284a'
 const HOP_MS = 1300

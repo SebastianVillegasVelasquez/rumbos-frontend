@@ -55,6 +55,8 @@ const LABEL_HEIGHT = 22
 export const BOTTOM_STRIP = 60
 // Room between what must be seen and the edges of the frame.
 const EDGE = 8
+// How much larger the next stop is drawn.
+export const NEXT_SCALE = 1.25
 // The ring around the next stop, for its radius.
 const HALO = 1.45
 
