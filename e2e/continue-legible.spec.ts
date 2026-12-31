@@ -15,5 +15,5 @@ test('the controls of the map never fade', async ({ page }) => {
   await skipTour(page)
   await expect(app(page).locator('[data-hud-dim="true"]')).toBeVisible({ timeout: 10_000 })
   for (const name of ['next', 'menu', 'tools'])
-    await expect(app(page).locator(`[data-tour="${name}"]`)).toHaveCSS('opacity', '1')
+    await expect(app(page).locator(`button[data-tour="${name}"]`)).toHaveCSS('opacity', '1')
 })

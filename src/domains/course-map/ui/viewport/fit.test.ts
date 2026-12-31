@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import {
+  BOTTOM_STRIP,
+  bringIntoView,
   computeBaseScale,
   isPortraitPhoneSize,
   labelFitsBelow,
   labelOffset,
   labelScale,
+  nameShift,
   onScreen,
+  stopBox,
 } from './fit.ts'
+import { clampCamera } from './math.ts'
 
 const design = { width: 1000, height: 500 }
 
@@ -49,4 +54,41 @@ it('keeps the size of a name on the screen while the map shrinks', () => {
   assert.equal(labelScale(0.25), 1.6)
   assert.equal(labelScale(0), 1)
   assert.equal(labelOffset(40, false, 1.5), 35)
+})
+
+it('moves a stop into the frame with its name, over the buttons, and no more than it needs', () => {
+  const frame = { width: 360, height: 640 }
+  const box = stopBox({ size: 60, name: 'Taller 1' }, 1)
+  const at = { x: 900, y: 1000 }
+  const camera = bringIntoView({ x: 0, y: 0, scale: 1 }, at, box, frame)
+  assert.ok(camera.x + at.x + box.half <= frame.width)
+  assert.ok(camera.y + at.y + box.below <= frame.height - BOTTOM_STRIP + 0.001)
+  // Already in sight: nothing moves.
+  assert.deepEqual(bringIntoView(camera, at, box, frame), camera)
+})
+
+it('leaves room under the map only for a stop that would end under the buttons', () => {
+  const bounds = {
+    contentWidth: 1000,
+    contentHeight: 500,
+    viewportWidth: 1000,
+    viewportHeight: 500,
+  }
+  const still = { x: 0, y: 0, scale: 1 }
+  assert.equal(clampCamera(still, bounds, 0, { bottom: 300, strip: 60 }).y, 0)
+  assert.equal(clampCamera(still, bounds, 0, { bottom: 480, strip: 60 }).y, -40)
+  // Zoomed in, the room is at the end of the way down, not on the way.
+  const zoomed = { x: 0, y: -100, scale: 2 }
+  assert.equal(clampCamera(zoomed, bounds, 0, { bottom: 480, strip: 60 }).y, -100)
+  assert.equal(clampCamera({ ...zoomed, y: -999 }, bounds, 0, { bottom: 480, strip: 60 }).y, -520)
+  assert.equal(clampCamera({ ...zoomed, y: -999 }, bounds).y, -500)
+})
+
+it('slides a name that the edge of the frame would cut, never off its stop', () => {
+  assert.equal(nameShift(500, 100, 20, 1000), 0)
+  assert.equal(nameShift(950, 100, 20, 1000), -58)
+  assert.equal(nameShift(30, 100, 20, 1000), 78)
+  assert.equal(nameShift(5, 100, 20, 1000), 80)
+  // The stop itself is out of the frame.
+  assert.equal(nameShift(-10, 100, 20, 1000), 0)
 })

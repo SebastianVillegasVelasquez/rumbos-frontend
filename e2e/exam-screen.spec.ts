@@ -184,3 +184,26 @@ test('with reduced motion there are no stars and nothing grows', async ({ page, 
   await page.waitForTimeout(900)
   await expect(app(page).locator('.game-fx')).toHaveCount(0)
 })
+
+for (const [width, height] of [
+  [1920, 1080],
+  [1536, 560],
+  [1130, 640],
+  [360, 640],
+] as const)
+  test(`the host's exit button leaves the clock in sight at ${width}x${height}`, async ({
+    page,
+    context,
+  }) => {
+    await start(page, context, [width, height])
+    await dialog(page).getByRole('radio').first().check({ force: true })
+    await expect(dialog(page).getByText('Guardado')).toBeVisible()
+    // The host's button: 44 px, 8 px from the corner of the window.
+    for (const part of [dialog(page).getByRole('timer'), dialog(page).getByText('Guardado')]) {
+      const box = await part.evaluate((node) => {
+        const { right, top } = node.getBoundingClientRect()
+        return { fromRight: innerWidth - right, top }
+      })
+      expect(box.fromRight >= 52 || box.top >= 52).toBe(true)
+    }
+  })

@@ -154,6 +154,7 @@ const BubbleVisual = ({
   isNext = false,
   labelAbove = false,
   labelScale = 1,
+  labelShift = 0,
 }: BubbleVisualProps) => {
   const { x: posX, y: posY } = toDesignSpace({ x, y }, designSize)
   const muted = isMuted(visualState)
@@ -479,7 +480,7 @@ const BubbleVisual = ({
         </Group>
       )}
       {(showLabel || (isNext && label)) && (
-        <Group y={nameY} scaleX={labelScale} scaleY={labelScale} listening={false}>
+        <Group x={labelShift} y={nameY} scaleX={labelScale} scaleY={labelScale} listening={false}>
           <Rect
             x={-label!.length * 3.4 - 8}
             width={label!.length * 6.8 + 16}

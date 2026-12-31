@@ -253,7 +253,7 @@ test.describe('motion and fullscreen', () => {
   test('after leaving the stage the button is back and asks again', async ({ page, context }) => {
     await open(page, context, flowOf(welcomeStep, htmlStep))
     await expect(page.locator('#frame-wrap')).toHaveClass(/fullscreen/)
-    await page.getByRole('button', { name: 'Exit', exact: true }).click()
+    await page.getByRole('button', { name: 'Exit full screen' }).click()
     const button = dialog(page).getByRole('button', { name: 'Pantalla completa' })
     await expect(button).toBeVisible()
     await button.click()

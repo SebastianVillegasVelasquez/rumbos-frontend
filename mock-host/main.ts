@@ -727,24 +727,31 @@ window.addEventListener('message', (event) => {
 })
 
 // ---- Fullscreen (contract v5.4) ----------------------------------------------------
-// While fullscreen the host owns the exit: a 64x64 control in the top-right
-// corner, above the app, and Escape. The app only follows host-fullscreen.
+// While fullscreen the host owns the exit: a button that floats in the top-right 64x64 corner,
+// above the app like the plugin's, and Escape. The app only follows host-fullscreen.
 
 let exitControl: HTMLButtonElement | null = null
+let inlineSize = ''
 
 const setFullscreen = (on: boolean) => {
-  $('frame-wrap').classList.toggle('fullscreen', on)
+  const wrap = $('frame-wrap')
+  wrap.classList.toggle('fullscreen', on)
   if (on && !exitControl) {
+    // The size of the frame control waits outside: fullscreen takes the window.
+    inlineSize = wrap.style.cssText
+    wrap.style.cssText = ''
     exitControl = Object.assign(document.createElement('button'), {
-      textContent: 'Exit',
-      title: 'Host exit control (top-right 64x64)',
+      title: 'Exit full screen',
+      innerHTML:
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>',
       onclick: () => setFullscreen(false),
     })
     exitControl.style.cssText =
-      'position:fixed;top:0;right:0;width:64px;height:64px;z-index:200;background:#12284a;color:#fff;border:0;font:700 14px system-ui;cursor:pointer'
+      'position:fixed;top:8px;right:8px;width:44px;height:44px;z-index:200;display:grid;place-items:center;padding:0;background:#fff;color:#12284a;border:2px solid #12284a;border-radius:14px;cursor:pointer'
     document.body.append(exitControl)
   }
   if (!on) {
+    if (exitControl && !wrap.style.cssText) wrap.style.cssText = inlineSize
     exitControl?.remove()
     exitControl = null
   }

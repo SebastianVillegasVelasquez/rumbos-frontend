@@ -34,14 +34,15 @@ import { MapPath } from './canvas/MapPath.tsx'
 import { TouchGuardButton } from './canvas/TouchGuardButton.tsx'
 import { ZoomControls } from './canvas/ZoomControls.tsx'
 import { useCelebrations } from './canvas/useCelebrations.ts'
+import { useMapFraming } from './canvas/useMapFraming.ts'
 import { useMapRoute } from './canvas/useMapRoute.ts'
 import { usePathAnimation } from './canvas/usePathAnimation.ts'
 import {
-  computeBaseScale,
-  isPortraitPhoneSize,
   labelFitsBelow,
   labelOffset,
   labelScale,
+  nameHalfWidth,
+  nameShift,
   onScreen,
 } from './viewport/fit.ts'
 import {
@@ -221,67 +222,35 @@ export const MapCanvas = ({
     return () => controller.attachStage(null)
   }, [controller])
 
-  useEffect(() => {
-    controller.setContentSize(designSize.width, designSize.height)
-    controller.setBaseScale(computeBaseScale(fit, size, designSize))
-  }, [controller, designSize, fit, size])
-
-  // A student on a tall phone would see a thin strip of the map: it starts zoomed to
-  // fill it, on the stop that comes next. "See the whole map" zooms back out.
-  const isPortraitPhone = !editable && isPortraitPhoneSize(size)
-  const [showsWholeMap, setShowsWholeMap] = useState(false)
-  const frameNextStop = (): boolean => {
-    const zoom =
-      (size.height * 0.65) / (designSize.height * computeBaseScale(fit, size, designSize))
-    const next = sortedBubbles.find((b) => b.id === nextId) ?? sortedBubbles[0]
-    if (zoom <= 1.2 || !next) return false
-    const target = toDesignSpace({ x: next.x, y: next.y }, designSize)
-    controller.flyTo(target.x, target.y, zoom, 0)
-    return true
-  }
-  const toggleWholeMap = () => {
-    if (showsWholeMap) frameNextStop()
-    else controller.resetView()
-    setShowsWholeMap(!showsWholeMap)
-  }
-
-  // Applies the map's saved initial view once, the first time the
-  // viewport actually has a real size to fly within - never again after
-  // that (so it doesn't fight the user's own panning/zooming later).
-  const appliedInitialViewRef = useRef(false)
-  const wasPortraitPhoneRef = useRef(false)
-  useEffect(() => {
-    if (size.width <= 0 || size.height <= 0) return
-    // Turning the phone, or the host resizing the frame, frames the map again.
-    const turnedUpright = isPortraitPhone && !wasPortraitPhoneRef.current
-    const turnedAway = !isPortraitPhone && wasPortraitPhoneRef.current
-    wasPortraitPhoneRef.current = isPortraitPhone
-    if (appliedInitialViewRef.current) {
-      if (turnedUpright) frameNextStop()
-      if (turnedAway) controller.resetView()
-      if (turnedUpright || turnedAway) setShowsWholeMap(false)
-      return
-    }
-    appliedInitialViewRef.current = true
-    if (isPortraitPhone && frameNextStop()) return
-    if (!initialView) return
-    const target = toDesignSpace({ x: initialView.x, y: initialView.y }, designSize)
-    if (intro === 'flyin') {
-      controller.resetView(true)
-      controller.flyTo(target.x, target.y, initialView.zoom)
-    } else {
-      controller.flyTo(target.x, target.y, initialView.zoom, 0)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, designSize])
+  const stopOf = (bubble: BubbleModel | undefined) =>
+    bubble
+      ? {
+          x: bubble.x,
+          y: bubble.y,
+          size: skinOf(bubble).size,
+          name: getResolvedActivity?.(bubble)?.name ?? bubble.content?.title ?? '',
+        }
+      : null
+  const { isPortraitPhone, showsWholeMap, toggleWholeMap } = useMapFraming({
+    controller,
+    size,
+    fit,
+    designSize,
+    initialView,
+    intro,
+    editable,
+    studentMap,
+    next: stopOf(sortedBubbles.find((bubble) => bubble.id === nextId)),
+    first: stopOf(sortedBubbles[0]),
+  })
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
     const observer = new ResizeObserver((entries) => {
       const { width, height } = entries[0].contentRect
-      setSize({ width, height })
-      controller.setViewportSize(width, height)
+      // Out of the layout while an activity is open: it comes back as it was.
+      if (width > 0 && height > 0) setSize({ width, height })
     })
     observer.observe(container)
     return () => observer.disconnect()
@@ -560,6 +529,16 @@ export const MapCanvas = ({
                         scale,
                         size.height
                       )
+                    }
+                    labelShift={
+                      studentMap && scale > 0
+                        ? nameShift(
+                            placeOf(bubble).x,
+                            nameHalfWidth(stopOf(bubble)?.name ?? '', nameScale) * scale,
+                            (skin.size / 2) * scale,
+                            size.width
+                          ) / scale
+                        : 0
                     }
                     skin={skin}
                     icon={iconFor(bubble)}
