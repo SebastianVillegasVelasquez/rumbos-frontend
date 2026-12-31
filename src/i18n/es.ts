@@ -286,16 +286,6 @@ export const es = {
     ],
     howStepEndNoClose: 'así queda completa.',
     finished: '¡Terminaste!',
-    guide: {
-      arrived: (name: string) => `¡Llegaste a ${name}!`,
-      before: 'Antes de entrar',
-      how: 'Así la completas',
-      howText: 'Recórrela hasta el final. Luego cierra con la ✕ y vuelves al mapa.',
-      howTextNoClose: 'Recórrela hasta el final.',
-      next: 'Siguiente',
-      skip: 'Entrar ya',
-      step: (index: number, total: number) => `${index} de ${total}`,
-    },
     opening: (name: string) => `Abriendo ${name}…`,
     saving: 'Guardando tu avance…',
     win: {

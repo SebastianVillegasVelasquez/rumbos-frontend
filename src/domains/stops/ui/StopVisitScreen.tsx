@@ -15,10 +15,9 @@ const NARROW_PX = 760
 const CARD_PX = 436
 
 // Where the stop is left on the screen while something is said about it.
-const placeFor = (near: 'entry' | 'back', guided: boolean, cardLeft: boolean): Point => {
+const placeFor = (near: 'entry' | 'back', cardLeft: boolean): Point => {
   const narrow = window.innerWidth <= NARROW_PX
   if (near === 'back') return { x: 0.5, y: 0.42 }
-  if (guided) return { x: 0.5, y: narrow ? 0.2 : 0.3 }
   if (narrow) return { x: 0.5, y: 0.12 }
   const x = Math.max(0.2, (window.innerWidth - CARD_PX) / 2 / window.innerWidth)
   return { x: cardLeft ? 1 - x : x, y: 0.55 }
@@ -28,7 +27,6 @@ const placeFor = (near: 'entry' | 'back', guided: boolean, cardLeft: boolean): P
 const StopVisitScreen = ({
   visit,
   stop,
-  guided,
   cornerTaken,
   camera,
   spotOf,
@@ -40,7 +38,6 @@ const StopVisitScreen = ({
 }: {
   visit: Visit
   stop: StopView
-  guided: boolean
   cornerTaken: boolean
   // Null in 3D, where the world keeps its own camera.
   camera: () => StopCamera | null
@@ -70,8 +67,8 @@ const StopVisitScreen = ({
   useEffect(() => {
     if (near === null) return
     const zoom = window.innerWidth <= NARROW_PX ? 1.35 : 1.75
-    cameraRef.current()?.approach(bubbleId, placeFor(near, guided, cardLeft), zoom)
-  }, [near, bubbleId, guided, cardLeft])
+    cameraRef.current()?.approach(bubbleId, placeFor(near, cardLeft), zoom)
+  }, [near, bubbleId, cardLeft])
   useEffect(() => () => cameraRef.current()?.release(), [])
 
   const irisRef = useRef<HTMLDivElement>(null)
@@ -96,7 +93,6 @@ const StopVisitScreen = ({
       return (
         <StopEntry
           stop={stop}
-          guided={guided}
           left={cardLeft}
           cornerTaken={cornerTaken}
           onStart={onStart}

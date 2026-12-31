@@ -220,7 +220,7 @@ test('without an answer there is no prize, and it comes on the next visit, once'
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 })
 
-test('the first stop has a guide, and a completed one is only reviewed', async ({
+test('the first stop has its card too, and a completed one is only reviewed', async ({
   page,
   context,
 }, info) => {
@@ -234,17 +234,10 @@ test('the first stop has a guide, and a completed one is only reviewed', async (
   await setFrameSize(page, 1366, 768)
   await load(page)
   await next(page).click()
-  const guide = app(page).getByRole('dialog', { name: 'Quiz de introducción' })
-  await expect(guide.getByText('¡Llegaste a Quiz de introducción!')).toBeVisible()
-  await shot(page, info, 'guide')
-  await setFrameSize(page, 360, 640)
-  await shot(page, info, 'guide-phone')
-  await expect(guide.getByRole('button', { name: 'Volver al mapa' })).toBeInViewport({ ratio: 1 })
-  await guide.getByRole('button', { name: 'Siguiente' }).click()
-  await expect(guide.getByText('Ten a mano tu pasaporte.')).toBeVisible()
-  await guide.getByRole('button', { name: 'Siguiente' }).click()
-  await expect(guide.getByText('Así la completas')).toBeVisible()
-  await shot(page, info, 'guide-last')
+  const card = app(page).getByRole('dialog', { name: 'Quiz de introducción' })
+  await expect(card.getByText('Ten a mano tu pasaporte.')).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Empezar' })).toBeInViewport({ ratio: 1 })
+  await shot(page, info, 'first')
   await page.keyboard.press('Escape')
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 
@@ -257,8 +250,8 @@ test('the first stop has a guide, and a completed one is only reviewed', async (
   await app(page)
     .locator('body')
     .click({ position: { x: spot.x, y: spot.y } })
-  await expect(guide.getByText(/^Ya tienes esta insignia/)).toBeVisible()
-  await guide.getByRole('button', { name: 'Repasar' }).click()
+  await expect(card.getByText(/^Ya tienes esta insignia/)).toBeVisible()
+  await card.getByRole('button', { name: 'Repasar' }).click()
   const again = app(page).getByRole('dialog', { name: '¡Buen repaso!' })
   await expect(again).toBeVisible({ timeout: 10_000 })
   await shot(page, info, 'again')

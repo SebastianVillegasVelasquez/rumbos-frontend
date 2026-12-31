@@ -1,4 +1,4 @@
-/* The way into a stop and back: its postcard or its guide, and the badge it leaves. Loaded with
+/* The way into a stop and back: its postcard, and the badge it leaves. Loaded with
    the first stop that is touched. */
 .stop-shade {
   position: fixed;
@@ -9,9 +9,6 @@
 }
 .stop-shade[data-look='card'][data-side='left'] {
   background: linear-gradient(270deg, #0f1f3800 30%, #0f1f38a0);
-}
-.stop-shade[data-look='guide'] {
-  background: linear-gradient(#0f1f3830 35%, #0f1f38d0);
 }
 .stop-shade[data-look='result'] {
   background: #0f1f38b8;
@@ -318,89 +315,6 @@
   width: 100%;
 }
 
-/* The guide of the first stop. */
-.stop-entry[data-look='guide'] {
-  right: 0;
-  bottom: 0;
-  left: 0;
-  max-height: 100dvh;
-  overflow: hidden auto;
-  pointer-events: none !important;
-}
-.stop-guide {
-  display: grid;
-  max-width: 1080px;
-  grid-template-columns: 210px minmax(0, 1fr);
-  align-items: end;
-  margin: auto;
-  padding: 18px 26px 24px;
-}
-.stop-guide-art {
-  width: 220px;
-  margin-bottom: -24px;
-  animation: stop-rise 0.55s 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-}
-.stop-guide-arm {
-  transform-origin: 128px 158px;
-  animation: stop-wave 1.1s ease-in-out infinite alternate;
-}
-.stop-guide-eye {
-  transform-origin: 0 91px;
-  animation: stop-blink 4s infinite;
-}
-.stop-say {
-  position: relative;
-  border: 2px solid #12284a;
-  border-radius: 24px;
-  background: #fffdf8;
-  box-shadow: 0 6px 0 #12284a;
-  padding: 22px 24px 18px;
-  pointer-events: auto;
-  animation: stop-say 0.4s 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-}
-.stop-say .stop-close {
-  top: -24px;
-}
-.stop-said {
-  display: grid;
-  min-height: 148px;
-  grid-template-columns: minmax(0, 1fr) 230px;
-  align-items: center;
-  gap: 22px;
-}
-.stop-said p:last-child {
-  margin-top: 6px;
-  font-size: 1.125rem;
-}
-.stop-said .stop-title {
-  font-size: 1.5rem;
-}
-.stop-said .stop-picture {
-  height: 138px;
-  border: 2px solid #12284a;
-  border-radius: 14px;
-}
-.stop-guide-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-.stop-dots {
-  display: flex;
-  flex: 1;
-  gap: 7px;
-}
-.stop-dots i {
-  width: 11px;
-  height: 11px;
-  border: 2px solid #12284a;
-  border-radius: 50%;
-}
-.stop-dots i[data-on] {
-  background: #ffc425;
-}
-
 /* The map is covered from the stop outwards while the activity opens. */
 .stop-iris {
   position: fixed;
@@ -575,34 +489,6 @@
     scale: 1.35;
   }
 }
-@keyframes stop-rise {
-  from {
-    transform: translateY(110%);
-  }
-}
-@keyframes stop-wave {
-  from {
-    transform: rotate(-7deg);
-  }
-  to {
-    transform: rotate(9deg);
-  }
-}
-@keyframes stop-blink {
-  0%,
-  95% {
-    transform: scaleY(1);
-  }
-  97% {
-    transform: scaleY(0.1);
-  }
-}
-@keyframes stop-say {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
 @keyframes stop-iris {
   from {
     clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
@@ -658,36 +544,6 @@
   }
   .stop-title {
     font-size: 1.5rem;
-  }
-  .stop-guide {
-    grid-template-columns: 1fr;
-    padding: 12px 12px 14px;
-  }
-  .stop-guide-art {
-    width: 124px;
-    margin-bottom: -14px;
-  }
-  .stop-say {
-    padding: 30px 16px 16px;
-  }
-  .stop-said {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .stop-said p:last-child {
-    font-size: 1.0625rem;
-  }
-  .stop-said > :last-child {
-    height: 100px;
-    order: -1;
-  }
-  .stop-guide-row {
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .stop-guide-row .stop-button {
-    padding: 8px 14px;
-    font-size: 1rem;
   }
   .stop-result.is-win {
     padding: 92px 20px 20px;

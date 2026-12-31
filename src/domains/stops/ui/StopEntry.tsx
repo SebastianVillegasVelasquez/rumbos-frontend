@@ -1,12 +1,10 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { Clock, Flag, Lightbulb, X } from 'lucide-react'
 import { es } from '../../../i18n/es.ts'
 import { BadgeArt } from '../../suitcase/ui/index.ts'
-import { GuideArt } from './GuideArt.tsx'
-import { HowToPlay, PlayDemo } from './HowToPlay.tsx'
+import { HowToPlay } from './HowToPlay.tsx'
 import type { StopView } from './types.ts'
-import { useDemoStep } from './useDemoStep.ts'
 
 const startLabel = (stop: StopView) =>
   ({ new: es.stops.start, started: es.stops.resume, done: es.stops.review })[stop.state]
@@ -102,94 +100,15 @@ const Postcard = ({
   </div>
 )
 
-const GuideDemo = ({ hasClose }: { hasClose: boolean }) => {
-  const { step } = useDemoStep(1)
-  return <PlayDemo step={step} hasClose={hasClose} />
-}
-
-// The first stop of the road: someone says, in a few steps, how this goes.
-const Guide = ({
-  stop,
-  cornerTaken,
-  onStart,
-}: {
-  stop: StopView
-  cornerTaken: boolean
-  onStart: () => void
-}) => {
-  const [index, setIndex] = useState(0)
-  const before = [stop.minutes !== null && `${es.stops.minutes(stop.minutes)}.`, stop.tip]
-    .filter(Boolean)
-    .join(' ')
-  const says = [
-    {
-      title: es.stops.guide.arrived(stop.name),
-      text: missionOf(stop),
-      picture: <Picture stop={stop} />,
-    },
-    // Nothing written about the time or how to get ready: nothing to say.
-    ...(before
-      ? [{ title: es.stops.guide.before, text: before, picture: <Picture stop={stop} /> }]
-      : []),
-    {
-      title: es.stops.guide.how,
-      text: stop.hasClose ? es.stops.guide.howText : es.stops.guide.howTextNoClose,
-      picture: <GuideDemo hasClose={stop.hasClose} />,
-    },
-  ]
-  const last = index === says.length - 1
-  const said = says[index]
-  return (
-    <div className="stop-guide">
-      <GuideArt />
-      <div className="stop-say">
-        <Close left={cornerTaken} />
-        <RadixDialog.Title className="sr-only">{stop.name}</RadixDialog.Title>
-        <div className="stop-said" aria-live="polite">
-          <div key={index}>
-            <p className="stop-kicker">{es.stops.stop(stop.badge.order)}</p>
-            <h3 className="stop-title">{said.title}</h3>
-            <p>{said.text}</p>
-          </div>
-          {said.picture}
-        </div>
-        <div className="stop-guide-row">
-          <p className="stop-dots">
-            <span className="sr-only">{es.stops.guide.step(index + 1, says.length)}</span>
-            {says.map((item, i) => (
-              <i key={item.title} data-on={i === index || undefined} aria-hidden />
-            ))}
-          </p>
-          {!last && (
-            <button type="button" className="stop-button is-quiet" onClick={onStart}>
-              {es.stops.guide.skip}
-            </button>
-          )}
-          <button
-            type="button"
-            className="stop-button"
-            data-start
-            onClick={() => (last ? onStart() : setIndex(index + 1))}
-          >
-            {last ? startLabel(stop) : es.stops.guide.next}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// What is read before an activity opens: a postcard, or a guide at the first stop of the road.
+// What is read before an activity opens: the stop's postcard.
 export const StopEntry = ({
   stop,
-  guided,
   left,
   cornerTaken,
   onStart,
   onClose,
 }: {
   stop: StopView
-  guided: boolean
   // The side of the postcard.
   left: boolean
   // The host keeps the top right corner for its own button.
@@ -198,22 +117,21 @@ export const StopEntry = ({
   onClose: () => void
 }) => {
   const contentRef = useRef<HTMLDivElement>(null)
-  const Screen = guided ? Guide : Postcard
   // Only a card on the right side is under the host's button.
-  const closeLeft = cornerTaken && (guided || !left)
+  const closeLeft = cornerTaken && !left
   return (
     <RadixDialog.Root open onOpenChange={(open) => !open && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay
           className="stop-shade"
-          data-look={guided ? 'guide' : 'card'}
+          data-look="card"
           data-side={left ? 'left' : 'right'}
         />
         <RadixDialog.Content
           ref={contentRef}
           aria-describedby={undefined}
           className="stop-entry"
-          data-look={guided ? 'guide' : 'card'}
+          data-look="card"
           data-side={left ? 'left' : 'right'}
           onOpenAutoFocus={(event) => {
             event.preventDefault()
@@ -222,7 +140,7 @@ export const StopEntry = ({
               ?.focus({ preventScroll: true })
           }}
         >
-          <Screen stop={stop} cornerTaken={closeLeft} onStart={onStart} />
+          <Postcard stop={stop} cornerTaken={closeLeft} onStart={onStart} />
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

@@ -5,8 +5,8 @@ import { isCalm } from './motion.ts'
 const EACH_MS = 2_800
 
 // The steps of the demo go by on their own until someone picks one.
-export const useDemoStep = (first = 0) => {
-  const [step, setStep] = useState(first)
+export const useDemoStep = () => {
+  const [step, setStep] = useState(0)
   const [held, setHeld] = useState(false)
   useEffect(() => {
     if (held || isCalm()) return

@@ -90,7 +90,7 @@ export const useStops = ({
       if (activityOf(target)) enter(target)
     },
     // The stop on the screen, or null while there is only the map.
-    current: visit && stop && { visit, stop, guided: order === 1 && stop.state === 'new' },
+    current: visit && stop && { visit, stop },
     onStart: () => {
       start(!previewing)
       if (previewing && activity) onOpen(activity)
