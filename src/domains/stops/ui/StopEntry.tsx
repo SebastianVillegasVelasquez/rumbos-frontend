@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { es } from '../../../i18n/es.ts'
 import { HowToPlay } from './HowToPlay.tsx'
@@ -94,6 +94,9 @@ export const StopEntry = ({
   onClose: () => void
 }) => {
   const contentRef = useRef<HTMLDivElement>(null)
+  // Who opened it with the keyboard gets the focus back where it was: there is no dialog trigger
+  // to give it to. After a click nothing is focused, so no ring shows up.
+  const [opener] = useState(() => document.querySelector<HTMLElement>(':focus-visible'))
   const Screen = look === 'book' ? OpenNotebook : Postcard
   return (
     <RadixDialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -114,6 +117,10 @@ export const StopEntry = ({
             contentRef.current
               ?.querySelector<HTMLElement>('[data-start]')
               ?.focus({ preventScroll: true })
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            opener?.focus({ preventScroll: true })
           }}
         >
           {/* A postcard on the left is never under the host's button. */}
