@@ -136,6 +136,8 @@ export const MapCanvas = ({
   const [hoveredBubbleId, setHoveredBubbleId] = useState<string | null>(null)
   // The stop the keyboard is on.
   const [focusedStopId, setFocusedStopId] = useState<string | null>(null)
+  // The stop whose note was closed with Escape: it stays closed until another one is pointed at.
+  const [closedNoteId, setClosedNoteId] = useState<string | null>(null)
   // The heat map's details stay on the bubble that was tapped, for touch screens
   // that have no hover.
   const [pinnedHeatId, setPinnedHeatId] = useState<string | null>(null)
@@ -347,8 +349,10 @@ export const MapCanvas = ({
   }
 
   const handleBubbleClick = (bubble: BubbleModel) => {
-    if (heat?.has(bubble.id))
+    if (heat?.has(bubble.id)) {
+      setClosedNoteId(null)
       setPinnedHeatId((current) => (current === bubble.id ? null : bubble.id))
+    }
     if (editable) {
       setIconPickerBubbleId((current) => (current === bubble.id ? null : bubble.id))
     } else {
@@ -364,19 +368,29 @@ export const MapCanvas = ({
     const modname = getModnameForBubble?.(bubble)
     return modname ? defaultIconForModname(modname) : undefined
   }
+  const pointedId = hoveredBubbleId ?? focusedStopId
   const hoveredUnavailableBubble =
-    bubbles.find((bubble) => bubble.id === (hoveredBubbleId ?? focusedStopId)) ?? null
+    pointedId === closedNoteId ? null : (bubbles.find(({ id }) => id === pointedId) ?? null)
   const hoveredUnavailableReason = hoveredUnavailableBubble
     ? unavailableReasonFor(hoveredUnavailableBubble)
     : null
 
+  const heatId = heat?.has(hoveredBubbleId ?? '') ? hoveredBubbleId : pinnedHeatId
   const heatDetailBubble =
-    heat && (heat.has(hoveredBubbleId ?? '') || heat.has(pinnedHeatId ?? ''))
-      ? (bubbles.find(
-          (bubble) =>
-            bubble.id === (heat.has(hoveredBubbleId ?? '') ? hoveredBubbleId : pinnedHeatId)
-        ) ?? null)
+    heat?.has(heatId ?? '') && heatId !== closedNoteId
+      ? (bubbles.find((bubble) => bubble.id === heatId) ?? null)
       : null
+  const noteId = hoveredUnavailableReason ? hoveredUnavailableBubble?.id : heatDetailBubble?.id
+  useEffect(() => {
+    if (!noteId) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setClosedNoteId(noteId)
+      setPinnedHeatId(null)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [noteId])
   const heatItems = heat
     ? bubbles.flatMap((bubble) => {
         const detail = heat.get(bubble.id)
@@ -654,7 +668,10 @@ export const MapCanvas = ({
                     onClick={
                       unavailableReasonFor(bubble) ? undefined : () => handleBubbleClick(bubble)
                     }
-                    onHoverChange={(hovered) => setHoveredBubbleId(hovered ? bubble.id : null)}
+                    onHoverChange={(hovered) => {
+                      setHoveredBubbleId(hovered ? bubble.id : null)
+                      setClosedNoteId(null)
+                    }}
                     onDragStart={() => setIconPickerBubbleId(null)}
                     onDragEnd={(pos) => handleBubbleDragEnd(bubble.id, pos)}
                   />
@@ -677,7 +694,10 @@ export const MapCanvas = ({
               if (bubble) handleBubbleClick(bubble)
             }}
             onFocus={focusStop}
-            onBlur={() => setFocusedStopId(null)}
+            onBlur={() => {
+              setFocusedStopId(null)
+              setClosedNoteId(null)
+            }}
           />
         )}
         {showLevelComplete && (
