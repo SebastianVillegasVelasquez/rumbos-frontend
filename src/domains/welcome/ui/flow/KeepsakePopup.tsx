@@ -32,11 +32,12 @@ export interface KeepsakePopupProps {
 
 const Exam = ({ status }: { status: ClosingStatus | null }) => {
   const { score, threshold } = congratulationsValues(status, 'final')
+  const strict = status?.outcome?.final.passOperator === 'gt'
   return (
     <div className="keep-result">
       {score !== null && <b className="keep-score">{words.score(score)}</b>}
       <p>{words.examPassed}</p>
-      {threshold !== null && <small>{words.threshold(threshold)}</small>}
+      {threshold !== null && <small>{words.threshold(threshold, strict)}</small>}
     </div>
   )
 }

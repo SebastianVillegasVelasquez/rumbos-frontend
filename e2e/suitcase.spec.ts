@@ -137,7 +137,7 @@ test('the suitcase counts everything, and opens each thing in a window over it',
 }, info) => {
   const kept = ['closenote1', 'closeseal1']
   await serveSuitcase(context, kept)
-  await serveClosingStatus(context, { value: closingStatus('passed') })
+  await serveClosingStatus(context, { value: closingStatus('passed', { finalOperator: 'gt' }) })
   await visit(page, {
     ...closing,
     steps: [
@@ -159,6 +159,8 @@ test('the suitcase counts everything, and opens each thing in a window over it',
   const window = app(page).getByTestId('keepsake')
   await map.getByRole('button', { name: 'Examen final', exact: true }).click()
   await expect(window.getByText('92 %')).toBeVisible()
+  // A mark that has to be exceeded says so.
+  await expect(window.getByText('Se aprueba con más de 75 %.')).toBeVisible()
   await page.waitForTimeout(500)
   await page.locator('#frame-wrap').screenshot({ path: info.outputPath('exam.png') })
   await window.getByRole('button', { name: 'Cerrar' }).click()

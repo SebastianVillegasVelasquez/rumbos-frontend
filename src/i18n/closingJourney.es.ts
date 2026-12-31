@@ -33,7 +33,9 @@ export const esJourney = {
     },
     score: (percent: string) => `${Number(percent)} %`,
     examPassed: '¡Aprobaste! Este logro ya viaja contigo.',
-    threshold: (percent: number) => `Se aprueba con ${percent} %.`,
+    // `strict`: the mark itself does not pass, it has to be exceeded.
+    threshold: (percent: number, strict: boolean) =>
+      strict ? `Se aprueba con más de ${percent} %.` : `Se aprueba con ${percent} %.`,
     quizDone: 'Completaste este reto del viaje.',
   },
   about: {
