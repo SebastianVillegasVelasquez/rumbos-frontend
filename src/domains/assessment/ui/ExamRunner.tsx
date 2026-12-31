@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ClipboardCheck, Timer } from 'lucide-react'
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 
 import { esAssessment } from '../../../i18n/assessment.es.ts'
@@ -348,7 +349,10 @@ export const ExamRunner = ({
               'aria-hidden': true,
             })}
           </span>
-          {text.runner.sectionLine(line.index, line.total, line.title)}
+          <span>
+            {text.runner.sectionLine(line.index, line.total)}
+            <CourseText>{line.title}</CourseText>
+          </span>
         </h2>
         {state.sectionError === state.sectionIndex ? (
           <div role="alert" className="flex flex-col items-start gap-2">
@@ -362,7 +366,11 @@ export const ExamRunner = ({
         ) : (
           section.parts.map((part) => (
             <div key={part.part_key} className="flex flex-col gap-4">
-              {part.instructions && <p className="flow-prose font-semibold">{part.instructions}</p>}
+              {part.instructions && (
+                <p className="flow-prose font-semibold">
+                  <CourseText>{part.instructions}</CourseText>
+                </p>
+              )}
               {part.shared && <SharedBlock shared={part.shared} />}
               <ol className="flex flex-col gap-6">
                 {part.items.map((item) => {
@@ -398,9 +406,14 @@ export const ExamRunner = ({
         <header className="flow-card-head">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="text-sm font-bold">
-              {live || submitting
-                ? text.runner.sectionLine(line.index, line.total, line.title)
-                : title}
+              {live || submitting ? (
+                <>
+                  {text.runner.sectionLine(line.index, line.total)}
+                  <CourseText>{line.title}</CourseText>
+                </>
+              ) : (
+                title
+              )}
             </p>
             <div className="flex items-center gap-3 text-sm font-bold">
               {(live || submitting) && state.remainingMs !== null && (
@@ -517,7 +530,8 @@ const Review = ({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md border-soft bg-surface px-3 py-2"
               >
                 <span className="font-semibold">
-                  {text.review.item(entry.number, state.summaries[entry.sectionIndex]?.title ?? '')}
+                  {text.review.item(entry.number)}
+                  <CourseText>{state.summaries[entry.sectionIndex]?.title ?? ''}</CourseText>
                   <span className="ml-2 text-sm font-bold text-ink-soft">
                     {itemStatus(entry.item, state.answers[entry.item.item_id]) === 'partial'
                       ? text.review.partial

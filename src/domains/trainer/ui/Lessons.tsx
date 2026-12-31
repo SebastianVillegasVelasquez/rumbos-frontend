@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { esTrainer } from '../../../i18n/trainer.es.ts'
 import { publicationLabel, studentsCanSee } from '../domain/publication.ts'
@@ -62,16 +63,18 @@ export const Lessons = ({
         return (
           <section key={module.key} aria-labelledby={`mod-${module.key}`}>
             <h3 id={`mod-${module.key}`} className="font-heading text-lg font-extrabold">
-              {text.lessons.module(module.title)}
+              <CourseText>{module.title}</CourseText>
             </h3>
             <ul className="mt-2 flex flex-col gap-3">
               {module.lessons.map((lesson) => (
                 <li key={lesson.id} className="rounded-lg border-soft bg-surface p-3">
                   <p className="flex flex-wrap items-center gap-2 font-bold">
                     <span className="rounded-pill border-soft px-2 text-sm">{lesson.code}</span>
-                    {lesson.title}
+                    <CourseText>{lesson.title}</CourseText>
                   </p>
-                  <p className="text-sm text-ink-soft">{lesson.description}</p>
+                  <p className="text-sm text-ink-soft">
+                    <CourseText>{lesson.description}</CourseText>
+                  </p>
                   {lesson.activities.length > 0 && (
                     <ul className="mt-2 flex flex-col gap-2">
                       {lesson.activities.map((activity) => (
@@ -81,7 +84,7 @@ export const Lessons = ({
                         >
                           <span className="min-w-0">
                             <span className="flex flex-wrap items-center gap-2 font-semibold">
-                              {activity.title}
+                              <CourseText>{activity.title}</CourseText>
                               {catalog.preview && (
                                 <Publication state={activity.publication_state} />
                               )}

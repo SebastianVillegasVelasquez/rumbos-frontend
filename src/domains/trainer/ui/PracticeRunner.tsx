@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleHelp, Flag, X } from 'lucide-react'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { announce } from '../../../components/ui/announce.ts'
 import { esTrainer } from '../../../i18n/trainer.es.ts'
@@ -50,13 +51,19 @@ const Feedback = ({
         <Icon size={16} strokeWidth={3} aria-hidden />
         {label}
       </p>
-      {explanation && <p>{explanation}</p>}
+      {explanation && (
+        <p>
+          <CourseText>{explanation}</CourseText>
+        </p>
+      )}
       {closest_answer && (
         <p>
           <span className="block text-xs font-extrabold tracking-wide text-ink-soft uppercase">
             {text.feedback.closest}
           </span>
-          <span className="font-semibold">{closest_answer}</span>
+          <span className="font-semibold">
+            <CourseText>{closest_answer}</CourseText>
+          </span>
         </p>
       )}
       {diff && (
@@ -82,7 +89,7 @@ const Feedback = ({
                 {part.kind === 'removed' && (
                   <span className="sr-only">{text.feedback.removed}: </span>
                 )}
-                {part.text}{' '}
+                <CourseText>{part.text}</CourseText>{' '}
               </span>
             ))}
           </p>
@@ -91,7 +98,9 @@ const Feedback = ({
       {error_tags.length > 0 && (
         <ul className="list-disc pl-5 text-sm">
           {error_tags.map((tag) => (
-            <li key={tag.tag}>{tag.text}</li>
+            <li key={tag.tag}>
+              <CourseText>{tag.text}</CourseText>
+            </li>
           ))}
         </ul>
       )}
@@ -117,7 +126,9 @@ const List = ({ title, items }: { title: string; items: string[] }) =>
       <h3 className="text-sm font-extrabold">{title}</h3>
       <ul className="list-disc pl-5">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>
+            <CourseText>{item}</CourseText>
+          </li>
         ))}
       </ul>
     </section>
@@ -146,10 +157,10 @@ const Summary = ({
           <ul className="list-disc pl-5">
             {summary.to_improve.slice(0, 3).map((entry) => (
               <li key={entry.tag}>
-                {entry.text}
+                <CourseText>{entry.text}</CourseText>
                 {entry.example && (
                   <span className="block text-sm text-ink-soft">
-                    {copy.example}: {entry.example}
+                    {copy.example}: <CourseText>{entry.example}</CourseText>
                   </span>
                 )}
               </li>
@@ -167,7 +178,10 @@ const Summary = ({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-md border-hair p-2"
               >
                 <span>
-                  <span className="font-bold">{word.word}</span> · {word.translation}
+                  <span className="font-bold">
+                    <CourseText>{word.word}</CourseText>
+                  </span>{' '}
+                  · {word.translation}
                 </span>
                 <Button
                   size="sm"
@@ -310,7 +324,9 @@ export const PracticeRunner = ({
             <h3 className="text-sm font-extrabold">{text.intro.canDo}</h3>
             <ul className="list-disc pl-5">
               {info.can_do.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>
+                  <CourseText>{item}</CourseText>
+                </li>
               ))}
             </ul>
           </section>
@@ -395,7 +411,9 @@ export const PracticeRunner = ({
               <summary className="min-h-[44px] cursor-pointer font-bold text-primary">
                 {text.run.showHint}
               </summary>
-              <p>{step.hint}</p>
+              <p>
+                <CourseText>{step.hint}</CourseText>
+              </p>
             </details>
           )}
         {phase === 'feedback' && state.result && (

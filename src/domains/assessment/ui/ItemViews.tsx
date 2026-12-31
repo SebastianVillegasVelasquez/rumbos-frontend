@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { announce } from '../../../components/ui/announce.ts'
 import { esAssessment } from '../../../i18n/assessment.es.ts'
 import { ClipPlayer } from '../../audio/ui/index.ts'
@@ -43,7 +44,7 @@ const Question = ({ number, prompt, id }: { number: number; prompt: string; id: 
       {esAssessment.runner.question(number)}
     </p>
     <p id={id} className="text-lg font-semibold">
-      {prompt}
+      <CourseText>{prompt}</CourseText>
     </p>
   </>
 )
@@ -74,7 +75,7 @@ const Choices = ({
         <span className="exam-choice-mark" aria-hidden>
           <span>{String.fromCharCode(65 + index)}</span>
         </span>
-        <span>{option.text}</span>
+        <CourseText>{option.text}</CourseText>
       </label>
     ))}
   </div>
@@ -97,7 +98,9 @@ const ChoiceItem = ({
     <div className="flex flex-col gap-3">
       <Question number={number} prompt={item.prompt} id={id} />
       {item.type === 'gap_choice' && (
-        <p className="rounded-md bg-surface-muted px-3 py-2 font-semibold">{item.gap_label}</p>
+        <p className="rounded-md bg-surface-muted px-3 py-2 font-semibold">
+          <CourseText>{item.gap_label}</CourseText>
+        </p>
       )}
       {item.type === 'listen_choose' && (
         <ClipPlayer url={item.audio.url} label={esAssessment.runner.question(number)} />
@@ -166,7 +169,11 @@ const MatchAudio = ({ item, number, response, onChange }: ViewProps<MatchAudioIt
                   <span className="exam-pick-tag" aria-hidden>
                     {index + 1}
                   </span>
-                  <span>{place ? placeText : text.audioLabel(index + 1)}</span>
+                  {place ? (
+                    <CourseText>{placeText}</CourseText>
+                  ) : (
+                    <span>{text.audioLabel(index + 1)}</span>
+                  )}
                 </button>
                 {place && (
                   <button
@@ -192,11 +199,11 @@ const MatchAudio = ({ item, number, response, onChange }: ViewProps<MatchAudioIt
                   data-tile="true"
                   aria-pressed={picked?.side === 'place' && picked.id === place.id}
                   data-paired={clip !== null}
-                  aria-label={clip ? copy.placePaired(place.text, clipNumber(clip)) : place.text}
                   onClick={() => pick('place', place.id)}
                 >
                   <SceneIcon text={place.text} />
-                  <span>{place.text}</span>
+                  <CourseText>{place.text}</CourseText>
+                  {clip && <span className="sr-only">{copy.placeJoined(clipNumber(clip))}</span>}
                   {clip && (
                     <span className="exam-pick-tag" aria-hidden>
                       {clipNumber(clip)}
@@ -226,7 +233,7 @@ const FormFields = ({
       <div role="group" aria-labelledby={id} className="flex flex-col gap-3">
         {item.fields.map((field) => (
           <label key={field.field_id} className="flex flex-col gap-1 text-sm font-bold">
-            {field.label}
+            <CourseText>{field.label}</CourseText>
             <input
               className="exam-field text-base font-medium"
               autoComplete="off"
@@ -263,7 +270,7 @@ const WrittenAnswers = ({
       <Question number={number} prompt={item.prompt} id={id} />
       {item.questions.map((question) => (
         <label key={question.q_id} className="flex flex-col gap-1 text-sm font-bold">
-          {question.prompt}
+          <CourseText>{question.prompt}</CourseText>
           <textarea
             className="exam-field min-h-[88px] text-base font-medium"
             autoComplete="off"
@@ -323,7 +330,7 @@ const TemplateText = ({
       >
         {pieces.map((piece, index) =>
           piece.kind === 'text' ? (
-            <span key={index}>{piece.value}</span>
+            <CourseText key={index}>{piece.value}</CourseText>
           ) : (
             <input
               key={index}
@@ -377,12 +384,21 @@ export const ItemView = (props: ViewProps<AssessmentItem>) => {
 export const SharedBlock = ({ shared }: { shared: SharedContent }) => (
   <div className="flex flex-col items-start gap-3">
     {shared.sign && (
-      <p className="exam-sign" aria-label={`${esAssessment.runner.sign}: ${shared.sign}`}>
-        {shared.sign}
+      <p className="exam-sign">
+        <span className="sr-only">{esAssessment.runner.sign}: </span>
+        <CourseText>{shared.sign}</CourseText>
       </p>
     )}
-    {shared.text && <p className="exam-passage">{shared.text}</p>}
-    {shared.passage && <div className="exam-passage whitespace-pre-line">{shared.passage}</div>}
+    {shared.text && (
+      <p className="exam-passage">
+        <CourseText>{shared.text}</CourseText>
+      </p>
+    )}
+    {shared.passage && (
+      <div className="exam-passage whitespace-pre-line">
+        <CourseText>{shared.passage}</CourseText>
+      </div>
+    )}
     {shared.image && (
       <img
         src={shared.image.url}

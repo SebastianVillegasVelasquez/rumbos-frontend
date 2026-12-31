@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { esTrainer } from '../../../i18n/trainer.es.ts'
 import { trainerApi } from '../infrastructure/api.ts'
@@ -81,7 +82,7 @@ export const Progress = ({
               <ul className="mt-1 flex flex-col gap-1">
                 {finished.map((entry) => (
                   <li key={entry.id}>
-                    {entry.title} · {text.home.skillNames[entry.skill]}
+                    <CourseText>{entry.title}</CourseText> · {text.home.skillNames[entry.skill]}
                     {entry.best_percent !== null && (
                       <>
                         {' · '}
@@ -112,7 +113,10 @@ export const Progress = ({
                       className="flex flex-wrap items-center justify-between gap-2"
                     >
                       <span>
-                        <span className="font-bold">{word.word}</span> · {word.translation}{' '}
+                        <span className="font-bold">
+                          <CourseText>{word.word}</CourseText>
+                        </span>{' '}
+                        · {word.translation}{' '}
                         <span className="text-xs text-ink-soft">({text.vocab.box(word.box)})</span>
                       </span>
                       <button
@@ -189,7 +193,9 @@ const ReviewCards = ({ cards, onBack }: { cards: SavedWord[]; onBack: () => void
       ) : (
         card && (
           <>
-            <p className="font-heading text-3xl font-extrabold">{card.word}</p>
+            <p className="font-heading text-3xl font-extrabold">
+              <CourseText>{card.word}</CourseText>
+            </p>
             {state.revealed ? (
               <p className="text-xl">{card.translation}</p>
             ) : (
