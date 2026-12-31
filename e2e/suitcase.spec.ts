@@ -198,7 +198,7 @@ test('a map with an empty suitcase has no button for it', async ({ page, context
   await expect(app(page).getByRole('button', { name: /^Mi maleta/ })).toHaveCount(0)
   // The floating one is the badges of the stops, and offers no keepsakes yet.
   await app(page)
-    .getByRole('button', { name: /^Abrir la maleta: \d+ de \d+ insignias$/ })
+    .getByRole('button', { name: /^Abrir la maleta: \d+ de \d+ logros$/ })
     .click()
   const badges = app(page).getByRole('dialog', { name: 'Tu maleta de viaje' })
   await expect(badges.getByText('Por descubrir').first()).toBeVisible()
