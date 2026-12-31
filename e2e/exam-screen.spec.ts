@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, setFrameSize, skipTour } from './support.ts'
+import { app, skipTour, setStageSize } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock } from './trainerMock.ts'
 
@@ -86,7 +86,7 @@ const start = async (
   await bubble.getByRole('button', { name: 'Cerrar' }).first().click()
   await skipTour(page)
   await enterFromCard(page)
-  await setFrameSize(page, size[0], size[1])
+  await setStageSize(page, size[0], size[1])
   await click(page, 'Empezar la evaluación')
   await click(page, 'Empezar')
   await expect(dialog(page).getByRole('timer')).toBeVisible()

@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, routeProvider, setFrameSize } from './support.ts'
+import { app, routeProvider, setFrameSize, setStageSize } from './support.ts'
 import { stubMedia } from './audioStub.ts'
 
 // The welcome flow drawn as a scene: the path is the only way forward, the route
@@ -56,9 +56,9 @@ const open = async (
     `${current.split('?')[0]}?mockWelcomeJson=${encodeURIComponent(JSON.stringify(flow))}`
   )
   await page.getByRole('button', { name: '(Re)load app' }).click()
-  await setFrameSize(page, width, height)
   await app(page).getByRole('button', { name: /^1/ }).first().click()
   await dialog(page).waitFor()
+  await setStageSize(page, width, height)
 }
 
 const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Bienvenida', exact: true })

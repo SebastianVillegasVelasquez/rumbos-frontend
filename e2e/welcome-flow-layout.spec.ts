@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, routeProvider, setFrameSize } from './support.ts'
+import { app, routeProvider, setStageSize } from './support.ts'
 import { giveMapsMusic, stubMedia } from './audioStub.ts'
 
 // Layout robustness of the welcome flow: at the windows a course gives it and at
@@ -85,12 +85,12 @@ const open = async (page: Page, context: BrowserContext, size: readonly number[]
     `${current.split('?')[0]}?mockWelcomeJson=${encodeURIComponent(JSON.stringify(flow))}`
   )
   await page.getByRole('button', { name: '(Re)load app' }).click()
-  await setFrameSize(page, size[0], size[1])
   const level = app(page).getByRole('button', { name: /^1/ }).first()
   await level.waitFor({ timeout: 8000 })
   await giveMapsMusic(page)
   await level.click()
   await app(page).getByRole('dialog', { name: 'Bienvenida', exact: true }).waitFor()
+  await setStageSize(page, size[0], size[1])
   // Larger text: the browser's text zoom scales the root font size.
   if (zoom !== 1)
     await app(page)
