@@ -277,3 +277,18 @@ test('reduced motion: the same way in and back, without the flights', async ({ p
   await win.getByRole('button', { name: 'Guardar en mi maleta' }).click({ timeout: 15_000 })
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 })
+
+test('a server that cannot say which badges were seen raises no alarm', async ({
+  page,
+  context,
+}) => {
+  await context.route(/\/trainer\/closing\/suitcase/, (route) => route.fulfill({ status: 502 }))
+  await visit(page)
+  const failed = page.waitForResponse(/\/trainer\/closing\/suitcase/)
+  await next(page).click()
+  await failed
+  // Past the retry of the query.
+  await page.waitForTimeout(3_000)
+  await expect(app(page).getByText('El servidor tuvo un problema')).toHaveCount(0)
+  await expect(app(page).getByRole('button', { name: 'Empezar' })).toBeVisible()
+})

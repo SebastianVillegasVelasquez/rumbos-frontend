@@ -19,6 +19,8 @@ export const useSuitcase = (persist: boolean): SuitcaseView => {
   const stored = useQuery({
     queryKey: SUITCASE_KEY,
     queryFn: suitcaseApi.list,
+    // What the student keeps stays on the screen without the server.
+    meta: { quiet: true },
     enabled: persist,
     retry: 1,
     staleTime: 60_000,
@@ -47,6 +49,8 @@ export const useStoredSuitcase = (enabled: boolean): ReadonlySet<string> => {
   const stored = useQuery({
     queryKey: SUITCASE_KEY,
     queryFn: suitcaseApi.list,
+    // What the student keeps stays on the screen without the server.
+    meta: { quiet: true },
     enabled,
     retry: 1,
     staleTime: 60_000,

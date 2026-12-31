@@ -19,6 +19,8 @@ export const EmbedErrorToasts = () => {
     const lastShown = new Map<string, number>()
     return queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== 'updated' || event.action.type !== 'error') return
+      // Asked in the background, and the app has its own way on without it.
+      if (event.query.meta?.quiet) return
       const error = event.action.error
       if (!(error instanceof ApiError)) return
       const kind = classifyFeatureError(error.status, error.detail.code)
