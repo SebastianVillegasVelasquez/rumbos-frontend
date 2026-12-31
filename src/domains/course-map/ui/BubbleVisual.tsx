@@ -20,10 +20,9 @@ import { resolveImageUrl } from '../../assets/index.ts'
 import type { ImageSkin, ImageSkinState, SkinPalette } from '../../../shared/model/skins.ts'
 import { sharedTicker } from '../../../fx/ticker.ts'
 import { useAnimationQuality } from '../../../fx/quality.ts'
+import { prefersReducedMotion } from '../../../fx/motion.ts'
 import { IDLE } from '../../../fx/constants.ts'
 import { labelOffset, NEXT_SCALE } from './viewport/fit.ts'
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const HOVER_SCALE = 1.12
 const GOLD = '#ffc425'

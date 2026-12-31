@@ -1,6 +1,7 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
+import { prefersReducedMotion, subscribeMotion } from '../../../fx/motion.ts'
 import { es } from '../../../i18n/es.ts'
 import type { CssVars, Locale3d, Point3D } from '../domain/protocol.ts'
 import { useHostTheme3d } from './themeVars.ts'
@@ -30,14 +31,14 @@ const prefersReducedMotionQuery = '(prefers-reduced-motion: reduce)'
 const subscribeReducedMotion = (notify: () => void) => {
   const query = window.matchMedia(prefersReducedMotionQuery)
   query.addEventListener('change', notify)
-  return () => query.removeEventListener('change', notify)
+  const stop = subscribeMotion(notify)
+  return () => {
+    query.removeEventListener('change', notify)
+    stop()
+  }
 }
 const useReducedMotion = () =>
-  useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(prefersReducedMotionQuery).matches,
-    () => false
-  )
+  useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false)
 
 // Our own page, same origin, loading only its own assets: scripts and
 // same-origin access are needed for exactly that. No top navigation, forms,

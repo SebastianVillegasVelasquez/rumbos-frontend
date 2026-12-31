@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react'
 import { QUALITY_AUTO_FRAME_BUDGET_MS, QUALITY_AUTO_SAMPLE_MS } from './constants.ts'
 import { dataSaverStore } from './dataSaverStore.ts'
+import { prefersReducedMotion, subscribeMotion } from './motion.ts'
 
 export type QualityTier = 'high' | 'medium' | 'low' | 'off'
 export type QualitySetting = 'auto' | QualityTier
@@ -12,9 +13,6 @@ const SETTINGS: QualitySetting[] = ['auto', ...TIERS]
 // "high" and "medium" become "low"; "low" and "off" stay.
 const capAtLow = (tier: QualityTier): QualityTier =>
   TIERS.indexOf(tier) < TIERS.indexOf('low') ? 'low' : tier
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Single source of truth for animation quality across the whole fx engine:
 // a user setting (persisted per-viewer in localStorage) plus an "auto" mode
@@ -40,6 +38,8 @@ class QualityStore {
     }
     // Turning the data saver on or off changes the effective tier.
     dataSaverStore.subscribe(() => this.emit())
+    // So does pausing the animations.
+    subscribeMotion(() => this.emit())
   }
 
   getTier(): QualityTier {
