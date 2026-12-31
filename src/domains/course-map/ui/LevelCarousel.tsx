@@ -5,6 +5,7 @@ import { Card, Badge } from '../../../components/ui/Card.tsx'
 import { ProgressBar, EmptyState } from '../../../components/ui/Skeleton.tsx'
 import { Button, IconButton } from '../../../components/ui/Button.tsx'
 import { DropdownMenu } from '../../../components/ui/DropdownMenu.tsx'
+import { prefersReducedMotion } from '../../../fx/motion.ts'
 import { resolveThumbUrl } from '../../assets/index.ts'
 import { es } from '../../../i18n/es.ts'
 import type { PublicationBadge } from '../../../shared/model/publications.ts'
@@ -31,9 +32,6 @@ const badgeFor = (map: LevelItem): { label: string; tone: BadgeTone } => {
     return { label: es.levels.badge.completed, tone: 'leaf' }
   return { label: es.levels.badge.inProgress, tone: 'teal' }
 }
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface LevelCarouselProps {
   levels: LevelItem[]

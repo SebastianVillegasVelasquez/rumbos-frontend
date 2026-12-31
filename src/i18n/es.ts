@@ -466,6 +466,8 @@ export const es = {
     dataSaverHint: 'Usa menos datos: menos animaciones, sin 3D automático ni música precargada.',
     dataSaverAuto: 'Se activó solo por tu conexión.',
     backToAuto: 'Volver a automático',
+    pauseMotion: 'Pausar animaciones',
+    pauseMotionHint: 'El mapa y las pantallas se quedan quietos.',
     showWelcome: 'Ver bienvenida',
   },
   // The welcome curtain students see when they enter a map.

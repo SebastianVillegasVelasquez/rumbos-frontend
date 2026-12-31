@@ -1,5 +1,7 @@
+import { prefersReducedMotion } from './motion.ts'
+
 // Celebration effects drawn over the page. They stand still for whoever asked for less motion.
-export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const calm = prefersReducedMotion
 
 const COLORS = ['#ffc425', '#b5432f', '#1f6b4f', '#3b4592', '#ffffff']
 const STAR = 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)'

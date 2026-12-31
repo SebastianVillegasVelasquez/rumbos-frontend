@@ -1,0 +1,13 @@
+/* "Pausar animaciones" in the settings: what the stylesheets move ends at once, like with the
+   system's reduced motion. An entrance still reaches its last frame, and a loading mark keeps
+   turning, or it would look stuck. */
+:root[data-motion='paused'] *:not(.animate-spin, .stop-saving i),
+:root[data-motion='paused'] *::before,
+:root[data-motion='paused'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}

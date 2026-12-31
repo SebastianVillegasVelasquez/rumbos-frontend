@@ -11,6 +11,7 @@ import {
   type Camera,
   type KeepClear,
 } from './math.ts'
+import { prefersReducedMotion, subscribeMotion } from '../../../../fx/motion.ts'
 import { sharedTicker } from '../../../../fx/ticker.ts'
 
 const SMOOTH_MS = 120
@@ -139,8 +140,11 @@ export function useViewportController(options: ViewportOptions = {}) {
   }
 
   useEffect(() => {
-    reducedMotionRef.current =
-      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const read = () => {
+      reducedMotionRef.current = prefersReducedMotion()
+    }
+    read()
+    return subscribeMotion(read)
   }, [])
 
   const unsubscribeRef = useRef<(() => void) | null>(null)

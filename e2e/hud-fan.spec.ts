@@ -96,8 +96,8 @@ for (const [name, size] of sizes) {
       await expect(quests).toHaveCount(0)
       await expect(menu.getByRole('button', { name: 'Volver al menú' })).toBeFocused()
       await page.screenshot({ path: `test-results/hud-settings-${name}.png` })
-      await menu.getByRole('switch').click()
-      await expect(menu.getByRole('switch')).toBeChecked()
+      await menu.getByRole('switch', { name: 'Ahorro de datos' }).click()
+      await expect(menu.getByRole('switch', { name: 'Ahorro de datos' })).toBeChecked()
       // Back to the entry it came from; Escape does the same, one step at a time.
       await menu.getByRole('button', { name: 'Volver al menú' }).click()
       await expect(settings).toBeFocused()

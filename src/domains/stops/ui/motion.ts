@@ -1,6 +1,7 @@
+import { prefersReducedMotion } from '../../../fx/motion.ts'
 import type { Point } from './types.ts'
 
-export const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const isCalm = prefersReducedMotion
 
 export const middleOf = (element: Element): Point & { width: number } => {
   const box = element.getBoundingClientRect()
