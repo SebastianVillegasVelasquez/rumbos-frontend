@@ -2,12 +2,14 @@
 // picker. Uploaded images live in the asset library instead; this list is only
 // for demos.
 //
-// NOTE: the provenance of "default.avif" is unverified — it was already in the
+// NOTE: the provenance of the default background is unverified — it was already in the
 // repo before this sprint. Do not add further third-party/commercial game
 // art here; production backgrounds must be original work or properly
 // licensed before this registry grows.
 
-import defaultBackground from './default.avif'
+import { DEFAULT_BACKGROUND_URL } from './defaultUrl.ts'
+
+export { DEFAULT_BACKGROUND_URL }
 
 export interface BackgroundOption {
   id: string
@@ -16,10 +18,8 @@ export interface BackgroundOption {
 }
 
 export const backgroundOptions: BackgroundOption[] = [
-  { id: 'default', label: 'Paisaje por defecto', url: defaultBackground },
+  { id: 'default', label: 'Paisaje por defecto', url: DEFAULT_BACKGROUND_URL },
 ]
-
-export const DEFAULT_BACKGROUND_URL = backgroundOptions[0].url
 
 // Bundled art has unverified provenance, so it must not be pickable in a
 // production build. VITE_SHOW_BUNDLED_BACKGROUNDS=true|false overrides the
