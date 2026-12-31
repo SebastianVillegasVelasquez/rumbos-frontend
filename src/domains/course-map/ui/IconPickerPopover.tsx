@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ExternalLink, Pencil, Trash2, TriangleAlert } from 'lucide-react'
+import { ExternalLink, Medal, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { ICON_DATA_URIS_LIGHT, ICON_KEYS, ICON_LABELS, type IconKey } from '../domain/icons.ts'
 import type { BubbleStatus } from '../../../shared/model/bubbles.ts'
@@ -34,8 +34,8 @@ interface IconPickerPopoverProps {
   onConfigureCompletion?: () => void
   // A content bubble: edited here, and no Moodle completion or status to set.
   onEditContent?: () => void
-  lessonText?: string | null
-  onLessonTextChange?: (text: string | null) => void
+  // The stop's texts and badge are written in a dialog of their own.
+  onEditTexts?: () => void
 }
 
 const STATUS_OPTIONS: { value: BubbleStatus; label: string }[] = [
@@ -65,8 +65,7 @@ export const IconPickerPopover = ({
   untracked = false,
   onConfigureCompletion,
   onEditContent,
-  lessonText,
-  onLessonTextChange,
+  onEditTexts,
 }: IconPickerPopoverProps) => {
   const embed = useEmbed()
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -111,23 +110,11 @@ export const IconPickerPopover = ({
           {es.content.editor.edit}
         </Button>
       )}
-      {onLessonTextChange && !onEditContent && (
-        <label className="block space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">
-            {es.suitcase.lessonLabel}
-          </span>
-          <textarea
-            defaultValue={lessonText ?? ''}
-            maxLength={600}
-            rows={3}
-            // Saved on leaving the field, so typing does not send a write per key.
-            onBlur={(e) => {
-              const next = e.target.value.trim() || null
-              if (next !== (lessonText ?? null)) onLessonTextChange(next)
-            }}
-            className="border-soft w-full rounded-md bg-surface p-2 text-sm text-ink"
-          />
-        </label>
+      {onEditTexts && !onEditContent && (
+        <Button variant="secondary" dense size="sm" className="w-full" onClick={onEditTexts}>
+          <Medal size={16} strokeWidth={2.5} aria-hidden />
+          {es.stops.texts.open}
+        </Button>
       )}
       {untracked && !onEditContent && (
         <div className="border-hair space-y-1 rounded-md bg-sun-tint p-2">

@@ -16,6 +16,7 @@ export const useCelebrations = ({
   view,
   tier,
   celebrate,
+  holdCelebration = false,
   designSize,
   resetView,
 }: {
@@ -23,7 +24,7 @@ export const useCelebrations = ({
   tier: ReturnType<typeof useAnimationQuality>['tier']
   designSize: DesignSize
   resetView: () => void
-} & Pick<MapCanvasProps, 'bubbles' | 'getAvailability' | 'celebrate'>) => {
+} & Pick<MapCanvasProps, 'bubbles' | 'getAvailability' | 'celebrate' | 'holdCelebration'>) => {
   const [showLevelComplete, setShowLevelComplete] = useState(false)
   const burstLayerRef = useRef<Konva.Layer>(null)
   const wasAllCompleteRef = useRef<boolean | null>(null)
@@ -35,9 +36,9 @@ export const useCelebrations = ({
   // and shows a brief banner plus a one-shot particle burst sized by
   // quality tier.
   useEffect(() => {
-    // Nothing starts under a host overlay; on close this runs again and the
-    // transition is seen as live (the ref still holds the earlier value).
-    if (overlayOpen || bubbles.length === 0) return
+    // Nothing starts under a host overlay or over a stop's badge; afterwards this runs
+    // again and the transition is seen as live (the ref still holds the earlier value).
+    if (overlayOpen || holdCelebration || bubbles.length === 0) return
     const allComplete = progressCounts(
       bubbles,
       (bubble) => getAvailability?.(bubble),
@@ -90,7 +91,7 @@ export const useCelebrations = ({
 
     return () => window.clearTimeout(hideTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bubbles, tier, overlayOpen])
+  }, [bubbles, tier, overlayOpen, holdCelebration])
 
   // A burst at each stop just completed, once the activity popup is gone.
   const celebratedRef = useRef(0)

@@ -1,6 +1,6 @@
 // Mirrors the backend's camelCase JSON (app/schemas in rumbos-backend).
 import type { AudioInfo } from './audio.ts'
-import type { BubbleIcon, BubbleStatus } from './bubbles.ts'
+import type { BubbleIcon, BubbleStatus, StopCard } from './bubbles.ts'
 import type { BubbleKind, Content } from './content.ts'
 import type { MapSettings } from './maps.ts'
 import type { SkinConfig, SkinRule } from './skins.ts'
@@ -54,6 +54,7 @@ export interface PublishedBubble {
   // Always live, not part of a publication.
   status: BubbleStatus
   lessonText?: string | null
+  stop?: StopCard | null
 }
 
 export interface PublishedMapRead {

@@ -78,6 +78,7 @@ import { useAudioTrack } from './level/useAudioTrack.ts'
 import { useTrainerEntry } from './level/useTrainerEntry.ts'
 import { useJourney } from './level/useJourney.ts'
 import { useHeat } from './level/useHeat.ts'
+import { useStops } from './level/useStops.ts'
 import { AppearanceSection } from './level/AppearanceSection.tsx'
 import { MapArea } from './level/MapArea.tsx'
 import { Map3DArea } from './level/Map3DArea.tsx'
@@ -189,8 +190,6 @@ export function AppShell() {
       : null
   )
   const handleResumeHandled = useCallback(() => setResumeLevelId(null), [])
-  // Continuar's first tap shows the activity; the second opens it.
-  const [armedBubbleId, setArmedBubbleId] = useState<string | null>(null)
   const showPublished = viewMode === 'published'
 
   const changeMapView = (next: MapViewKind) => {
@@ -263,21 +262,20 @@ export function AppShell() {
   // it says so, and opening for real is a choice that says what it records.
   const [previewedActivity, setPreviewedActivity] = useState<Activity | null>(null)
   if (previewedActivity && exitPreview === null) setPreviewedActivity(null)
+  const openStop = (activity: Activity) =>
+    embed && exitPreview !== null ? setPreviewedActivity(activity) : openActivity(activity)
   const handleBubbleClick = (bubble: Bubble) => {
     if (isContentBubble(bubble)) {
       content.openContent(bubble)
       return
     }
-    const resolved = resolvedByBubbleId.get(bubble.id)
-    const activity =
-      resolved?.activity ?? activities.find((a) => a.activityId === bubble.activityId)
-    if (!activity) return
-    if (embed && exitPreview !== null) setPreviewedActivity(activity)
-    else openActivity(activity)
+    stops.enter(bubble)
   }
   const getUnavailableReason = (bubble: Bubble) =>
     unavailableReason(bubble, moodle, resolvedByBubbleId.get(bubble.id), Boolean(embed))
 
+  // The activity of the stop being visited, for what must not talk over it.
+  const visitingRef = useRef<number | null>(null)
   const completion = useCompletion({
     level,
     courseMapId,
@@ -285,6 +283,7 @@ export function AppShell() {
     isEditor,
     simulating,
     simCompleted,
+    visiting: (cmid) => visitingRef.current === cmid,
   })
   const { getAvailabilityForBubble, progress, mapMode, configureCompletion } = completion
   const questGroups = buildQuestEntries({
@@ -328,6 +327,29 @@ export function AppShell() {
     trainerOpen: trainer.trainerOpen,
     progress,
   })
+  const stops = useStops({
+    level,
+    embed,
+    live: embed !== null && immersive && exitPreview === null && !simulating,
+    free:
+      !welcomeState.open &&
+      !journey.stageTaken &&
+      !journey.journeyBlocked &&
+      shownContentBubble === null,
+    previewing: embed !== null && exitPreview !== null,
+    controlsRef: mapControlsRef,
+    getAvailability: getAvailabilityForBubble,
+    onOpen: openStop,
+    onNext: () => {
+      if (!nextTarget) return
+      quests.setActiveQuestBubbleId(nextTarget.id)
+      setFocusBubbleId(nextTarget.id)
+    },
+  })
+  const visitedId = stops.current?.visit.bubbleId
+  useEffect(() => {
+    visitingRef.current = bubbles.find((bubble) => bubble.id === visitedId)?.activityId ?? null
+  })
   const continueAction = continueActionOf({
     allComplete: progress.allComplete,
     openFarewell: journey.openFarewell,
@@ -337,17 +359,11 @@ export function AppShell() {
         ? {
             name: nextTargetName,
             open: () => {
-              setArmedBubbleId(null)
-              handleBubbleClick(nextTarget)
-            },
-            show: () => {
               quests.setActiveQuestBubbleId(nextTarget.id)
-              setFocusBubbleId(nextTarget.id)
-              setArmedBubbleId(nextTarget.id)
+              handleBubbleClick(nextTarget)
             },
           }
         : null,
-    armed: nextTarget !== null && armedBubbleId === nextTarget.id,
   })
   const { savedView, resumeViewRef } = useSavedView(renderable, immersive)
   // 3D is for students and the editor's preview; editing stays on the 2D map.
@@ -462,6 +478,12 @@ export function AppShell() {
       guardCompact={layout?.guardCompact}
       progress={progress}
       celebrate={completion.celebrate}
+      holdCelebration={stops.current !== null}
+      onOpenKeepsakes={
+        journey.studentJourney && journey.bag.length > 0
+          ? () => journey.setSuitcaseOpen(true)
+          : undefined
+      }
       controlsRef={mapControlsRef}
       configureCompletion={configureCompletion}
       heat={heat.heatOn ? (heat.heatOverlay ?? undefined) : undefined}
@@ -522,6 +544,7 @@ export function AppShell() {
           simulation={simulation}
           journey={journey}
           contentOpen={Boolean(shownContentBubble)}
+          stops={stops}
           previewedActivity={previewedActivity}
           setPreviewedActivity={setPreviewedActivity}
           openActivity={openActivity}

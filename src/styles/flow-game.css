@@ -378,18 +378,47 @@ button.case-thing:focus-visible {
   filter: brightness(0) invert(0.75);
   animation: none;
 }
+/* The place of a badge keeps its number legible. */
+.is-missing .case-slot {
+  opacity: 1;
+  filter: none;
+}
 .is-missing span {
   opacity: 0.8;
 }
-.case-note {
+/* One badge in place of all of them, with what it taught. */
+.case-large {
   position: relative;
-  width: min(36rem, 100%);
-  margin: 0 auto;
-  border-radius: 16px;
-  background: #fffdf8;
-  padding: 12px 16px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.case-large h3 {
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.case-badge {
+  width: min(11rem, 34vh);
+  filter: drop-shadow(0 12px 10px #0006);
+  animation: case-turn 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes case-turn {
+  from {
+    transform: perspective(900px) scale(0.3) rotateY(180deg);
+  }
+}
+.case-know {
+  width: min(32rem, 100%);
+  border-radius: 14px;
+  background: #fff0c4;
+  padding: 10px 16px;
   color: #12284a;
-  font-size: 0.9375rem;
   white-space: pre-line;
 }
 .case-trunk {
@@ -563,6 +592,7 @@ button.case-thing:focus-visible {
   .case-sticker,
   .case-item,
   .case-art,
+  .case-badge,
   .keep {
     animation: none !important;
   }

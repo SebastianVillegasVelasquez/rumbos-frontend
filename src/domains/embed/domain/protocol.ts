@@ -41,6 +41,9 @@ export interface HostActivity {
   // Contract v5.17: the user completed the same shared activity in another course. Absent
   // otherwise, and always from a host that predates it.
   completedElsewhere?: true
+  // Contract v5.19: the user has been in it and has not completed it. Absent otherwise, and
+  // always from a host that predates it.
+  started?: true
 }
 
 // The contract also carries a `url` per activity. It is deliberately dropped
@@ -646,6 +649,7 @@ const parseActivity = (value: unknown): HostActivity | null => {
     availabilityInfo: info,
     completion: value.completion as HostCompletion,
     ...(value.completedElsewhere === true && { completedElsewhere: true }),
+    ...(value.started === true && { started: true }),
   }
 }
 

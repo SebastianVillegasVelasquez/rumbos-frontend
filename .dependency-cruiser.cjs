@@ -10,6 +10,7 @@ const DOMAINS = [
   'content',
   'theme',
   'course-map',
+  'stops',
   'view3d',
   'tour',
   'quests',

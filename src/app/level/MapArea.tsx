@@ -36,6 +36,8 @@ export const MapArea = ({
   guardCompact,
   progress,
   celebrate,
+  holdCelebration,
+  onOpenKeepsakes,
   controlsRef,
   configureCompletion,
   heat,
@@ -69,7 +71,13 @@ export const MapArea = ({
   onHome: () => void
 } & Pick<
   ComponentProps<typeof LazyMapCanvas>,
-  'celebrate' | 'getUnavailableReason' | 'getAvailability' | 'focusBubbleId' | 'onFocusHandled'
+  | 'celebrate'
+  | 'holdCelebration'
+  | 'onOpenKeepsakes'
+  | 'getUnavailableReason'
+  | 'getAvailability'
+  | 'focusBubbleId'
+  | 'onFocusHandled'
 >) => {
   const { mapQuery, renderable, bubbles, siblingLevels, theme, themedSkins, getModname } = level
   const immersive = !isEditor
@@ -142,6 +150,8 @@ export const MapArea = ({
         editable={isEditor}
         studentMap={!isEditor}
         celebrate={celebrate}
+        holdCelebration={holdCelebration}
+        onOpenKeepsakes={onOpenKeepsakes}
         touchGuard={Boolean(embed)}
         controlsRef={controlsRef}
         onConfigureCompletion={

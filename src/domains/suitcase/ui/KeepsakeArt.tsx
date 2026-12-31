@@ -5,6 +5,8 @@ const INK = '#12284a'
 
 // Each keepsake as the thing it is: a film, a document, a cassette, a diploma…
 const ART: Record<KeepsakeKind, ReactNode> = {
+  // Drawn by BadgeArt, with the look of its stop.
+  badge: null,
   video: (
     <>
       <rect x="10" y="36" width="76" height="48" rx="8" fill="#3b4592" />
@@ -102,15 +104,6 @@ const ART: Record<KeepsakeKind, ReactNode> = {
       <path d="M10 18h76v46H50L34 82V64H10Z" fill="#3f8a8c" />
       <path d="M40 34c0-10 17-10 17 0 0 7-9 6-9 13" fill="none" stroke="#fff" strokeWidth="6" />
       <circle cx="48" cy="56" r="3.5" fill="#fff" />
-    </>
-  ),
-  lesson: (
-    <>
-      <rect x="20" y="8" width="58" height="80" rx="7" fill="#3f8a8c" />
-      <rect x="20" y="8" width="13" height="80" rx="6" fill="#256466" />
-      <rect x="42" y="22" width="27" height="20" rx="4" fill="#fff" />
-      <path d="M48 32h15" stroke={INK} strokeWidth="4" />
-      <path d="M62 60v34l-6-6-6 6V60Z" fill="#ffc425" />
     </>
   ),
 }
