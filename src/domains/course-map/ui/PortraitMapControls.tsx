@@ -47,7 +47,7 @@ export const PortraitMapControls = ({ showsWholeMap, onToggle }: PortraitMapCont
       {hint && (
         <div
           role="status"
-          className="border-strong absolute bottom-20 left-2 right-16 z-10 mx-auto flex max-w-sm items-center gap-2 rounded-md bg-surface py-1 pl-3 pr-1 text-sm font-semibold text-ink shadow-md"
+          className="border-strong absolute bottom-36 left-2 right-16 z-10 mx-auto flex max-w-sm items-center gap-2 rounded-md bg-surface py-1 pl-3 pr-1 text-sm font-semibold text-ink shadow-md"
         >
           <Smartphone size={20} className="shrink-0 rotate-90" aria-hidden />
           <span className="flex-1">{es.canvas.rotateHint}</span>

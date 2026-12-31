@@ -22,6 +22,7 @@ export const useCompletion = ({
   isEditor,
   simulating,
   simCompleted,
+  visiting,
 }: {
   level: Level
   courseMapId: string | null
@@ -29,6 +30,7 @@ export const useCompletion = ({
   isEditor: boolean
   simulating: boolean
   simCompleted: boolean
+  visiting: (cmid: number) => boolean
 }) => {
   // Content is information: always there, whatever Moodle says.
   const getAvailabilityForBubble = (bubble: Bubble) =>
@@ -45,6 +47,7 @@ export const useCompletion = ({
     nameOf: (bubble) => resolvedByBubbleId.get(bubble.id)?.activity?.name ?? null,
     // A simulation's made-up completions are nothing to tell anyone about.
     enabled: !isEditor && !simulating,
+    visiting,
   })
   const progress = progressCounts(
     bubbles,

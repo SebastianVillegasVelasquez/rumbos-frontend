@@ -7,19 +7,15 @@ const calls: string[] = []
 const target = {
   name: 'Lección 1',
   open: () => void calls.push('open'),
-  show: () => void calls.push('show'),
 }
-const pending = { allComplete: false, openNextLevel: null, target, armed: false }
+const pending = { allComplete: false, openNextLevel: null, target }
 
-it('shows the next activity first and opens it on the second tap', () => {
-  const first = continueActionOf(pending)
-  const second = continueActionOf({ ...pending, armed: true })
-  assert.ok(first.kind === 'continue' && second.kind === 'continue')
-  assert.equal(first.label, es.hud.continue('Lección 1'))
-  assert.equal(second.label, es.hud.open('Lección 1'))
-  first.onClick()
-  second.onClick()
-  assert.deepEqual(calls, ['show', 'open'])
+it('takes the student to the next activity', () => {
+  const action = continueActionOf(pending)
+  assert.ok(action.kind === 'continue')
+  assert.equal(action.label, es.hud.continue('Lección 1'))
+  action.onClick()
+  assert.deepEqual(calls, ['open'])
 })
 
 it('offers the next level once everything is complete, or says it is done', () => {

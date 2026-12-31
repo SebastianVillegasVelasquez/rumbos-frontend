@@ -434,7 +434,17 @@ const SCENES: Scene3d[] = [{ id: 'region-encuentros', zoneCount: 9 }]
 
 type SnapshotBubble = Pick<
   PublishedBubble,
-  'id' | 'activityId' | 'x' | 'y' | 'icon' | 'skinId' | 'sequence' | 'kind' | 'content'
+  | 'id'
+  | 'activityId'
+  | 'x'
+  | 'y'
+  | 'icon'
+  | 'skinId'
+  | 'sequence'
+  | 'kind'
+  | 'content'
+  | 'lessonText'
+  | 'stop'
 >
 
 // The publishable content of a map. Hashing this is what defines "the draft
@@ -481,6 +491,10 @@ interface MockMap {
   updatedAt: string
 }
 
+// ?mockStopsJson=<url-encoded { [cmid]: { icon?, lessonText?, stop? } }>: what the author wrote.
+const mockStopTexts = (): Record<number, Partial<Bubble>> =>
+  JSON.parse(queryParam('mockStopsJson') ?? '{}')
+
 const seedBubble = (
   courseMapId: string,
   timestamp: string,
@@ -499,6 +513,7 @@ const seedBubble = (
   version: 1,
   createdAt: timestamp,
   updatedAt: timestamp,
+  ...mockStopTexts()[spec.activityId],
 })
 
 const seedMap = (
@@ -854,7 +869,7 @@ const draftSnapshot = (map: MockMap): Snapshot => ({
   ),
   bubbles: [...map.bubbles]
     .sort((a, b) => a.sequence - b.sequence || a.id.localeCompare(b.id))
-    .map(({ id, kind, activityId, content, x, y, icon, skinId, sequence }) => ({
+    .map(({ id, kind, activityId, content, x, y, icon, skinId, sequence, lessonText, stop }) => ({
       id,
       activityId,
       x,
@@ -865,6 +880,8 @@ const draftSnapshot = (map: MockMap): Snapshot => ({
       // Only content bubbles carry them, so activity-only snapshots keep
       // hashing exactly as before.
       ...(kind === 'content' ? { kind, content } : {}),
+      ...(lessonText ? { lessonText } : {}),
+      ...(stop ? { stop } : {}),
     })),
   ...(map.view3d ? { view3d: canonicalView3d(map.view3d) } : {}),
 })
@@ -1012,6 +1029,8 @@ const loadSnapshotIntoDraft = (map: MockMap, snapshot: Snapshot): DraftReplaceRe
       courseMapId: map.id,
       activityId: saved.activityId,
       ...(saved.kind === 'content' ? { kind: saved.kind, content: saved.content } : {}),
+      lessonText: saved.lessonText,
+      stop: saved.stop,
       x: saved.x,
       y: saved.y,
       icon: saved.icon,

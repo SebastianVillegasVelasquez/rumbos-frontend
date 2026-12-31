@@ -1,8 +1,10 @@
-import { useState, type ElementType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { Button } from '../../../components/ui/Button.tsx'
 import { es } from '../../../i18n/es.ts'
 import { confettiRain } from '../../../fx/confetti.ts'
 import type { Keepsake } from '../domain/keepsake.ts'
+import { BadgeArt } from './BadgeArt.tsx'
 import { KeepsakeArt } from './KeepsakeArt.tsx'
 import { SuitcaseArt } from './SuitcaseArt.tsx'
 
@@ -16,6 +18,19 @@ const STARS = Array.from({ length: 30 }, (_, i) => ({
 // How far each object hangs from its row, so they read as afloat and not as a grid. The rows
 // leave that room, so nothing overlaps.
 const LIFTS = [0, 18, 6, 24, 10]
+// They come out one after another, but a long road does not make anyone wait for its last ones.
+const LAST_DELAYED = 14
+
+const Art = ({ item }: { item: Keepsake }) =>
+  item.badge ? (
+    <BadgeArt
+      badge={item.badge}
+      won={item.kept}
+      className={item.kept ? 'case-art' : 'case-art case-slot'}
+    />
+  ) : (
+    <KeepsakeArt kind={item.kind} />
+  )
 
 interface SuitcaseSceneProps {
   title: string
@@ -23,7 +38,7 @@ interface SuitcaseSceneProps {
   // What is said while nothing has been kept.
   empty: string
   items: readonly Keepsake[]
-  // A keepsake without a note was touched; absent: those are only looked at.
+  // Something other than a badge was touched; absent: those are only looked at.
   onPick?: (key: string) => void
   onClose: () => void
   // The way on, under the suitcase.
@@ -44,14 +59,26 @@ const SuitcaseScene = ({
   heading: Heading = 'h2',
 }: SuitcaseSceneProps) => {
   const [shut, setShut] = useState(false)
-  const [noted, setNoted] = useState<string | null>(null)
+  // The badge being looked at, in place of all the rest.
+  const [shown, setShown] = useState<string | null>(null)
+  const lastShown = useRef<string | null>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
   const total = items.length
   const count = items.filter((item) => item.kept).length
   const full = total > 0 && count === total
   const share = total > 0 ? (count / total) * 100 : 0
-  const note = items.find((item) => item.key === noted && item.kept)
-  const touch = (item: Keepsake) =>
-    item.note === undefined ? onPick?.(item.key) : setNoted(noted === item.key ? null : item.key)
+  const large = shut ? undefined : items.find((item) => item.key === shown && item.kept)
+  const touch = (item: Keepsake) => (item.badge ? setShown(item.key) : onPick?.(item.key))
+  // The focus goes with the badge, and comes back to it.
+  useEffect(() => {
+    if (shown !== null) backRef.current?.focus({ preventScroll: true })
+    else if (lastShown.current !== null)
+      listRef.current
+        ?.querySelector<HTMLElement>(`[data-key="${lastShown.current}"]`)
+        ?.focus({ preventScroll: true })
+    lastShown.current = shown
+  }, [shown])
   return (
     <div className="case-stage">
       {STARS.map((star, i) => (
@@ -94,46 +121,62 @@ const SuitcaseScene = ({
           </button>
         </div>
       </header>
-      <ul className={`case-sky ${shut ? 'is-packed' : ''}`} inert={shut}>
+      {large?.badge && (
+        <div className="case-large">
+          <BadgeArt badge={large.badge} className="case-badge" />
+          <h3>{large.title}</h3>
+          {large.badge.lesson && (
+            <p className="case-know">
+              <b>{es.suitcase.know}:</b> {large.badge.lesson}
+            </p>
+          )}
+          <p className="text-sm opacity-85">
+            {es.suitcase.stop(large.badge.order, large.badge.stop)}
+          </p>
+          <Button ref={backRef} variant="secondary" onClick={() => setShown(null)}>
+            {es.suitcase.all}
+          </Button>
+        </div>
+      )}
+      <ul
+        ref={listRef}
+        hidden={large !== undefined}
+        className={`case-sky ${shut ? 'is-packed' : ''}`}
+        inert={shut}
+      >
         {items.map((item, i) => (
           <li
             key={item.key}
             className={`case-item ${item.kept ? '' : 'is-missing'}`}
             style={{
               marginTop: LIFTS[i % LIFTS.length],
-              animationDelay: `${0.15 + i * 0.12}s`,
+              animationDelay: `${0.15 + Math.min(i, LAST_DELAYED) * 0.12}s`,
             }}
           >
             {!item.kept ? (
               <div className="case-thing">
-                <KeepsakeArt kind={item.kind} />
+                <Art item={item} />
                 <span>{es.suitcase.missing}</span>
               </div>
-            ) : item.note !== undefined || onPick ? (
+            ) : item.badge || onPick ? (
               <button
                 type="button"
                 className="case-thing"
-                aria-expanded={item.note === undefined ? undefined : noted === item.key}
+                data-key={item.key}
                 onClick={() => touch(item)}
               >
-                <KeepsakeArt kind={item.kind} />
+                <Art item={item} />
                 <span>{item.title}</span>
               </button>
             ) : (
               <div className="case-thing">
-                <KeepsakeArt kind={item.kind} />
+                <Art item={item} />
                 <span>{item.title}</span>
               </div>
             )}
           </li>
         ))}
       </ul>
-      {note && !shut && (
-        <div role="status" className="case-note">
-          <b>{note.title}</b>
-          <p>{note.note}</p>
-        </div>
-      )}
       {count === 0 && <p className="relative text-center text-sm font-bold">{empty}</p>}
       {full && (
         <p

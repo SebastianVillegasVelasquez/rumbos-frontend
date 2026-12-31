@@ -66,10 +66,22 @@ export const applyHostStatus = (
     const host = index.activities.get(bubble.activityId)
     const status = statusFor(host)
     const tracked = isTrackedFor(host)
-    if (status === bubble.status && (bubble.tracked !== false) === tracked) return bubble
-    const { tracked: _previous, ...rest } = bubble
-    void _previous
-    return tracked ? { ...rest, status } : { ...rest, status, tracked: false }
+    const started = host?.started === true
+    if (
+      status === bubble.status &&
+      (bubble.tracked !== false) === tracked &&
+      (bubble.started === true) === started
+    )
+      return bubble
+    const { tracked: _tracked, started: _started, ...rest } = bubble
+    void _tracked
+    void _started
+    return {
+      ...rest,
+      status,
+      ...(!tracked && { tracked: false }),
+      ...(started && { started }),
+    }
   })
 
 export interface Placement {

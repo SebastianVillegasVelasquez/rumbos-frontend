@@ -3994,6 +3994,28 @@
   },
   "components": {
     "schemas": {
+      "StopCard": {
+        "properties": {
+          "mission": {
+            "anyOf": [{ "type": "string", "maxLength": 240 }, { "type": "null" }],
+            "title": "Mission"
+          },
+          "minutes": {
+            "anyOf": [{ "type": "integer", "maximum": 600, "minimum": 1 }, { "type": "null" }],
+            "title": "Minutes"
+          },
+          "tip": {
+            "anyOf": [{ "type": "string", "maxLength": 140 }, { "type": "null" }],
+            "title": "Tip"
+          },
+          "badge": {
+            "anyOf": [{ "type": "string", "maxLength": 60 }, { "type": "null" }],
+            "title": "Badge"
+          }
+        },
+        "type": "object",
+        "title": "StopCard"
+      },
       "Ack": {
         "properties": {
           "label": {
@@ -5539,6 +5561,7 @@
       },
       "BubbleCreate": {
         "properties": {
+          "stop": { "anyOf": [{ "$ref": "#/components/schemas/StopCard" }, { "type": "null" }] },
           "kind": {
             "$ref": "#/components/schemas/BubbleKind",
             "default": "activity"
@@ -5653,6 +5676,7 @@
       },
       "BubbleRead": {
         "properties": {
+          "stop": { "anyOf": [{ "$ref": "#/components/schemas/StopCard" }, { "type": "null" }] },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -5790,6 +5814,7 @@
       },
       "BubbleUpdate": {
         "properties": {
+          "stop": { "anyOf": [{ "$ref": "#/components/schemas/StopCard" }, { "type": "null" }] },
           "x": {
             "anyOf": [
               {
@@ -7995,6 +8020,7 @@
       },
       "PublishedBubble": {
         "properties": {
+          "stop": { "anyOf": [{ "$ref": "#/components/schemas/StopCard" }, { "type": "null" }] },
           "id": {
             "type": "string",
             "format": "uuid",

@@ -45,7 +45,9 @@ const contentKey = (bubbleId: string, input: BubbleUpdate) =>
       ? `icon:${bubbleId}`
       : 'content' in input
         ? `content:${bubbleId}`
-        : `skin:${bubbleId}`
+        : 'stop' in input
+          ? `texts:${bubbleId}`
+          : `skin:${bubbleId}`
 
 // What a bubble looked like before the first of a run of collapsed edits, so a
 // failed write can put it back. Keyed like the queue's collapse key.

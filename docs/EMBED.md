@@ -337,6 +337,17 @@ App to host:
 The app never requests the microphone and does not track the tutor. (Naming follows the existing
 `rumbos:` prefix and `v: 1` rather than the bare `tutor.open` of the brief; see DECISIONS-trainer.md.)
 
+## Contract v5.19 (an activity already started, additive)
+
+An activity of the course state may carry `started: true`: the user has been in it and it is not
+complete yet. The entry of its stop then says "Continuar" instead of "Empezar". Without the field
+(an older plugin) every incomplete stop reads as new.
+
+The badge of a stop is never sent: it is the activity's `completion: complete`. The app celebrates
+it after `rumbos:host-overlay` closes only when a state says so; it asks once more if the first
+one does not. What it keeps in the backend is which badges were already shown
+(`stop:<cmid>` in `/trainer/closing/suitcase`).
+
 ## Contract v5.18 (the next level, additive)
 
 The last screen of the closing may take the student to the course of the next level.

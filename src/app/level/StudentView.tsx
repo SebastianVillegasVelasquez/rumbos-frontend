@@ -6,6 +6,8 @@ import {
   useHostBrujulaAvailable,
   useHostTutorAvailable,
 } from '../../domains/embed/index.ts'
+import { LazyStopVisitScreen } from '../../domains/stops/ui/index.ts'
+import { MAP_SUITCASE_ID } from '../../domains/suitcase/ui/index.ts'
 import { LazyBagDialog } from '../../domains/welcome/ui/index.ts'
 import {
   simAllDone,
@@ -25,6 +27,7 @@ import type { ExitPreview } from '../shell/viewMode.ts'
 import type { Journey } from './useJourney.ts'
 import type { Level } from './useLevel.ts'
 import type { Simulation } from './useSimulation.ts'
+import type { Stops } from './useStops.ts'
 import type { TrainerEntry } from './useTrainerEntry.ts'
 
 type StageProps = ComponentProps<typeof StudentStage>
@@ -42,6 +45,7 @@ export const StudentView = ({
   simulation,
   journey,
   contentOpen,
+  stops,
   previewedActivity,
   setPreviewedActivity,
   openActivity,
@@ -70,6 +74,7 @@ export const StudentView = ({
   journey: Journey
   // A content bubble is being read.
   contentOpen: boolean
+  stops: Stops
   previewedActivity: Activity | null
   setPreviewedActivity: (activity: Activity | null) => void
   openActivity: (activity: Activity) => void
@@ -115,6 +120,8 @@ export const StudentView = ({
     dismissRoute,
     openFarewell,
   } = journey
+  // A stop is being entered or left: the cards of the journey wait for the map.
+  const visiting = stops.current !== null
   const tutorAvailable = useHostTutorAvailable()
   const brujulaAvailable = useHostBrujulaAvailable()
   return (
@@ -129,7 +136,14 @@ export const StudentView = ({
         progress={progress}
         onOpenLevels={siblingLevels.length > 1 ? onHome : undefined}
         tourEligible={!exitPreview && !contentOpen && !stageTaken}
-        tourHidden={showClosingCard || showRouteCard || journeyBlocked || stageTaken || contentOpen}
+        tourHidden={
+          showClosingCard ||
+          showRouteCard ||
+          journeyBlocked ||
+          stageTaken ||
+          contentOpen ||
+          visiting
+        }
         tourMemory={{
           hostRemembers: getHostTour().remembers,
           hostDone: getHostTour().done,
@@ -158,14 +172,18 @@ export const StudentView = ({
             : null
         }
         farewell={openFarewell ? { onOpen: openFarewell } : null}
-        overlay={stageOverlay({
-          renderable,
-          trainer,
-          simulation,
-          journey,
-          exitPreview,
-          hostCourseName,
-        })}
+        overlay={
+          visiting
+            ? null
+            : stageOverlay({
+                renderable,
+                trainer,
+                simulation,
+                journey,
+                exitPreview,
+                hostCourseName,
+              })
+        }
         questsPanel={questsPanel}
         view={view}
         zoom={zoom}
@@ -180,6 +198,19 @@ export const StudentView = ({
       >
         {children}
       </StudentStage>
+      {stops.current && (
+        <LazyStopVisitScreen
+          {...stops.current}
+          cornerTaken={isFullscreen}
+          camera={stops.camera}
+          spotOf={stops.spotOf}
+          suitcaseId={MAP_SUITCASE_ID}
+          onStart={stops.onStart}
+          onOpen={stops.onOpen}
+          onClose={stops.onClose}
+          onWon={stops.onWon}
+        />
+      )}
       {simOffered && (
         <JourneySimulator
           state={sim}
@@ -194,7 +225,7 @@ export const StudentView = ({
           onExit={exitSimulation}
         />
       )}
-      {closingStatus && showClosingCard && (
+      {closingStatus && showClosingCard && !visiting && (
         <ClosingCard
           status={closingStatus}
           failure={
@@ -235,7 +266,7 @@ export const StudentView = ({
           setPreviewedActivity(null)
         }}
       />
-      {showRouteCard && (
+      {showRouteCard && !visiting && (
         <RouteCard text={routeInstructionsText(renderable.settings)} onDismiss={dismissRoute} />
       )}
     </>

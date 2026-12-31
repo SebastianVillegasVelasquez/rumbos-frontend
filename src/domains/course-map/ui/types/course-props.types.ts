@@ -54,6 +54,10 @@ export interface MapCanvasControls {
   zoomOut: () => void
   // Back to the map's own starting view (the editor's choice).
   resetToInitial: () => void
+  // Brings a stop near and leaves it at a place of the screen (fractions of it); `release` goes
+  // back to where the student had the map.
+  approach: (bubbleId: string, at: { x: number; y: number }, zoom: number) => void
+  release: () => void
 }
 
 export interface MapCanvasProps {
@@ -61,6 +65,10 @@ export interface MapCanvasProps {
   studentMap?: boolean
   // Activities just completed; a new `key` celebrates them once.
   celebrate?: { key: number; cmids: number[] } | null
+  // Something is being said about a stop: the level's own celebration waits for it.
+  holdCelebration?: boolean
+  // The keepsakes of the closing, offered from the map's suitcase once there are any.
+  onOpenKeepsakes?: () => void
   backgroundUrl: string
   bubbles: RenderableBubble[]
   editable: boolean

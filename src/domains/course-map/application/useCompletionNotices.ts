@@ -15,6 +15,8 @@ interface Options {
   // The activity's name, or null when the person must not be told it (hidden).
   nameOf: (bubble: RenderableBubble) => string | null
   enabled: boolean
+  // The stop being visited says it by itself, with its badge.
+  visiting?: (cmid: number) => boolean
   onCompleted?: (cmids: number[]) => void
 }
 
@@ -27,6 +29,7 @@ export const useCompletionNotices = ({
   bubbles,
   nameOf,
   enabled,
+  visiting,
   onCompleted,
 }: Options) => {
   const toast = useToast()
@@ -36,9 +39,11 @@ export const useCompletionNotices = ({
   })
   const nameRef = useRef(nameOf)
   const completedRef = useRef(onCompleted)
+  const visitingRef = useRef(visiting)
   useEffect(() => {
     nameRef.current = nameOf
     completedRef.current = onCompleted
+    visitingRef.current = visiting
   })
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export const useCompletionNotices = ({
     for (const cmid of done) {
       const bubble = bubbles.find((item) => item.activityId === cmid)
       const name = bubble ? nameRef.current(bubble) : null
-      if (!name) continue
+      if (!name || visitingRef.current?.(cmid)) continue
       const message = es.progress.completed(name)
       announce(message)
       // The announcement above already speaks; the toast is for the eyes.

@@ -1,7 +1,7 @@
 import type Konva from 'konva'
 import { useImage } from '../../../lib/useImage.ts'
 import BubbleVisual from './BubbleVisual.tsx'
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Stage, Layer, Image as KonvaImage } from '../../../lib/konva.ts'
 import {
   DEFAULT_DESIGN_HEIGHT,
@@ -20,6 +20,8 @@ import { HeatOverlay } from './HeatOverlay.tsx'
 import { IconPickerPopover } from './IconPickerPopover.tsx'
 import { defaultIconForModname, type IconKey, type RenderIconKey } from '../domain/icons.ts'
 import { isContentBubble } from '../../../shared/model/content.ts'
+import { badgeNameOf, badgeOf } from '../domain/badge.ts'
+import { countsTowardProgress } from '../domain/progress.ts'
 import { resolveSkin } from '../domain/resolveSkin.ts'
 import type { RenderableBubble as BubbleModel } from '../../../shared/model/bubbles.ts'
 import type { MapSettings } from '../../../shared/model/maps.ts'
@@ -52,6 +54,14 @@ import {
   useMapInput,
   ZOOM_STEP,
 } from './viewport/useMapInput.ts'
+
+// Only the editor writes: the student's map does not carry the form.
+const StopTextsDialog = lazy(() =>
+  import('./StopTextsDialog.tsx').then((module) => ({ default: module.StopTextsDialog }))
+)
+
+// How long the map takes to come near a stop, or to go back.
+const APPROACH_MS = 800
 
 const DEFAULT_PATH_SETTINGS: MapSettings['path'] = {
   visible: true,
@@ -99,6 +109,8 @@ export const MapCanvas = ({
   heat,
   studentMap = false,
   celebrate = null,
+  holdCelebration = false,
+  onOpenKeepsakes,
 }: MapCanvasProps) => {
   // Embedded on a touch screen the page keeps one-finger scrolling until the
   // person opts in to moving the map (see touchGuard).
@@ -114,6 +126,7 @@ export const MapCanvas = ({
   const [size, setSize] = useState({ width: 0, height: 0 })
   const background = useImage(backgroundUrl)
   const [iconPickerBubbleId, setIconPickerBubbleId] = useState<string | null>(null)
+  const [textsBubbleId, setTextsBubbleId] = useState<string | null>(null)
   const [hoveredBubbleId, setHoveredBubbleId] = useState<string | null>(null)
   // The heat map's details stay on the bubble that was tapped, for touch screens
   // that have no hover.
@@ -281,6 +294,7 @@ export const MapCanvas = ({
     view,
     tier,
     celebrate,
+    holdCelebration,
     designSize,
     resetView: () => controller.resetView(),
   })
@@ -408,7 +422,35 @@ export const MapCanvas = ({
     )
   }
 
+  // Where the student had the map before a stop was brought near.
+  const heldViewRef = useRef<ReturnType<typeof controller.getGoal> | null>(null)
   useImperativeHandle(controlsRef, () => ({
+    approach: (bubbleId, at, zoom) => {
+      const bubble = bubbles.find((item) => item.id === bubbleId)
+      if (!bubble) return
+      const goal = controller.getGoal()
+      heldViewRef.current ??= goal
+      const nearer = Math.min(Math.max(zoom, heldViewRef.current.zoomFactor), MAX_ZOOM)
+      const scaleThen = (goal.scale / goal.zoomFactor) * nearer
+      const stop = toDesignSpace({ x: bubble.x, y: bubble.y }, designSize)
+      controller.flyTo(
+        stop.x + ((0.5 - at.x) * size.width) / scaleThen,
+        stop.y + ((0.5 - at.y) * size.height) / scaleThen,
+        nearer,
+        APPROACH_MS
+      )
+    },
+    release: () => {
+      const held = heldViewRef.current
+      heldViewRef.current = null
+      if (!held) return
+      controller.flyTo(
+        (size.width / 2 - held.x) / held.scale,
+        (size.height / 2 - held.y) / held.scale,
+        held.zoomFactor,
+        APPROACH_MS
+      )
+    },
     zoomIn: () => handleZoomButton(ZOOM_STEP),
     zoomOut: () => handleZoomButton(1 / ZOOM_STEP),
     resetToInitial: () => {
@@ -422,28 +464,37 @@ export const MapCanvas = ({
   // Where a bubble is over the canvas, for what hangs from it.
   const placeOf = (bubble: BubbleModel) => onScreen(bubble, designSize, viewport)
 
-  const lessons = studentMap
-    ? sortedBubbles.flatMap((bubble, i) =>
-        bubble.lessonText
-          ? [
-              {
-                key: bubble.id,
-                title: getResolvedActivity?.(bubble)?.name ?? es.suitcase.untitled,
-                kind: 'lesson' as const,
-                kept: sortedVisualStates[i] === 'complete',
-                note: bubble.lessonText,
-              },
-            ]
-          : []
-      )
+  const stopNameOf = (bubble: BubbleModel) =>
+    getResolvedActivity?.(bubble)?.name ?? es.suitcase.untitled
+  // One badge per stop that can be completed, won when Moodle says it is.
+  const badges = studentMap
+    ? sortedBubbles.flatMap((bubble, i) => {
+        if (!countsTowardProgress(bubble, getAvailability?.(bubble), view)) return []
+        const stop = stopNameOf(bubble)
+        return [
+          {
+            key: bubble.id,
+            title: badgeNameOf(bubble, stop),
+            kind: 'badge' as const,
+            kept: sortedVisualStates[i] === 'complete',
+            badge: {
+              ...badgeOf(bubble, orderById.get(bubble.id) ?? 1, getModnameForBubble?.(bubble)),
+              stop,
+              lesson: bubble.lessonText ?? null,
+            },
+          },
+        ]
+      })
     : []
+  const textsBubble = bubbles.find((bubble) => bubble.id === textsBubbleId)
 
   return (
     <div className="relative h-full w-full">
-      {/* Only where there is something to pack: a map whose stops teach nothing has none. */}
-      {lessons.length > 0 && (
+      {/* Only where there is something to win: a map without tracked stops has none. */}
+      {badges.length > 0 && (
         <Suitcase
-          lessons={lessons}
+          badges={badges}
+          onOpenKeepsakes={onOpenKeepsakes}
           open={suitcaseOpen}
           onOpenChange={setSuitcaseOpen}
           // Above the level pill, and above the touch guard's button when there is one.
@@ -612,10 +663,10 @@ export const MapCanvas = ({
             y={placeOf(iconPickerBubble).y}
             currentIcon={iconPickerBubble.icon ?? undefined}
             currentStatus={iconPickerBubble.status}
-            lessonText={iconPickerBubble.lessonText}
-            onLessonTextChange={(lessonText) =>
-              onBubbleUpdate?.(iconPickerBubble.id, { lessonText })
-            }
+            onEditTexts={() => {
+              setIconPickerBubbleId(null)
+              setTextsBubbleId(iconPickerBubble.id)
+            }}
             availability={getAvailability?.(iconPickerBubble)}
             resolvedActivity={getResolvedActivity?.(iconPickerBubble) ?? null}
             onSelect={(icon) => handleIconSelect(iconPickerBubble.id, icon)}
@@ -640,6 +691,21 @@ export const MapCanvas = ({
           />
         )}
       </div>
+      {editable && textsBubble && (
+        <Suspense fallback={null}>
+          <StopTextsDialog
+            bubble={textsBubble}
+            badge={badgeOf(
+              textsBubble,
+              orderById.get(textsBubble.id) ?? 1,
+              getModnameForBubble?.(textsBubble)
+            )}
+            activityName={stopNameOf(textsBubble)}
+            onSave={(texts) => onBubbleUpdate?.(textsBubble.id, texts)}
+            onClose={() => setTextsBubbleId(null)}
+          />
+        </Suspense>
+      )}
       {isPortraitPhone && (
         <PortraitMapControls showsWholeMap={showsWholeMap} onToggle={toggleWholeMap} />
       )}
