@@ -713,6 +713,8 @@ export const es = {
     pdfViewer: {
       loading: 'Cargando el documento…',
       page: (number: number, count: number) => `Página ${number} de ${count}`,
+      noText: 'Esta página es una imagen o está en blanco: no tiene texto que se pueda leer.',
+      unread: 'No pudimos leer el texto de esta página.',
       pages: (count: number) => (count === 1 ? '1 página' : `${count} páginas`),
       smaller: 'Alejar el documento',
       larger: 'Acercar el documento',

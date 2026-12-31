@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react'
-import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { Button } from '../../../../components/ui/Button.tsx'
 import { es } from '../../../../i18n/es.ts'
+import { pdfBlocks, pdfLanguage, type PdfBlock } from '../../domain/pdfText.ts'
 import { openPdf } from '../../infrastructure/pdf.ts'
 
 const text = es.flow.pdfViewer
@@ -15,6 +16,63 @@ const PAGE_WIDTH = '64rem'
 // Until the first page is read, a page is thought to be A4.
 const A4 = 210 / 297
 
+// What a page says; 'unread' when its text could not be taken out. Missing until its turn comes.
+type Words = readonly PdfBlock[] | 'unread'
+
+const wordsOf = async (page: PDFPageProxy): Promise<Words> => {
+  const [content, tree] = await Promise.all([
+    page.getTextContent({ includeMarkedContent: true }),
+    // Most files have none, and a broken one only costs the headings.
+    page.getStructTree().catch(() => null),
+  ])
+  return pdfBlocks(content.items, tree)
+}
+
+// The page for a screen reader: the drawing says nothing to it.
+const PageWords = ({
+  number,
+  count,
+  words,
+  language,
+}: {
+  number: number
+  count: number
+  words: Words | undefined
+  language: string | undefined
+}) => {
+  const place = `${text.page(number, count)}.`
+  if (words === undefined) return <p>{place}</p>
+  if (words === 'unread') return <p>{`${place} ${text.unread}`}</p>
+  if (words.length === 0) return <p>{`${place} ${text.noText}`}</p>
+  const [first, ...rest] = words
+  const plain = first.kind === 'text'
+  return (
+    <>
+      <p>
+        {place}
+        {plain && <span lang={language}>{` ${first.text}`}</span>}
+      </p>
+      {(plain ? rest : words).map((block, i) =>
+        block.kind === 'heading' ? (
+          // Under the title of the step.
+          <div
+            key={i}
+            lang={language}
+            role="heading"
+            aria-level={Math.min((block.level ?? 1) + 1, 6)}
+          >
+            {block.text}
+          </div>
+        ) : (
+          <p key={i} lang={language}>
+            {block.kind === 'item' ? `• ${block.text}` : block.text}
+          </p>
+        )
+      )}
+    </>
+  )
+}
+
 // One page. It is drawn when it comes near the screen and let go when it leaves, so a long
 // document does not fill the memory of a phone.
 const PdfPage = ({
@@ -22,16 +80,20 @@ const PdfPage = ({
   number,
   ratio,
   zoom,
+  words,
+  language,
 }: {
   document: PDFDocumentProxy
   number: number
   ratio: number
   zoom: number
+  words: Words | undefined
+  language: string | undefined
 }) => {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [near, setNear] = useState(false)
-  const [own, setOwn] = useState<{ ratio: number; words: string } | null>(null)
+  const [own, setOwn] = useState<number | null>(null)
 
   useEffect(() => {
     if (!box.current) return
@@ -60,9 +122,7 @@ const PdfPage = ({
       const task = page.render({ canvas: target, viewport })
       stop = () => task.cancel()
       await task.promise
-      const content = await page.getTextContent()
-      const words = content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
-      if (live) setOwn({ ratio: size.width / size.height, words })
+      if (live) setOwn(size.width / size.height)
     }
     // A page that cannot be drawn stays blank: the rest of the document is still there.
     draw().catch(() => {})
@@ -81,11 +141,13 @@ const PdfPage = ({
       className="mx-auto bg-white shadow-sm"
       style={{
         width: `calc(min(100%, ${PAGE_WIDTH}) * ${zoom})`,
-        aspectRatio: own?.ratio ?? ratio,
+        aspectRatio: own ?? ratio,
       }}
     >
       <canvas ref={canvas} aria-hidden className="block h-full w-full" />
-      <p className="sr-only">{`${text.page(number, pdf.numPages)}. ${own?.words ?? ''}`}</p>
+      <div className="sr-only">
+        <PageWords number={number} count={pdf.numPages} words={words} language={language} />
+      </div>
     </div>
   )
 }
@@ -101,7 +163,13 @@ export interface PdfPagesProps {
 type View =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'open'; document: PDFDocumentProxy; ratio: number }
+  | {
+      status: 'open'
+      document: PDFDocumentProxy
+      ratio: number
+      words: readonly Words[]
+      language: string | undefined
+    }
 
 // The page at the top of a box, and back to it: the reader keeps their place between the small
 // box and the large one.
@@ -187,6 +255,8 @@ const Reader = ({
               number={i + 1}
               ratio={view.ratio}
               zoom={ZOOMS[zoom]}
+              words={view.words[i]}
+              language={view.language}
             />
           ))
         )}
@@ -271,11 +341,34 @@ const PdfPages = ({ source, label, fallback }: PdfPagesProps) => {
         data = await response.arrayBuffer()
       }
       if (!live) return
-      const opened = openPdf(data)
-      close = opened.close
-      const document = await opened.document
+      const file = openPdf(data)
+      close = file.close
+      const document = await file.document
       const first = (await document.getPage(1)).getViewport({ scale: 1 })
-      if (live) setView({ status: 'open', document, ratio: first.width / first.height || A4 })
+      if (!live) return
+      const ratio = first.width / first.height || A4
+      const opened: Extract<View, { status: 'open' }> = {
+        status: 'open',
+        document,
+        ratio,
+        words: [],
+        language: pdfLanguage(
+          await document.getMetadata().then(
+            ({ info }) => info,
+            () => null
+          )
+        ),
+      }
+      if (!live) return
+      setView(opened)
+      // The drawing waits for the reader to come near; the words do not, as a screen reader
+      // goes through the document without scrolling it.
+      const words: Words[] = []
+      for (let number = 1; live && number <= document.numPages; number++) {
+        const page = await document.getPage(number).catch(() => null)
+        words.push(page ? await wordsOf(page).catch(() => 'unread' as const) : 'unread')
+        if (live) setView({ ...opened, words: [...words] })
+      }
     }
     open().catch(() => live && setView({ status: 'failed' }))
     return () => {
