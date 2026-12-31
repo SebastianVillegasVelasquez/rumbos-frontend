@@ -13,6 +13,7 @@ export const useSeenBadges = (persist: boolean, wanted: boolean) => {
   const stored = useQuery({
     queryKey: SUITCASE_KEY,
     queryFn: suitcaseApi.list,
+    meta: { quiet: true },
     enabled: persist && wanted,
     retry: 1,
     staleTime: 60_000,
