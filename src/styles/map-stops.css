@@ -1,0 +1,29 @@
+/* The buttons over the stops of the map (StopButtons): only the ring of the one the keyboard is
+   on is ever seen, and the pointer never meets them. */
+.map-stops {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.map-stop {
+  position: absolute;
+  border-radius: 999px;
+  opacity: 0;
+}
+/* White and ink together: one of the two is seen over any picture. */
+.map-stop:focus-visible {
+  opacity: 1;
+  outline: 4px solid var(--color-ink);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 10px #fff;
+}
+/* The bottom sheet covers the map and lists the same stops. */
+[data-sheet-open='true'] .map-stops {
+  visibility: hidden;
+}
+html.high-contrast :is(.map-stops, .map-stops li, .map-stops button) {
+  background-color: transparent !important;
+}

@@ -149,7 +149,12 @@ export const StudentStage = ({
   const coveredStyle = sheetOpen ? ({ visibility: 'hidden' } as const) : undefined
 
   return (
-    <div ref={stageRef} className="relative h-full w-full" data-hud-dim={dimmed}>
+    <div
+      ref={stageRef}
+      className="relative h-full w-full"
+      data-hud-dim={dimmed}
+      data-sheet-open={sheetOpen}
+    >
       {curtain ? null : children({ guardCompact: metrics.guardCompact })}
       {curtain}
 

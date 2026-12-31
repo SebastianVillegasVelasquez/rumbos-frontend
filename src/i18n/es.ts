@@ -341,12 +341,17 @@ export const es = {
     nextStop: 'Volver a mi parada',
     rotateHint: 'Gira tu teléfono para ver el mapa completo.',
     dismissHint: 'Cerrar aviso',
-    ariaLabel: 'Mapa del curso. Usa el resumen de actividades para navegar por teclado.',
+    ariaLabel: 'Mapa del curso',
+    // The stops as a screen reader finds them.
+    stops: 'Paradas del mapa',
+    stop: (order: number | undefined, name: string, status: string) =>
+      `${order === undefined ? '' : `Parada ${order}: `}${name}. ${status}`,
+    infoStop: (name: string) => `Información: ${name}`,
     ariaLabelWithProgress: (levelTitle: string, done: number, total: number) =>
-      `Mapa de ${levelTitle}. ${done} de ${total} actividades completadas. Usa el resumen de actividades para navegar por teclado.`,
+      `Mapa de ${levelTitle}. ${done} de ${total} actividades completadas.`,
     levelComplete: '¡Nivel completado!',
     ariaLabelNoTracking: (levelTitle: string) =>
-      `Mapa de ${levelTitle}. Este nivel no registra progreso. Usa el resumen de actividades para navegar por teclado.`,
+      `Mapa de ${levelTitle}. Este nivel no registra progreso.`,
   },
   animationQuality: {
     label: 'Calidad de animación',

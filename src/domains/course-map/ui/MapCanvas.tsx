@@ -33,6 +33,8 @@ import { AmbientLayer } from '../../../fx/AmbientLayer.tsx'
 import { SkyLayer } from '../../../fx/SkyLayer.tsx'
 import { Suitcase } from '../../suitcase/ui/index.ts'
 import { MapPath } from './canvas/MapPath.tsx'
+import { StopButtons, type StopSpot } from './canvas/StopButtons.tsx'
+import { stopLabel } from './canvas/stopLabel.ts'
 import { TouchGuardButton } from './canvas/TouchGuardButton.tsx'
 import { ZoomControls } from './canvas/ZoomControls.tsx'
 import { useCelebrations } from './canvas/useCelebrations.ts'
@@ -45,6 +47,7 @@ import {
   labelScale,
   nameHalfWidth,
   nameShift,
+  NEXT_SCALE,
   onScreen,
   widenedDesign,
 } from './viewport/fit.ts'
@@ -63,6 +66,8 @@ const StopTextsDialog = lazy(() =>
 
 // How long the map takes to come near a stop, or to go back.
 const APPROACH_MS = 800
+// The strips of the map under the HUD: a stop the keyboard reaches there is brought to the middle.
+const HUD_STRIP = { top: 60, bottom: 130, side: 20 }
 
 const DEFAULT_PATH_SETTINGS: MapSettings['path'] = {
   visible: true,
@@ -129,6 +134,8 @@ export const MapCanvas = ({
   const [iconPickerBubbleId, setIconPickerBubbleId] = useState<string | null>(null)
   const [textsBubbleId, setTextsBubbleId] = useState<string | null>(null)
   const [hoveredBubbleId, setHoveredBubbleId] = useState<string | null>(null)
+  // The stop the keyboard is on.
+  const [focusedStopId, setFocusedStopId] = useState<string | null>(null)
   // The heat map's details stay on the bubble that was tapped, for touch screens
   // that have no hover.
   const [pinnedHeatId, setPinnedHeatId] = useState<string | null>(null)
@@ -357,7 +364,8 @@ export const MapCanvas = ({
     const modname = getModnameForBubble?.(bubble)
     return modname ? defaultIconForModname(modname) : undefined
   }
-  const hoveredUnavailableBubble = bubbles.find((bubble) => bubble.id === hoveredBubbleId) ?? null
+  const hoveredUnavailableBubble =
+    bubbles.find((bubble) => bubble.id === (hoveredBubbleId ?? focusedStopId)) ?? null
   const hoveredUnavailableReason = hoveredUnavailableBubble
     ? unavailableReasonFor(hoveredUnavailableBubble)
     : null
@@ -471,6 +479,41 @@ export const MapCanvas = ({
   // Where a bubble is over the canvas, for what hangs from it.
   const placeOf = (bubble: BubbleModel) => onScreen(bubble, designSize, viewport)
 
+  // The student's stops as buttons, the ones the map shows and no other.
+  const stopSpots: StopSpot[] = studentMap
+    ? shownBubbles.map((bubble) => {
+        const reason = unavailableReasonFor(bubble)
+        return {
+          id: bubble.id,
+          ...placeOf(bubble),
+          r: (skinOf(bubble).size / 2) * scale * (bubble.id === nextId ? NEXT_SCALE : 1),
+          opens: reason === null,
+          label: stopLabel({
+            order: orderById.get(bubble.id),
+            name: getResolvedActivity?.(bubble)?.name ?? bubble.content?.title,
+            state: visualStateById.get(bubble.id) ?? 'locked',
+            isNext: bubble.id === nextId,
+            informational: isContentBubble(bubble),
+            reason,
+          }),
+        }
+      })
+    : []
+  const focusStop = (id: string) => {
+    setFocusedStopId(id)
+    const spot = stopSpots.find((item) => item.id === id)
+    const bubble = bubbles.find((item) => item.id === id)
+    if (!spot || !bubble) return
+    const inSight =
+      spot.x - spot.r >= HUD_STRIP.side &&
+      spot.x + spot.r <= size.width - HUD_STRIP.side &&
+      spot.y - spot.r >= HUD_STRIP.top &&
+      spot.y + spot.r <= size.height - HUD_STRIP.bottom
+    if (inSight) return
+    const at = toDesignSpace({ x: bubble.x, y: bubble.y }, designSize)
+    controller.flyTo(at.x, at.y, controller.getState().zoomFactor)
+  }
+
   const stopNameOf = (bubble: BubbleModel) =>
     getResolvedActivity?.(bubble)?.name ?? es.suitcase.untitled
   // One badge per stop that can be completed, won when Moodle says it is.
@@ -521,7 +564,7 @@ export const MapCanvas = ({
       )}
       <div
         ref={containerRef}
-        role="img"
+        role="group"
         aria-label={ariaLabel ?? es.canvas.ariaLabel}
         tabIndex={0}
         className="relative h-full w-full overflow-hidden rounded-lg border border-ink/10 bg-surface-muted outline-none focus-visible:ring-2 focus-visible:ring-teal-dark [&::-webkit-scrollbar]:hidden"
@@ -625,6 +668,18 @@ export const MapCanvas = ({
           )}
           <Layer ref={burstLayerRef} listening={false} />
         </Stage>
+        {studentMap && size.width > 0 && (
+          <StopButtons
+            stops={stopSpots}
+            size={size}
+            onOpen={(id) => {
+              const bubble = bubbles.find((item) => item.id === id)
+              if (bubble) handleBubbleClick(bubble)
+            }}
+            onFocus={focusStop}
+            onBlur={() => setFocusedStopId(null)}
+          />
+        )}
         {showLevelComplete && (
           <div
             role="status"
