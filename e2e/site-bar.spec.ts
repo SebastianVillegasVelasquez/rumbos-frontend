@@ -31,3 +31,23 @@ for (const [name, size] of [
     }
     await page.locator('#frame-wrap iframe').screenshot({ path: info.outputPath('bar.png') })
   })
+
+test('the app draws no bar when the site keeps its own in sight', async ({ page }) => {
+  await page.goto('/mock-host/index.html')
+  await expect(app(page).getByRole('button', { name: /^1/ }).first()).toBeVisible()
+  const send = (extra: object) =>
+    page.evaluate((extra) => {
+      const frame = document.querySelector('iframe')!.contentWindow!
+      frame.postMessage({ type: 'rumbos:host-fullscreen', v: 1, on: true }, '*')
+      frame.postMessage(
+        { type: 'rumbos:host-display-prefs', v: 1, fontScale: 1, contrast: true, ...extra },
+        '*'
+      )
+    }, extra)
+  const bar = app(page).getByRole('group', { name: 'Accesibilidad' })
+  await send({})
+  await expect(bar).toBeVisible()
+  await send({ hostBar: true })
+  await expect(bar).toHaveCount(0)
+  await expect(app(page).locator('html')).toHaveClass(/high-contrast/)
+})

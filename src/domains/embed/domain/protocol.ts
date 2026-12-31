@@ -381,6 +381,8 @@ export type HostDisplayPrefsMessage = {
   v: 1
   fontScale: number
   contrast: boolean
+  // The host keeps the site's own bar in sight in fullscreen (plugin 0.9.16): the app draws none.
+  hostBar?: true
 }
 
 // Contract v5.18: whether the user can go on to the next level, and its name. `courseId` is the one
@@ -874,7 +876,13 @@ export const parseHostMessage = (data: unknown): HostMessage | null => {
         fontScale >= 0.5 &&
         fontScale <= 3 &&
         typeof contrast === 'boolean'
-        ? { type: 'rumbos:host-display-prefs', v: 1, fontScale, contrast }
+        ? {
+            type: 'rumbos:host-display-prefs',
+            v: 1,
+            fontScale,
+            contrast,
+            ...(data.hostBar === true && { hostBar: true }),
+          }
         : null
     }
     case 'rumbos:host-tutor-closed':
