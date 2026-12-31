@@ -61,8 +61,8 @@ const Choices = ({
   value: string | null
   onPick: (id: string) => void
 }) => (
-  <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-col gap-2">
-    {options.map((option) => (
+  <div role="radiogroup" aria-labelledby={labelledBy} className="exam-choices">
+    {options.map((option, index) => (
       <label key={option.option_id} className="exam-choice">
         <input
           type="radio"
@@ -71,7 +71,9 @@ const Choices = ({
           checked={value === option.option_id}
           onChange={() => onPick(option.option_id)}
         />
-        <span className="exam-choice-mark" aria-hidden />
+        <span className="exam-choice-mark" aria-hidden>
+          <span>{String.fromCharCode(65 + index)}</span>
+        </span>
         <span>{option.text}</span>
       </label>
     ))}

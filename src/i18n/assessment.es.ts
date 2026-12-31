@@ -74,8 +74,14 @@ export const esAssessment = {
     sectionLine: (index: number, total: number, title: string) =>
       `Sección ${index} de ${total} · ${title}`,
     progress: 'Secciones de la evaluación',
-    sectionDot: (n: number, title: string, state: 'current' | 'visited' | 'pending') =>
-      `Sección ${n}: ${title}${state === 'current' ? ' (actual)' : ''}`,
+    sectionDot: (
+      n: number,
+      title: string,
+      state: 'current' | 'visited' | 'pending',
+      answered = false
+    ) =>
+      `Sección ${n}: ${title}${state === 'current' ? ' (actual)' : answered ? ' (respondida)' : ''}`,
+    goal: 'Meta',
     timeLeft: 'Tiempo restante',
     timeLeftAria: (clock: string) => `Tiempo restante: ${clock}`,
     minutesLeft: (n: number) => (n === 1 ? 'Queda 1 minuto.' : `Quedan ${n} minutos.`),
@@ -95,6 +101,15 @@ export const esAssessment = {
     shared: 'Texto de apoyo',
     sign: 'Letrero',
     image: 'Imagen de apoyo',
+  },
+
+  // Leaving in the middle. The clock is the server's: it does not stop.
+  leave: {
+    title: '¿Salir de la evaluación?',
+    body: 'Tus respuestas quedan guardadas, pero el tiempo sigue corriendo.',
+    unsaved: 'Tus últimas respuestas todavía no se guardaron, y el tiempo sigue corriendo.',
+    stay: 'Seguir aquí',
+    leave: 'Salir',
   },
 
   // The review screen and the confirmation.
@@ -202,6 +217,15 @@ export const esAssessment = {
     profileRow: (title: string, percent: string) => `${title}: ${percent} %`,
     modules: 'Tu mapa por módulo',
     moduleRow: (module: string, percent: string) => `${module}: ${percent} %`,
+    // Under the bar, at the mark that has to be reached.
+    passMark: (threshold: number, strict: boolean) =>
+      strict ? `Se aprueba con más de ${threshold} %` : `Se aprueba con ${threshold} %`,
+    reviewPassed: 'Para repasar:',
+    reviewFailed: 'Empieza por:',
+    reviewWhy: (n: number) =>
+      n === 1
+        ? 'Es la sección que más puntos te puede sumar.'
+        : 'Son las secciones que más puntos te pueden sumar.',
     weight: (w: number) => `${w} % del total`,
     // What the passback is doing, said only as true as the backend says it.
     sync: {

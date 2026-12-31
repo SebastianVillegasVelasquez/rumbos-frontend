@@ -1,25 +1,43 @@
-import { CheckCircle2, Clock, Info } from 'lucide-react'
-import { useEffect } from 'react'
+import { CheckCircle2, Clock, Info, Trophy } from 'lucide-react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
 import { esAssessment } from '../../../i18n/assessment.es.ts'
+import { burst } from '../../../fx/confetti.ts'
+import { sectionsToReview } from '../domain/sectionsToReview.ts'
 import { failureText, type JourneySettings } from '../domain/journeyTexts.ts'
 import type { SimulatedOutcome } from '../domain/simulation.ts'
 import type { AssessmentPolicy, AssessmentPurpose, AssessmentResult } from '../domain/types.ts'
 
 const text = esAssessment.result
 
-// Ten cells, filled in proportion to the percent. The number always sits beside it,
-// so the meter is a shape and a word, never a color.
-const filledCells = (percent: string): number =>
-  Math.max(0, Math.min(10, Math.floor(Number(percent) / 10)))
-
-const Meter = ({ percent }: { percent: string }) => (
-  <span className="exam-meter" aria-hidden>
-    {Array.from({ length: 10 }, (_, i) => (
-      <span key={i} data-on={i < filledCells(percent)} />
-    ))}
+// A bar as long as the percent. The number always sits beside it, so it is a shape and a word,
+// never a color.
+const Bar = ({ percent, low = false }: { percent: string; low?: boolean }) => (
+  <span
+    className="exam-bar"
+    data-low={low}
+    style={{ '--percent': `${Math.max(0, Math.min(100, Number(percent)))}%` } as CSSProperties}
+    aria-hidden
+  >
+    <span />
   </span>
 )
+
+const Row = ({ name, note, percent }: { name: string; note?: string; percent: string }) => (
+  <li className="exam-row">
+    <span className="min-w-0 font-bold">
+      {name}
+      {note && <span className="ml-2 text-sm font-medium text-ink-soft">{note}</span>}
+    </span>
+    <span className="exam-percent">{text.percent(percent)}</span>
+    <Bar percent={percent} />
+  </li>
+)
+
+const sectionName = (key: string) =>
+  esAssessment.sections[key as keyof typeof esAssessment.sections] ?? key
+
+const inWords = new Intl.ListFormat('es', { type: 'conjunction' })
 
 // What the passback is doing, as true as the backend says it: "completado" appears
 // only when the sync is done, never on a guess.
@@ -94,6 +112,17 @@ export const ExamResult = ({
   useEffect(() => {
     if (simulated) document.getElementById('exam-result-title')?.focus()
   }, [shown, simulated])
+  // A final that was passed is celebrated, once.
+  const scoreRef = useRef<HTMLParagraphElement>(null)
+  const celebrated = purpose === 'final' && result.passed
+  useEffect(() => {
+    if (!celebrated) return
+    const timer = window.setTimeout(() => scoreRef.current && burst(scoreRef.current, 40), 700)
+    return () => window.clearTimeout(timer)
+  }, [celebrated, shown])
+  // Where the next points are. The check-in is a starting point: it asks for nothing.
+  const review =
+    purpose === 'final' ? sectionsToReview(result.by_section, result.passed ? 1 : 2) : []
   return (
     <div className="flex flex-col gap-5" data-simulated={simulated ? 'true' : undefined}>
       {simulated && (
@@ -124,56 +153,83 @@ export const ExamResult = ({
         </p>
       )}
 
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <p className="font-heading text-5xl font-extrabold">{text.percent(result.percent)}</p>
-        <p className="font-bold">{text.band(text.bands[result.band])}</p>
-      </div>
-      <p role="status" aria-live="polite" className="flow-prose whitespace-pre-line font-semibold">
-        {statement}
-      </p>
-      {simulated?.outcome === 'boundary' && policy && (
-        <p className="flow-prose font-semibold">
-          {esAssessment.simulation.boundaryNote(policy.pass_percent, strict)}
-        </p>
-      )}
-      {simulated && !result.passed && (
-        <p className="flow-prose">{esAssessment.simulation.failNote}</p>
-      )}
-      {!preview && <SyncNote result={result} />}
+      <div className="exam-result">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-1">
+            <p ref={scoreRef} className="exam-score font-heading font-extrabold">
+              {text.percent(result.percent)}
+            </p>
+            <p className="pb-1 text-lg font-bold">{text.band(text.bands[result.band])}</p>
+          </div>
+          <div className="exam-total" data-mark={purpose === 'final' && threshold !== null}>
+            <Bar percent={result.percent} low={!result.passed} />
+            {purpose === 'final' && threshold !== null && (
+              <p className="exam-mark" style={{ '--mark': `${threshold}%` } as CSSProperties}>
+                <span>{text.passMark(threshold, strict)}</span>
+              </p>
+            )}
+          </div>
+          <div
+            className={`flex items-start gap-3 rounded-md p-3 ${result.passed ? 'bg-leaf-tint' : 'bg-surface-muted'}`}
+          >
+            {result.passed && (
+              <Trophy
+                size={24}
+                strokeWidth={2.25}
+                aria-hidden
+                className="mt-0.5 flex-none text-leaf-dark"
+              />
+            )}
+            <p
+              role="status"
+              aria-live="polite"
+              className="flow-prose whitespace-pre-line font-semibold"
+            >
+              {statement}
+            </p>
+          </div>
+          {review.length > 0 && (
+            <p className="flow-prose rounded-md bg-sun-tint p-3 text-sun-dark">
+              <strong>{result.passed ? text.reviewPassed : text.reviewFailed}</strong>{' '}
+              {inWords.format(review.map(sectionName))}. {text.reviewWhy(review.length)}
+            </p>
+          )}
+          {simulated?.outcome === 'boundary' && policy && (
+            <p className="flow-prose font-semibold">
+              {esAssessment.simulation.boundaryNote(policy.pass_percent, strict)}
+            </p>
+          )}
+          {simulated && !result.passed && (
+            <p className="flow-prose">{esAssessment.simulation.failNote}</p>
+          )}
+          {!preview && <SyncNote result={result} />}
+        </div>
 
-      <section aria-labelledby="exam-profile" className="flex flex-col gap-2">
-        <h3 id="exam-profile" className="text-lg font-extrabold">
-          {text.profile}
-        </h3>
-        <ul className="flex flex-col gap-2">
-          {result.by_section.map((section) => (
-            <li key={section.key} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="min-w-[10ch] flex-1 font-semibold">
-                {esAssessment.sections[section.key as keyof typeof esAssessment.sections] ??
-                  section.key}
-                <span className="ml-2 text-xs font-medium text-ink-soft">
-                  {text.weight(section.weight)}
-                </span>
-              </span>
-              <Meter percent={section.percent} />
-              <span className="exam-percent">{section.percent} %</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="exam-profile" className="flex flex-col gap-2">
+          <h3 id="exam-profile" className="text-lg font-extrabold">
+            {text.profile}
+          </h3>
+          <ul className="flex flex-col gap-3">
+            {result.by_section.map((section) => (
+              <Row
+                key={section.key}
+                name={sectionName(section.key)}
+                note={text.weight(section.weight)}
+                percent={section.percent}
+              />
+            ))}
+          </ul>
+        </section>
+      </div>
 
       {result.by_module.length > 0 && (
         <section aria-labelledby="exam-modules" className="flex flex-col gap-2">
           <h3 id="exam-modules" className="text-lg font-extrabold">
             {text.modules}
           </h3>
-          <ul className="flex flex-col gap-2">
+          <ul className="exam-modules">
             {result.by_module.map((module) => (
-              <li key={module.module} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="min-w-[10ch] flex-1 font-semibold">{module.module}</span>
-                <Meter percent={module.percent} />
-                <span className="exam-percent">{module.percent} %</span>
-              </li>
+              <Row key={module.module} name={module.module} percent={module.percent} />
             ))}
           </ul>
         </section>
