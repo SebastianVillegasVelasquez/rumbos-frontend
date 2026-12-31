@@ -206,6 +206,11 @@
     height: clamp(220px, calc(100dvh - 480px), 640px);
   }
 }
+/* The keyboard is in it (useFrameRing). Inside its own edges: the card cuts what is outside. */
+.flow-frame[data-ring] {
+  outline: 4px solid var(--color-ink);
+  outline-offset: -4px;
+}
 
 /* ---- preferences ------------------------------------------------------------------- */
 
