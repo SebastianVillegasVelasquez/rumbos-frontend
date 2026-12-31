@@ -12,7 +12,6 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 // Known and waiting for a decision, as fixing it changes what is seen. Take it out once fixed:
 // the text of a stop already seen in Misiones is 3.7:1 and should be 4.5:1.
 const KNOWN = [
-  { rule: 'color-contrast', html: /Ya la viste/ },
   // Not faults: the name has every word that is seen, but not letter by letter.
   // "2/9" is called "2 de 9 logros".
   { rule: 'label-content-name-mismatch', html: /id="map-suitcase"/ },

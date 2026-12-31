@@ -254,7 +254,7 @@ export const QuestLog = ({
                       aria-label={es.quests.focusAria(name, status)}
                       className={`flex min-h-[44px] min-w-0 flex-1 items-start gap-3 rounded-md px-3 py-2 text-left hover:bg-primary-tint ${
                         active ? 'border-soft bg-primary-tint' : 'border-hair bg-surface-muted'
-                      } ${entry.seen ? 'opacity-70' : ''}`}
+                      } ${entry.seen ? 'opacity-85' : ''}`}
                     >
                       <Icon size={20} strokeWidth={2.5} aria-hidden className="mt-0.5 shrink-0" />
                       <span className="min-w-0">
