@@ -3,8 +3,8 @@ import { app, setFrameSize, skipTour } from './support.ts'
 import { closingStatus, enterFromCard, serveClosingStatus } from './closingStatus.ts'
 import { TrainerMock } from './trainerMock.ts'
 
-// The exam as a walk through its sections, the question before leaving it, and the result of a
-// final, at the windows a course gives it.
+// The exam screen shows the content and nothing else: its sections in the header, the question
+// before leaving it, and the result of a final, at the windows a course gives it.
 
 const closing = {
   enabled: true,
@@ -95,23 +95,19 @@ const start = async (
 const shot = (page: Page, name: string) =>
   page.locator('#frame-wrap').screenshot({ path: `test-results/exam-${name}.png` })
 
-test('the sections are stops to walk through, and leaving is asked first', async ({
+test('the sections are reached from the header, and leaving is asked first', async ({
   page,
   context,
 }) => {
   await start(page, context, [1366, 900])
-  const route = dialog(page).getByTestId('exam-route')
-  await expect(route).toBeVisible()
-  // One list of sections, not two.
-  await expect(dialog(page).getByRole('list', { name: 'Secciones de la evaluación' })).toHaveCount(
-    1
-  )
+  const sections = dialog(page).getByRole('list', { name: 'Secciones de la evaluación' })
+  await expect(sections).toBeVisible()
   await dialog(page).getByRole('radio').first().check({ force: true })
   await page.waitForTimeout(900)
   await shot(page, 'answered-1366x900')
-  await route.getByRole('button', { name: /^Sección 2:/ }).click()
-  await expect(route.getByRole('button', { name: /^Sección 2:.*actual/ })).toBeVisible()
-  await route.getByRole('button', { name: /^Sección 1:/ }).click()
+  await sections.getByRole('button', { name: /^Sección 2:/ }).click()
+  await expect(sections.getByRole('button', { name: /^Sección 2:.*actual/ })).toBeVisible()
+  await sections.getByRole('button', { name: /^Sección 1:/ }).click()
 
   await click(page, 'Volver al mapa')
   const question = dialog(page).getByRole('alertdialog', { name: '¿Salir de la evaluación?' })
@@ -137,11 +133,16 @@ for (const [width, height] of [
   ] as const)
     test(`the result of a final, ${name}, at ${width}x${height}`, async ({ page, context }) => {
       await start(page, context, [width, height], outcome)
-      if (height < 760) {
-        await expect(dialog(page).getByTestId('exam-route')).toBeHidden()
-        await expect(
-          dialog(page).getByRole('list', { name: 'Secciones de la evaluación' })
-        ).toBeVisible()
+      await expect(
+        dialog(page).getByRole('list', { name: 'Secciones de la evaluación' })
+      ).toBeVisible()
+      if (width === 360) {
+        // The two quiet buttons share a row: the room is for the question.
+        const top = async (label: string) =>
+          (await dialog(page).getByRole('button', { name: label, exact: true }).boundingBox())!.y
+        expect(
+          Math.abs((await top('Volver al mapa')) - (await top('Revisar y entregar')))
+        ).toBeLessThan(4)
       }
       if (name === 'passed') await shot(page, `section-${width}x${height}`)
       await dialog(page)

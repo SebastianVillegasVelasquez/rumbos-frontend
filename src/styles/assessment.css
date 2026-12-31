@@ -169,24 +169,6 @@
   text-align: center;
 }
 
-/* ---- the walk: a sky behind the card and the sections as stops under it ---- */
-.exam-stage {
-  --exam-sky: linear-gradient(#a9d8f3, #fff0d2 78%);
-  flex-direction: column;
-  gap: 8px;
-  background: var(--exam-sky);
-}
-.exam-stage[data-purpose='final'] {
-  --exam-sky: linear-gradient(#8fa6e0, #ffd9a4 78%);
-}
-.exam-stage > .flow-card {
-  flex: 0 1 auto;
-  min-height: 0;
-  /* A ring, not a border: the footer stays flush with the bottom of the card. */
-  box-shadow:
-    0 0 0 2px var(--color-ink),
-    0 8px 0 2px var(--color-ink);
-}
 .exam-section-icon {
   display: inline-flex;
   align-items: center;
@@ -200,79 +182,11 @@
   color: var(--color-on-accent);
   vertical-align: middle;
 }
-.exam-route {
-  position: relative;
-  display: none;
-  flex: none;
-  width: min(94vw, 1180px);
-  height: 132px;
-}
-/* The route where there is room for it, the segments of the header where there is not. */
-@media (min-width: 701px) and (min-height: 760px) {
-  .exam-route {
-    display: block;
+/* On a phone the two quiet buttons share a row: the room is for the question. */
+@media (max-width: 480px) {
+  .exam-foot-side > button {
+    padding-inline: 10px;
   }
-  .exam-stage:has(.exam-route) .exam-dots {
-    display: none;
-  }
-}
-.exam-road {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.exam-road path {
-  fill: none;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.exam-route li {
-  position: absolute;
-  display: grid;
-  justify-items: center;
-  translate: -50% -22px;
-}
-.exam-stop {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 3px solid var(--color-ink);
-  border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow:
-    0 4px 0 var(--color-ink),
-    0 0 0 4px var(--color-surface);
-  color: var(--color-ink);
-}
-.exam-stop[data-kind='done'] {
-  background: var(--color-leaf-dark);
-  color: var(--color-surface);
-}
-.exam-stop[data-kind='current'] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-.exam-stop:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 5px;
-}
-.exam-stop-name {
-  margin-top: 8px;
-  padding: 1px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.exam-walker {
-  position: absolute;
-  width: 34px;
-  translate: -190% -34px;
-  pointer-events: none;
 }
 
 /* ---- the result ---- */
@@ -361,11 +275,6 @@
     transform: scaleX(0);
   }
 }
-@keyframes exam-step {
-  to {
-    transform: translateY(-4px) rotate(4deg);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .exam-bar > span {
     animation: exam-grow 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -374,12 +283,6 @@
     transition:
       translate 120ms,
       box-shadow 120ms;
-  }
-  .exam-walker {
-    transition: left 900ms ease-in-out;
-  }
-  .exam-walker > svg {
-    animation: exam-step 700ms ease-in-out infinite alternate;
   }
 }
 

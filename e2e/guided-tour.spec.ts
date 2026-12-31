@@ -183,6 +183,15 @@ test.describe('guided tour', () => {
             { message: `step ${n} ${name}` }
           )
           .toBe('clear')
+        // The step names + and −: they are in the highlight, not under the card.
+        if (name === 'Vista') {
+          const hole = (await app(page).getByTestId('tour-spotlight').boundingBox())!
+          const zoom = (await app(page)
+            .getByRole('group', { name: 'Tamaño del mapa' })
+            .boundingBox())!
+          expect(zoom.y).toBeGreaterThanOrEqual(hole.y)
+          expect(zoom.x + zoom.width).toBeLessThanOrEqual(hole.x + hole.width)
+        }
       })
     })
   }

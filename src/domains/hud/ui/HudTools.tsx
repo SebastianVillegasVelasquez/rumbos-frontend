@@ -55,6 +55,8 @@ export const HudTools = ({
           role="group"
           aria-label={es.hud.zoom}
           data-hud-edge="right"
+          // The guide points at it together with "Vista".
+          data-tour="tools"
           inert={covered}
           className="border-soft pointer-events-auto absolute z-10 flex flex-col overflow-hidden rounded-md bg-surface"
           style={{

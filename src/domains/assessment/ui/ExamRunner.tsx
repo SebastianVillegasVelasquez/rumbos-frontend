@@ -14,7 +14,6 @@ import {
   type ExamState,
 } from '../domain/examReducer.ts'
 import { ExamResult } from './ExamResult.tsx'
-import { ExamRoute, type RouteStop } from './ExamRoute.tsx'
 import { sectionIcon } from './sectionIcon.ts'
 import { failureText, type JourneySettings } from '../domain/journeyTexts.ts'
 import { ItemView, SharedBlock } from './ItemViews.tsx'
@@ -55,16 +54,30 @@ export interface ExamRunnerProps {
   journeyTexts?: JourneySettings | null
 }
 
-const Dots = ({ stops, goto }: { stops: readonly RouteStop[]; goto: (index: number) => void }) => (
-  <ol aria-label={text.runner.progress} className="exam-dots mt-2 flex items-center">
-    {stops.map((stop, index) => (
-      <li key={stop.key} className="flex min-w-0 flex-1">
+interface SectionStep {
+  key: string
+  title: string
+  kind: 'current' | 'visited' | 'pending'
+  // Every question of the section has an answer.
+  answered: boolean
+}
+
+const Dots = ({
+  steps,
+  goto,
+}: {
+  steps: readonly SectionStep[]
+  goto: (index: number) => void
+}) => (
+  <ol aria-label={text.runner.progress} className="mt-2 flex items-center">
+    {steps.map((step, index) => (
+      <li key={step.key} className="flex min-w-0 flex-1">
         <button
           type="button"
           className="flow-seg"
-          data-kind={stop.kind}
-          aria-current={stop.kind === 'current' ? 'step' : undefined}
-          aria-label={text.runner.sectionDot(index + 1, stop.title, stop.kind, stop.answered)}
+          data-kind={step.kind}
+          aria-current={step.kind === 'current' ? 'step' : undefined}
+          aria-label={text.runner.sectionDot(index + 1, step.title, step.kind, step.answered)}
           onClick={() => goto(index)}
         >
           <span aria-hidden />
@@ -159,7 +172,7 @@ export const ExamRunner = ({
     headingRef.current?.focus()
   }, [screen])
 
-  const stops: RouteStop[] = state.summaries.map((section, index) => ({
+  const steps: SectionStep[] = state.summaries.map((section, index) => ({
     key: section.key,
     title: section.title,
     kind:
@@ -171,9 +184,6 @@ export const ExamRunner = ({
     answered:
       state.sections[index] !== null && unanswered.every((entry) => entry.sectionIndex !== index),
   }))
-  // The check-in has no goal to reach: its result is where the student starts.
-  const atGoal = isFinished(state.phase) && purpose === 'final'
-
   // The review lists unanswered items by number, so it needs every section.
   const reviewReady = allSectionsLoaded(state)
 
@@ -377,7 +387,7 @@ export const ExamRunner = ({
   })()
 
   return (
-    <div className="flow-stage exam-stage relative" data-purpose={purpose}>
+    <div className="flow-stage relative">
       <div
         className="flow-card"
         data-wide="true"
@@ -408,7 +418,7 @@ export const ExamRunner = ({
             </div>
           </div>
           {(live || submitting) && state.summaries.length > 0 && (
-            <Dots stops={stops} goto={exam.gotoSection} />
+            <Dots steps={steps} goto={exam.gotoSection} />
           )}
         </header>
 
@@ -430,7 +440,7 @@ export const ExamRunner = ({
           />
         ) : (
           <footer className="flow-card-foot justify-between">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="exam-foot-side flex min-w-0 flex-wrap items-center gap-2">
               {live && state.view === 'section' && state.sectionIndex > 0 ? (
                 <Button variant="ghost" onClick={() => exam.gotoSection(state.sectionIndex - 1)}>
                   <ArrowLeft size={18} strokeWidth={3} aria-hidden />
@@ -456,9 +466,6 @@ export const ExamRunner = ({
           </footer>
         )}
       </div>
-      {(live || submitting || atGoal) && stops.length > 0 && (
-        <ExamRoute stops={stops} atGoal={atGoal} goto={exam.gotoSection} />
-      )}
     </div>
   )
 }

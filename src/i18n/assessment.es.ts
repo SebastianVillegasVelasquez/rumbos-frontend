@@ -81,7 +81,6 @@ export const esAssessment = {
       answered = false
     ) =>
       `Sección ${n}: ${title}${state === 'current' ? ' (actual)' : answered ? ' (respondida)' : ''}`,
-    goal: 'Meta',
     timeLeft: 'Tiempo restante',
     timeLeftAria: (clock: string) => `Tiempo restante: ${clock}`,
     minutesLeft: (n: number) => (n === 1 ? 'Queda 1 minuto.' : `Quedan ${n} minutos.`),

@@ -39,6 +39,8 @@ interface GuidedTourProps {
 
 const CARD_WIDTH = 380
 const PAD = 6
+// The name of a stop hangs under its bubble: the card leaves it in sight.
+const STOP_NAME = 28
 
 const sameRect = (a: Rect | null, b: Rect | null) =>
   a === b ||
@@ -49,16 +51,21 @@ const sameRect = (a: Rect | null, b: Rect | null) =>
     a.width === b.width &&
     a.height === b.height)
 
-// Where a button of the map is, relative to the stage; null while it is not on screen.
+// Where the controls of a step are, relative to the stage (the box around all of them); null
+// while none is on screen.
 const buttonRect = (root: HTMLElement, id: string): Rect | null => {
-  const rect = root.querySelector<HTMLElement>(`[data-tour="${id}"]`)?.getBoundingClientRect()
-  if (!rect || rect.width <= 0 || rect.height <= 0) return null
+  const rects = Array.from(root.querySelectorAll<HTMLElement>(`[data-tour="${id}"]`))
+    .map((element) => element.getBoundingClientRect())
+    .filter((rect) => rect.width > 0 && rect.height > 0)
+  if (rects.length === 0) return null
   const box = root.getBoundingClientRect()
+  const left = Math.min(...rects.map((rect) => rect.left))
+  const top = Math.min(...rects.map((rect) => rect.top))
   return {
-    left: rect.left - box.left,
-    top: rect.top - box.top,
-    width: rect.width,
-    height: rect.height,
+    left: left - box.left,
+    top: top - box.top,
+    width: Math.max(...rects.map((rect) => rect.right)) - left,
+    height: Math.max(...rects.map((rect) => rect.bottom)) - top,
   }
 }
 
@@ -277,7 +284,7 @@ const TourCard = ({
   const place = placeCard({
     stage,
     card: { width: cardWidth, height: cardHeight },
-    target: hole,
+    target: hole && step === 'stop' ? { ...hole, height: hole.height + STOP_NAME } : hole,
     gutter: GUTTER,
     gap: GAP + 4,
     reservedBottom: hole ? 0 : TOUCH_TARGET + GAP,
