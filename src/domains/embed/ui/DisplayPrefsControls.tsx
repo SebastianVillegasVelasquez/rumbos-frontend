@@ -14,7 +14,8 @@ const Letter = ({ sign }: { sign: string }) => (
   </span>
 )
 
-// Fullscreen covers the host's accessibility menu, so the same three buttons show here. On a phone
+// The host keeps the site's bar over the fullscreen, so there is only one. With a plugin older than
+// 0.9.16 fullscreen covers it, and the same three buttons show here. On a phone
 // they fold into a handle at the edge (the styles hide it on larger screens), which the content
 // leaves room for: the three buttons would cover its text. It looks like the site's bar on purpose
 // (institutional, see .site-bar): the same tool must not change its face in fullscreen.
@@ -23,6 +24,8 @@ export const DisplayPrefsControls = ({ send }: { send: (message: AppMessage) => 
   const fullscreen = useHostFullscreen()
   const [unfolded, setUnfolded] = useState(false)
   if (!prefs || !fullscreen) return null
+  // Only marks that the edge is taken, for the styles that leave it free on a phone.
+  if (prefs.hostBar) return <span hidden data-display-prefs />
 
   const buttons = [
     {

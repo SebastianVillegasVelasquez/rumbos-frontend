@@ -9,6 +9,11 @@ describe('rumbos:host-display-prefs', () => {
     assert.deepEqual(parseHostMessage(base), base)
   })
 
+  it('reads that the site keeps its own bar in sight', () => {
+    assert.deepEqual(parseHostMessage({ ...base, hostBar: true }), { ...base, hostBar: true })
+    assert.deepEqual(parseHostMessage({ ...base, hostBar: 'yes' }), base)
+  })
+
   it('rejects what could break the layout or is not the contract', () => {
     for (const bad of [{ fontScale: 0 }, { fontScale: 50 }, { fontScale: '1' }, { contrast: 1 }])
       assert.equal(parseHostMessage({ ...base, ...bad }), null)
