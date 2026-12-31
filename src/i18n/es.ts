@@ -799,7 +799,7 @@ export const es = {
     steps: {
       stop: {
         title: 'Tu parada',
-        body: 'Esta es la actividad que sigue. Tócala para entrar.',
+        body: 'Esta es la actividad que sigue. Cuando termines esta guía, tócala para entrar.',
         // No stop to point at on this screen.
         away: 'Cada número del mapa es una actividad. Se hacen en orden, una por una.',
       },
