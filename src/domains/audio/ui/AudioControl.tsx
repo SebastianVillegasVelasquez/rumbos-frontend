@@ -1,65 +1,34 @@
-import { useEffect, useId, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from '../../../components/ui/Button.tsx'
-import { Popover } from '../../../components/ui/Popover.tsx'
+import { MenuPanel } from '../../../components/ui/MenuItem.tsx'
 import { useDataSaver } from '../../../fx/dataSaverStore.ts'
 import { es } from '../../../i18n/es.ts'
-import { useCoachTarget } from '../../../shared/hud/coachTarget.ts'
 import { audioSession, type AudioTrack } from '../application/audioSession.ts'
 import { effectiveVolume } from '../infrastructure/audioPrefs.ts'
 import { audioControlMode } from '../domain/audioAvailability.ts'
 import { wantsMusic } from '../domain/audioState.ts'
 import { NowPlayingDisc } from './NowPlayingDisc.tsx'
-import { NowPlayingPill } from './NowPlayingPill.tsx'
-import {
-  PILL_MS,
-  coverToLoad,
-  discState,
-  markPillSeen,
-  pillSeen,
-  pillVisible,
-  shouldAutoShowPill,
-  trackDescription,
-} from '../domain/nowPlaying.ts'
+import { coverToLoad, discState } from '../domain/nowPlaying.ts'
 
 const text = es.audio.nowPlaying
 
-// The student's music control, for the bottom-right cluster: the spinning disc of
-// the track that plays. Pressing it opens a small popover with the on/off switch,
-// the volume and the complete title, credit and license. This is the control that
-// lets anyone stop the audio or change its volume on their own, as WCAG requires
-// for sound longer than three seconds.
+// The student's music control, an entry of "Vista": the spinning disc of the track that plays.
+// Its panel holds the on/off switch, the volume and the complete title, credit and license. This
+// is the control that lets anyone stop the audio or change its volume on their own, as WCAG
+// requires for sound longer than three seconds.
 const AudioControl = ({
   track,
   diagnostics = false,
-  pill = true,
 }: {
   track: AudioTrack
   // Editors and the preview are told when the file cannot be played; students
   // are not.
   diagnostics?: boolean
-  // The floating "now playing" card beside the disc. Off where the disc sits in a card
-  // of its own (the HUD's tools group), whose popover already holds the credit.
-  pill?: boolean
 }) => {
-  const [open, setOpen] = useState(false)
   // The track whose music has begun at least once: the cover loads only then.
   const [startedFor, setStartedFor] = useState<string | null>(null)
   const view = useSyncExternalStore(audioSession.subscribe, audioSession.getView)
   const dataSaver = useDataSaver().active
-  const descriptionId = useId()
-  const tourOnControl = useCoachTarget() === 'audio'
-
-  // The pill: UI state of this control only (the session knows nothing of it).
-  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
-  const [autoFor, setAutoFor] = useState<string | null>(null)
-  const [timed, setTimed] = useState(false)
-  const [timerKey, setTimerKey] = useState(0)
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const showTimed = () => {
-    setTimed(true)
-    setTimerKey((key) => key + 1)
-  }
 
   // The stage is on screen: the music may play. Leaving it pauses (and keeps
   // what the viewer wanted).
@@ -76,30 +45,6 @@ const AudioControl = ({
     setStartedFor(track.assetId)
   }
 
-  // The first time this track becomes audible: show the pill for a few seconds.
-  // A resume after an overlay or a hidden tab is not a start.
-  if (
-    here &&
-    shouldAutoShowPill({
-      playing: view.playing,
-      alreadyShown: autoFor === track.assetId || pillSeen(track.assetId),
-      tourOnControl,
-    })
-  ) {
-    setAutoFor(track.assetId)
-    showTimed()
-  }
-  // Remembered across remounts (2D/3D) once it has really appeared.
-  useEffect(() => {
-    if (autoFor) markPillSeen(autoFor)
-  }, [autoFor])
-
-  useEffect(() => {
-    if (!timed) return
-    const id = window.setTimeout(() => setTimed(false), PILL_MS)
-    return () => window.clearTimeout(id)
-  }, [timed, timerKey])
-
   const wants = wantsMusic(view.state)
   const volume = Math.round(effectiveVolume(view.prefs, track.volume) * 100)
   const mode = audioControlMode({ failed: view.state.failed, diagnostics })
@@ -110,47 +55,26 @@ const AudioControl = ({
 
   const title = track.title.trim() || text.untitled
   const state = discState({ playing: view.playing, wants: wants && !view.state.failed })
-  const details = trackDescription({ title, credit: track.credit, license: track.license })
   const cover = coverToLoad({
     coverUrl: track.coverUrl,
     dataSaver,
     startedOnce: startedFor === track.assetId,
     failed: false,
   })
-  const name = text.buttonName(title)
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      align="end"
-      trigger={
-        <button
-          type="button"
-          className="hud-dimmable border-soft pointer-events-auto relative h-11 w-11 min-w-[44px] shrink-0 rounded-pill bg-surface p-0"
-          aria-label={name}
-          aria-describedby={descriptionId}
-          ref={setAnchor}
-          onPointerEnter={(event) => event.pointerType !== 'touch' && setHovered(true)}
-          onPointerLeave={() => setHovered(false)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-        >
+    <MenuPanel
+      id="music"
+      title={es.audio.title}
+      label={es.audio.title}
+      hint={text.withState(text.buttonName(title), text.stateLabel[state.badge])}
+      icon={
+        <span className="block h-8 w-8">
           <NowPlayingDisc key={track.assetId} cover={cover} state={state} />
-          {pill && pillVisible({ timed, hovered, focused, popoverOpen: open, tourOnControl }) && (
-            <NowPlayingPill
-              track={{ title, credit: track.credit, license: track.license }}
-              anchor={anchor}
-            />
-          )}
-          <span id={descriptionId} className="sr-only">
-            {text.withState(text.stateLabel[state.badge], details || es.audio.title)}
-          </span>
-        </button>
+        </span>
       }
     >
-      <div className="w-64 space-y-3">
-        <h2 className="font-heading text-base font-extrabold text-ink">{es.audio.title}</h2>
+      <div className="space-y-3">
         <dl className="space-y-1 text-sm text-ink">
           <div>
             <dt className="sr-only">{text.titleLabel}</dt>
@@ -198,7 +122,7 @@ const AudioControl = ({
           </p>
         )}
       </div>
-    </Popover>
+    </MenuPanel>
   )
 }
 

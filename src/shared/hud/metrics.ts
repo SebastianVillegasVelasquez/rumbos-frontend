@@ -22,7 +22,9 @@ const CHIP_HEIGHT = 52
 const GUARD_TEXT_WIDTH = 140
 const MIN_CONTINUE_WIDTH = 96
 const MAX_CONTINUE_WIDTH = 320
-// The widest a group of cards unfolds.
+// "Menú", with its word: people who do not know the icon read it.
+export const MENU_WIDTH = 96
+// The widest a group unfolds.
 const FAN_WIDTH = 288
 
 export interface HudInput {
@@ -46,6 +48,8 @@ export interface HudMetrics {
   chipOnTop: boolean
   guardCompact: boolean
   chipMaxWidth: number
+  // The middle of the chip when it is at the top, between the menu and the corner.
+  chipCenter: number
   pillMaxWidth: number
   // What each group of cards may use when unfolded (it scrolls when it needs more).
   fanWidth: number
@@ -54,7 +58,7 @@ export interface HudMetrics {
   continueMaxWidth: number
   // Too little room for the label: show the icon only.
   continueIconOnly: boolean
-  // The folded state: one button per corner. The unfolded cards overlay the map for as
+  // The folded state: one button per corner, and the zoom. The unfolded lists overlay the map for as
   // long as the viewer wants them and are kept inside the screen and out of `corner`.
   rects: {
     corner: Rect
@@ -62,6 +66,7 @@ export interface HudMetrics {
     chip: Rect
     pill: Rect | null
     cluster: Rect
+    zoom: Rect
     guard: Rect | null
     continue: Rect
   }
@@ -74,34 +79,39 @@ export const hudMetrics = (input: HudInput): HudMetrics => {
   const guardCompact = guardsTouch && width < COMPACT
   const guardWidth = guardsTouch ? (guardCompact ? TOUCH_TARGET : GUARD_TEXT_WIDTH) : 0
 
-  // Below NARROW the chip is centered at the top between the menu button on the
-  // left and the corner on the right, so it is held a little under the 60vw
-  // ceiling to keep clear of both on the narrowest phones.
-  const chipMaxWidth = chipOnTop ? Math.min(width * 0.56, 280) : Math.min(width * 0.34, 256)
+  // Below NARROW the chip sits at the top, in the middle of what the menu button on the left
+  // and the corner on the right leave free.
+  const topLeftEnd = GUTTER + MENU_WIDTH + GAP
+  const topRightStart = width - CORNER - GAP
+  const chipCenter = (topLeftEnd + topRightStart) / 2
+  const chipMaxWidth = chipOnTop
+    ? Math.min(topRightStart - topLeftEnd, 280)
+    : Math.min(width * 0.34, 256)
   const pillMaxWidth = Math.min(width * 0.6, 240)
 
   // The cards of the top-left group hang below its button and may not reach into the
   // corner the host reserves; those of the bottom-right group rise from its button and
   // stop under the corner.
   const fanWidth = Math.min(FAN_WIDTH, width - 2 * GUTTER - CORNER)
+  const clusterWidth = width < COMPACT ? TOUCH_TARGET : MENU_WIDTH
   const menuMaxHeight = Math.max(0, height - 2 * GUTTER - TOUCH_TARGET - GAP)
   const toolsMaxHeight = Math.max(0, height - CORNER - GAP - GUTTER - TOUCH_TARGET - GAP)
 
   const leftReserve = guardsTouch ? GUTTER + guardWidth : chipOnTop ? GUTTER : GUTTER + chipMaxWidth
-  const rightReserve = GUTTER + TOUCH_TARGET
+  const rightReserve = GUTTER + clusterWidth
   const side = Math.max(leftReserve, rightReserve) + GAP
   const rawContinue = Math.min(MAX_CONTINUE_WIDTH, width - 2 * side)
   const continueIconOnly = rawContinue < MIN_CONTINUE_WIDTH
   const continueMaxWidth = Math.max(TOUCH_TARGET, rawContinue)
 
-  const topLeft: Rect = { x: GUTTER, y: GUTTER, w: TOUCH_TARGET, h: TOUCH_TARGET }
+  const topLeft: Rect = { x: GUTTER, y: GUTTER, w: MENU_WIDTH, h: TOUCH_TARGET }
 
   const guard: Rect | null = guardsTouch
     ? { x: GUTTER, y: height - GUTTER - TOUCH_TARGET, w: guardWidth, h: TOUCH_TARGET }
     : null
 
   const chip: Rect = chipOnTop
-    ? { x: (width - chipMaxWidth) / 2, y: GUTTER, w: chipMaxWidth, h: CHIP_HEIGHT }
+    ? { x: chipCenter - chipMaxWidth / 2, y: GUTTER, w: chipMaxWidth, h: CHIP_HEIGHT }
     : {
         x: GUTTER,
         y: height - GUTTER - (guardsTouch ? TOUCH_TARGET + GAP : 0) - CHIP_HEIGHT,
@@ -114,6 +124,7 @@ export const hudMetrics = (input: HudInput): HudMetrics => {
     chipOnTop,
     guardCompact,
     chipMaxWidth,
+    chipCenter,
     pillMaxWidth,
     fanWidth,
     menuMaxHeight,
@@ -134,10 +145,16 @@ export const hudMetrics = (input: HudInput): HudMetrics => {
           }
         : null,
       cluster: {
-        x: width - GUTTER - TOUCH_TARGET,
+        x: width - GUTTER - clusterWidth,
         y: height - GUTTER - TOUCH_TARGET,
-        w: TOUCH_TARGET,
+        w: clusterWidth,
         h: TOUCH_TARGET,
+      },
+      zoom: {
+        x: width - GUTTER - TOUCH_TARGET,
+        y: height - GUTTER - TOUCH_TARGET - GAP - 2 * TOUCH_TARGET,
+        w: TOUCH_TARGET,
+        h: 2 * TOUCH_TARGET,
       },
       guard,
       continue: {

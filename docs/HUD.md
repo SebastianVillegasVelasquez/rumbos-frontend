@@ -6,27 +6,31 @@ Decisions that were not in the brief are in [`DECISIONS-hud.md`](DECISIONS-hud.m
 
 ## Layout
 
-| Where         | What                                                                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Top left      | One button, "Menú del mapa": unfolds cards for Niveles (several levels only), Misiones, Entrenar, Tutor virtual, Cierre (editor) and Ajustes                             |
-| Bottom right  | One button, "Herramientas del mapa": unfolds cards for zoom in/out, 2D/3D (if the saved map has 3D), pantalla completa and, last (lowest), música (if the map has music) |
-| Bottom left   | Level chip (title and progress); above it, on touch screens, "Mover el mapa" sits at the very bottom                                                                     |
-| Bottom center | Continuar                                                                                                                                                                |
-| **Top right** | **Empty, always.** The host draws its exit control there in fullscreen                                                                                                   |
+| Where         | What                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Top left      | "Menú": Niveles (several levels only), Misiones, Entrenar, Tutor virtual, Brújula, Cierre (editor), Mi maleta, Guía del mapa and Ajustes |
+| Bottom right  | The zoom, always there; under it "Vista" (an eye below 640 px): 2D/3D (if the saved map has 3D), pantalla completa and música (if any)   |
+| Bottom left   | Level chip (title and progress); above it, on touch screens, "Mover el mapa" sits at the very bottom                                     |
+| Bottom center | Continuar, in the accent color: the one thing to press when in doubt                                                                     |
+| **Top right** | **Empty, always.** The host draws its exit control there in fullscreen                                                                   |
 
-Each card is the control itself plus a one-line explanation. A group unfolds with a short
-fade (none under reduced motion) and folds with its button, Escape (focus returns to the
-button) or a press outside; that press is only listened to, so dragging or pinching the map
-still works. Folded, the cards stay mounted but hidden and inert, so the music keeps playing.
-Zoom stays open between presses; the other cards fold the group. There is no "recentrar" any
-more (Misiones' footer still has "Reiniciar vista"). The cards scroll if they do not fit
-(`fanWidth`, `menuMaxHeight`, `toolsMaxHeight` in `metrics.ts`; they never reach the corner).
+Each entry is an icon and its name; what it does is its tooltip and its accessible description.
+**One value says what is open** (`useHudSurface`): a group, or a panel of it (Ajustes, Música), which
+takes the place of the list and has "Volver" and "Cerrar". Two layers are never open at once, so
+nothing here is solved with `z-index`. Opening a group closes Misiones. Escape goes one step back; a
+second press or a press outside folds it. That press is only listened to, so dragging or pinching
+the map still works. Folded, the entries stay mounted but hidden and inert, so the music keeps
+playing. There is no "recentrar" (Misiones' footer has "Reiniciar vista"). A list scrolls if it does
+not fit (`fanWidth`, `menuMaxHeight`, `toolsMaxHeight` in `metrics.ts`).
+
+The guided tour has four steps: the student's stop, Menú, Vista and Continuar. It ends with the focus
+on Continuar. Raise `TOUR_VERSION` to show a changed tour once more to everybody.
 
 Below 480 px the level chip moves to the top, centered. Below 640 px Misiones is a bottom
 sheet instead of a side panel. The placement rules
 are numbers in `src/shared/hud/metrics.ts`; `metrics.test.ts` checks no overlap, no entry
-into the 64 px corner and a 44 px minimum over 16 widths x 7 heights. Controls fade to 45 %
-after 3 s idle and return on pointer, touch or key, but "Continuar" never fades; the chip stays at 70 % so its text keeps
+into the 64 px corner and a 44 px minimum over 16 widths x 7 heights. The controls
+never fade (a faded button reads as one that cannot be pressed); the chip fades to 70 % after 3 s idle so its text keeps
 AA contrast against its scrim (`contrast.test.ts`).
 
 An editor looking at the student view gets a small "Salir de la vista previa" pill at the

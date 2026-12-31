@@ -147,7 +147,7 @@ test.describe('curtain music control', () => {
     await app(page).getByRole('button', { name: 'Omitir' }).click()
     await expect(app(page).getByRole('dialog')).toHaveCount(0)
     await openTools(page)
-    const hud = app(page).getByRole('button', { name: /^Música: / })
+    const hud = app(page).getByRole('button', { name: 'Música', exact: true })
     await hud.click()
     await expect(app(page).getByRole('switch', { name: 'Activar la música' })).toHaveAttribute(
       'aria-checked',

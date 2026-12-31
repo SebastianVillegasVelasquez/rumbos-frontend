@@ -14,11 +14,12 @@ import {
   Menu,
   Trophy,
 } from 'lucide-react'
-import { IconButton } from '../../../components/ui/Button.tsx'
+import { MenuItem } from '../../../components/ui/MenuItem.tsx'
 import { es } from '../../../i18n/es.ts'
-import type { HudMetrics } from '../../../shared/hud/metrics.ts'
-import { SettingsPopover } from './SettingsPopover.tsx'
-import { FanCard, HudFan } from './HudFan.tsx'
+import { GAP, type HudMetrics } from '../../../shared/hud/metrics.ts'
+import type { HudSurface } from '../application/useHudSurface.ts'
+import { SettingsPanel } from './SettingsPanel.tsx'
+import { HudFan } from './HudFan.tsx'
 import { HUD_MENU_BUTTON_ID } from '../../../shared/hud/ids.ts'
 import {
   BRUJULA_BUTTON_ID,
@@ -36,9 +37,12 @@ import {
 } from './hudEntries.ts'
 import { inset } from './inset.ts'
 
-// The top-left fan: where to go from the map.
+const ICON = { size: 22, strokeWidth: 2.25, 'aria-hidden': true } as const
+
+// The top-left menu: where to go from the map.
 export const HudMenu = ({
   metrics,
+  surface,
   onOpenLevels,
   onToggleQuests,
   questsOpen,
@@ -51,6 +55,7 @@ export const HudMenu = ({
   onShowWelcome,
 }: {
   metrics: HudMetrics
+  surface: HudSurface
   // Absent when the course has a single level.
   onOpenLevels?: () => void
   onToggleQuests: () => void
@@ -72,229 +77,120 @@ export const HudMenu = ({
   }, [pressed])
   const cannotOpen = trainer?.mode === 'loading' || trainer?.mode === 'disabled'
   const reasonShown = Boolean(trainer?.note) && (trainer?.persistentNote || pressed)
+  // Everything here leaves the menu.
+  const leaving = (action: () => void) => () => {
+    surface.close()
+    action()
+  }
   return (
     <HudFan
       id={HUD_MENU_BUTTON_ID}
+      group="menu"
+      surface={surface}
       label={es.hud.menu}
-      icon={<Menu size={18} strokeWidth={3} aria-hidden />}
-      corner="top-left"
-      edge="left"
-      tour="menu"
+      shortLabel={es.hud.menuShort}
+      icon={<Menu size={20} strokeWidth={3} aria-hidden />}
+      listWidth={Math.min(metrics.fanWidth, 248)}
       panelWidth={metrics.fanWidth}
-      panelMaxHeight={metrics.menuMaxHeight}
+      maxHeight={metrics.menuMaxHeight}
       style={{ top: inset('top'), left: inset('left') }}
+      surfaceStyle={{ left: 0, top: `calc(100% + ${GAP}px)` }}
     >
-      {({ close }) => (
-        <>
-          {onOpenLevels && (
-            <FanCard
-              tour="levels"
-              description={es.hud.cards.levels}
-              descriptionId="hud-levels-what"
-            >
-              <IconButton
-                variant="surface"
-                aria-label={es.hud.levels}
-                aria-describedby="hud-levels-what"
-                title={es.hud.levels}
-                onClick={() => {
-                  close()
-                  onOpenLevels()
-                }}
-              >
-                <Layers size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
-            </FanCard>
-          )}
-          <FanCard tour="quests" description={es.hud.cards.quests} descriptionId="hud-quests-what">
-            <IconButton
-              variant="surface"
-              id={QUESTS_BUTTON_ID}
-              aria-label={es.hud.quests}
-              aria-describedby="hud-quests-what"
-              aria-expanded={questsOpen}
-              aria-controls={QUEST_LOG_ID}
-              title={es.hud.quests}
-              onClick={() => {
-                close()
-                onToggleQuests()
-              }}
-            >
-              <ListChecks size={18} strokeWidth={2.5} aria-hidden />
-            </IconButton>
-          </FanCard>
-          {trainer && (
-            <FanCard
-              tour="trainer"
-              description={reasonShown && trainer.note ? trainer.note : es.hud.cards.trainer}
-              descriptionId={`${TRAINER_BUTTON_ID}-what`}
-              live
-            >
-              <IconButton
-                variant="surface"
-                className="data-[disabled=true]:opacity-60"
-                id={TRAINER_BUTTON_ID}
-                aria-label={es.hud.trainer}
-                aria-disabled={cannotOpen}
-                aria-busy={trainer.mode === 'loading'}
-                aria-describedby={
-                  trainer.note ? `${TRAINER_BUTTON_ID}-why` : `${TRAINER_BUTTON_ID}-what`
-                }
-                data-disabled={cannotOpen}
-                data-trainer-mode={trainer.mode}
-                title={trainer.note ?? es.hud.trainer}
-                onClick={() => {
-                  if (cannotOpen) {
-                    setPressed(true)
-                    return
-                  }
-                  close()
-                  trainer.onOpen()
-                }}
-              >
-                {trainer.mode === 'loading' ? (
-                  <Loader2 size={18} strokeWidth={2.5} aria-hidden className="animate-spin" />
-                ) : (
-                  <Dumbbell size={18} strokeWidth={2.5} aria-hidden />
-                )}
-              </IconButton>
-              {/* What the button says about itself, always there for assistive technology. */}
-              {trainer.note && (
-                <span id={`${TRAINER_BUTTON_ID}-why`} className="sr-only">
-                  {trainer.note}
-                </span>
-              )}
-            </FanCard>
-          )}
-          {tutor?.kind === 'ready' && (
-            <FanCard
-              tour="tutor"
-              description={es.hud.cards.tutor}
-              descriptionId={`${TUTOR_BUTTON_ID}-what`}
-            >
-              <IconButton
-                variant="surface"
-                id={TUTOR_BUTTON_ID}
-                aria-label={es.hud.tutor}
-                aria-describedby={`${TUTOR_BUTTON_ID}-what`}
-                title={es.hud.tutorHint}
-                onClick={() => {
-                  close()
-                  tutor.onOpen()
-                }}
-              >
-                <Bot size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
-            </FanCard>
-          )}
-          {tutor?.kind === 'not-enabled' && (
-            <p
-              role="note"
-              className="border-soft rounded-lg bg-surface p-3 text-sm font-bold text-ink shadow-sm"
-            >
-              {es.hud.tutorNotEnabled}
-            </p>
-          )}
-          {brujula && (
-            <FanCard
-              tour="brujula"
-              description={es.hud.cards.brujula}
-              descriptionId={`${BRUJULA_BUTTON_ID}-what`}
-            >
-              <IconButton
-                variant="surface"
-                id={BRUJULA_BUTTON_ID}
-                aria-label={es.hud.brujula}
-                aria-describedby={`${BRUJULA_BUTTON_ID}-what`}
-                title={es.hud.brujula}
-                onClick={() => {
-                  close()
-                  brujula.onOpen()
-                }}
-              >
-                <Compass size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
-            </FanCard>
-          )}
-          {closing && (
-            <FanCard description={es.hud.cards.closing} descriptionId="hud-closing-what">
-              <IconButton
-                variant="surface"
-                id={CLOSING_BUTTON_ID}
-                aria-label={es.hud.closing}
-                aria-describedby="hud-closing-what"
-                title={es.hud.closing}
-                onClick={() => {
-                  close()
-                  closing.onOpen()
-                }}
-              >
-                <Flag size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
-            </FanCard>
-          )}
-          {farewell && (
-            <FanCard description={es.hud.cards.farewell} descriptionId="hud-farewell-what">
-              <IconButton
-                variant="surface"
-                id={FAREWELL_BUTTON_ID}
-                aria-label={es.hud.farewell}
-                aria-describedby="hud-farewell-what"
-                title={es.hud.farewell}
-                onClick={() => {
-                  close()
-                  farewell.onOpen()
-                }}
-              >
-                <Trophy size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
-            </FanCard>
-          )}
-          {suitcase && (
-            <FanCard description={es.hud.cards.suitcase} descriptionId="hud-suitcase-what">
-              <IconButton
-                variant="surface"
-                id={SUITCASE_BUTTON_ID}
-                aria-label={es.hud.suitcase(suitcase.count, suitcase.total)}
-                aria-describedby="hud-suitcase-what"
-                title={es.hud.suitcase(suitcase.count, suitcase.total)}
-                onClick={() => {
-                  close()
-                  suitcase.onOpen()
-                }}
-              >
-                <Luggage size={18} strokeWidth={2.5} aria-hidden />
-              </IconButton>
-            </FanCard>
-          )}
-          <FanCard tour="replay" description={es.tour.replayCard} descriptionId="hud-replay-what">
-            <IconButton
-              variant="surface"
-              aria-label={es.tour.replayTitle}
-              aria-describedby="hud-replay-what"
-              title={es.tour.replayTitle}
-              onClick={() => {
-                close()
-                requestTour()
-              }}
-            >
-              <CircleHelp size={18} strokeWidth={2.5} aria-hidden />
-            </IconButton>
-          </FanCard>
-          <FanCard tour="settings" description={es.hud.cards.settings}>
-            <SettingsPopover
-              onShowWelcome={
-                onShowWelcome
-                  ? () => {
-                      close()
-                      onShowWelcome()
-                    }
-                  : null
-              }
-            />
-          </FanCard>
-        </>
+      {onOpenLevels && (
+        <MenuItem
+          icon={<Layers {...ICON} />}
+          label={es.hud.levels}
+          hint={es.hud.cards.levels}
+          onClick={leaving(onOpenLevels)}
+        />
       )}
+      <MenuItem
+        id={QUESTS_BUTTON_ID}
+        icon={<ListChecks {...ICON} />}
+        label={es.hud.quests}
+        hint={es.hud.cards.quests}
+        aria-expanded={questsOpen}
+        aria-controls={QUEST_LOG_ID}
+        onClick={leaving(onToggleQuests)}
+      />
+      {trainer && (
+        <MenuItem
+          id={TRAINER_BUTTON_ID}
+          icon={
+            trainer.mode === 'loading' ? (
+              <Loader2 {...ICON} className="animate-spin" />
+            ) : (
+              <Dumbbell {...ICON} />
+            )
+          }
+          label={es.hud.trainer}
+          hint={trainer.note ?? es.hud.cards.trainer}
+          note={reasonShown ? trainer.note : null}
+          className="data-[disabled=true]:opacity-70"
+          aria-disabled={cannotOpen}
+          aria-busy={trainer.mode === 'loading'}
+          data-disabled={cannotOpen}
+          data-trainer-mode={trainer.mode}
+          onClick={cannotOpen ? () => setPressed(true) : leaving(trainer.onOpen)}
+        />
+      )}
+      {tutor?.kind === 'ready' && (
+        <MenuItem
+          id={TUTOR_BUTTON_ID}
+          icon={<Bot {...ICON} />}
+          label={es.hud.tutor}
+          hint={es.hud.cards.tutor}
+          onClick={leaving(tutor.onOpen)}
+        />
+      )}
+      {tutor?.kind === 'not-enabled' && surface.panel === null && (
+        <p role="note" className="px-3 py-2 text-sm font-semibold text-ink-soft">
+          {es.hud.tutorNotEnabled}
+        </p>
+      )}
+      {brujula && (
+        <MenuItem
+          id={BRUJULA_BUTTON_ID}
+          icon={<Compass {...ICON} />}
+          label={es.hud.brujula}
+          hint={es.hud.cards.brujula}
+          onClick={leaving(brujula.onOpen)}
+        />
+      )}
+      {closing && (
+        <MenuItem
+          id={CLOSING_BUTTON_ID}
+          icon={<Flag {...ICON} />}
+          label={es.hud.closing}
+          hint={es.hud.cards.closing}
+          onClick={leaving(closing.onOpen)}
+        />
+      )}
+      {farewell && (
+        <MenuItem
+          id={FAREWELL_BUTTON_ID}
+          icon={<Trophy {...ICON} />}
+          label={es.hud.farewell}
+          hint={es.hud.cards.farewell}
+          onClick={leaving(farewell.onOpen)}
+        />
+      )}
+      {suitcase && (
+        <MenuItem
+          id={SUITCASE_BUTTON_ID}
+          icon={<Luggage {...ICON} />}
+          label={es.hud.suitcase(suitcase.count, suitcase.total)}
+          hint={es.hud.cards.suitcase}
+          onClick={leaving(suitcase.onOpen)}
+        />
+      )}
+      <MenuItem
+        icon={<CircleHelp {...ICON} />}
+        label={es.tour.replayTitle}
+        hint={es.tour.replayCard}
+        onClick={leaving(requestTour)}
+      />
+      <SettingsPanel onShowWelcome={onShowWelcome && leaving(onShowWelcome)} />
     </HudFan>
   )
 }

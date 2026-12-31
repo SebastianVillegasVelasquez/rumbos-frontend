@@ -259,36 +259,69 @@
   opacity: 1;
 }
 
-/* The unfolded corner groups of the HUD: a short fade and rise. Folded, the cards stay
-   mounted but hidden (and inert, see HudFan) so the music keeps running. */
+/* The unfolded corner groups of the HUD: a short fade and rise on the way in. Folded, the entries
+   stay mounted but hidden (and inert, see HudFan) so the music keeps running. */
 .hud-fan-panel {
   visibility: hidden;
   opacity: 0;
-  transform: translateY(-6px) scale(0.97);
-  transform-origin: top left;
-  transition:
-    opacity 140ms ease,
-    transform 140ms ease,
-    visibility 0s linear 140ms;
-}
-.hud-fan-panel[data-corner='bottom-right'] {
-  transform: translateY(6px) scale(0.97);
-  transform-origin: bottom right;
+  transform: translateY(6px);
+  padding: 6px;
+  overflow-y: auto;
 }
 .hud-fan-panel[data-open='true'] {
   visibility: visible;
   opacity: 1;
   transform: none;
-  transition-delay: 0s;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
 }
-/* A card whose control is not there (a music track that cannot play) leaves no orphan text. */
-.hud-fan-card:not(:has(button)) {
+/* A panel keeps its title in sight: only its body scrolls. */
+.hud-fan-panel[data-panel] {
+  padding: 0;
+  overflow: hidden;
+}
+/* A group with nothing in it (its only entry was a track that cannot play) has no button. */
+.hud-fan:not(:has(.hud-fan-panel button)) {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hud-fan-panel {
+  .hud-fan-panel[data-open='true'] {
     transition: none;
   }
+}
+
+/* One entry of a menu: the whole row is the button. */
+.menu-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+}
+.menu-item:hover {
+  background: var(--color-sun-tint);
+}
+.menu-item:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+}
+.menu-item-icon {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  color: var(--color-primary);
 }
 
 /* The now-playing disc: one turn every 12 s, only while the music is audible.

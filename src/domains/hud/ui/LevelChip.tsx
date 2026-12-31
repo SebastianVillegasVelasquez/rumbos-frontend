@@ -33,7 +33,7 @@ export const LevelChip = ({
         background: 'var(--hud-scrim)',
         maxWidth: metrics.chipMaxWidth,
         ...(metrics.chipOnTop
-          ? { top: inset('top'), left: '50%', transform: 'translateX(-50%)' }
+          ? { top: inset('top'), left: metrics.chipCenter, transform: 'translateX(-50%)' }
           : {
               left: inset('left'),
               bottom: `calc(${inset('bottom')} + ${metrics.rects.guard ? '52px' : '0px'})`,

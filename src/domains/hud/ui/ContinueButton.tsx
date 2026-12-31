@@ -6,7 +6,7 @@ import type { HudMetrics } from '../../../shared/hud/metrics.ts'
 import { inset } from './inset.ts'
 
 // "Continuar", or that the level is done. It is the way forward, so it never fades with the
-// rest of the HUD.
+// rest of the HUD, and it wears the color every step forward has.
 export const ContinueButton = ({
   action: continueAction,
   metrics,
@@ -49,6 +49,7 @@ export const ContinueButton = ({
       </p>
     ) : (
       <Button
+        variant="secondary"
         size="sm"
         data-tour="next"
         className="pointer-events-auto max-w-full"
