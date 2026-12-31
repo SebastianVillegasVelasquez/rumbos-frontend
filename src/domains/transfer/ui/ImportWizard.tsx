@@ -281,7 +281,7 @@ const UploadStep = ({
             <p className="break-words text-sm font-bold text-ink">
               {percent < 100 ? text.upload.uploading(uploading.fileName) : text.upload.checking}
             </p>
-            <ProgressBar value={percent} max={100} />
+            <ProgressBar value={percent} max={100} label={text.upload.progressLabel} />
             <p className="text-xs font-semibold text-ink-soft">{text.upload.progress(percent)}</p>
           </div>
         ) : (

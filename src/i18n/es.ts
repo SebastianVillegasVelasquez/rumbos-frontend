@@ -147,6 +147,7 @@ export const es = {
       completed: 'Completado',
     },
     progress: (done: number, total: number) => `${done}/${total}`,
+    progressLabel: 'Avance del nivel',
     createLevel: 'Crear nivel',
     manage: {
       rename: 'Renombrar nivel',
@@ -1938,6 +1939,7 @@ export const es = {
         choose: 'Elegir archivo',
         wrongType: 'Elige un archivo con la extensión .rumbos.',
         empty: 'El archivo está vacío.',
+        progressLabel: 'Avance de la subida',
         uploading: (name: string) => `Subiendo ${name}…`,
         progress: (percent: number) => `${percent} %`,
         checking: 'Revisando el archivo…',
