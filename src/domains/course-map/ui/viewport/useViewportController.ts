@@ -22,7 +22,7 @@ const SMOOTH_REMAINING_FRACTION = 0.03
 interface FlyToAnim {
   from: Camera
   to: Camera
-  start: number
+  start: number | null
   duration: number
   easing: (t: number) => number
 }
@@ -107,6 +107,9 @@ export function useViewportController(options: ViewportOptions = {}) {
   const tick = (frame: { time: number; timeDiff: number }) => {
     if (flyToRef.current) {
       const anim = flyToRef.current
+      // The ticker's clock stands still while it is paused (an activity open over the map), so
+      // the flight starts with its first frame and not at the page's time.
+      anim.start ??= frame.time
       const t = clampNum((frame.time - anim.start) / anim.duration, 0, 1)
       const eased = anim.easing(t)
       const camera: Camera = {
@@ -236,7 +239,7 @@ export function useViewportController(options: ViewportOptions = {}) {
     flyToRef.current = {
       from: posRef.current,
       to,
-      start: performance.now(),
+      start: null,
       duration: durationMs,
       easing,
     }
