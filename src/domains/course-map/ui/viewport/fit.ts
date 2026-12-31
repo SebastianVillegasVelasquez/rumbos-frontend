@@ -22,6 +22,20 @@ export const computeBaseScale = (
   }
 }
 
+// How much wider than its picture a map may be drawn. The painted ground takes this much
+// without looking stretched; the stops are drawn over it and keep their shape. The host's
+// frame leaves the same room (format_rumbos, styles.css).
+export const MAX_WIDENING = 1.08
+
+// The map takes the free room at its sides, up to that much, and is still seen whole from top to
+// bottom. A frame with no such room changes nothing.
+export const widenedDesign = (natural: DesignSize, viewport: Size): DesignSize => {
+  if (natural.width <= 0 || natural.height <= 0 || viewport.width <= 0 || viewport.height <= 0)
+    return natural
+  const room = viewport.width / viewport.height / (natural.width / natural.height)
+  return { width: natural.width * clampNum(room, 1, MAX_WIDENING), height: natural.height }
+}
+
 export const isPortraitPhoneSize = ({ width, height }: { width: number; height: number }) =>
   width > 0 && width < 768 && height > width * 1.2
 

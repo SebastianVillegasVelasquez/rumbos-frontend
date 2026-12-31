@@ -92,6 +92,7 @@ export const useMapFraming = ({
   const framedRef = useRef(false)
   const wasPortraitPhoneRef = useRef(false)
   const framedSizeRef = useRef<Size | null>(null)
+  const framedWidthRef = useRef(designSize.width)
   useEffect(() => {
     if (size.width <= 0 || size.height <= 0) return
     // What the last frame showed, before its scale is gone.
@@ -101,6 +102,9 @@ export const useMapFraming = ({
     controller.setBaseScale(base)
     const previous = framedSizeRef.current ?? size
     framedSizeRef.current = size
+    // The map may be a little wider in its new frame: the same place is further along.
+    const widened = designSize.width / framedWidthRef.current
+    framedWidthRef.current = designSize.width
 
     const turnedUpright = isPortraitPhone && !wasPortraitPhoneRef.current
     const turnedAway = !isPortraitPhone && wasPortraitPhoneRef.current
@@ -115,7 +119,7 @@ export const useMapFraming = ({
         setShowsWholeMap(false)
       } else if (!(isPortraitPhone && filled && !showsWholeMap && frameNextStop())) {
         controller.flyTo(
-          (previous.width / 2 - seen.x) / seen.scale,
+          ((previous.width / 2 - seen.x) / seen.scale) * widened,
           (previous.height / 2 - seen.y) / seen.scale,
           seen.zoomFactor,
           0
