@@ -250,7 +250,11 @@ const LevelCard = ({
             <span>{es.home.card.activities(map.bubbleCount)}</span>
             <span>{es.levels.progress(map.completeCount, map.bubbleCount)}</span>
           </div>
-          <ProgressBar value={map.completeCount} max={Math.max(map.bubbleCount, 1)} />
+          <ProgressBar
+            value={map.completeCount}
+            max={Math.max(map.bubbleCount, 1)}
+            label={es.levels.progressLabel}
+          />
           {editable && map.publication && (
             <PublicationChip status={map.publication.status} number={map.publication.number} />
           )}

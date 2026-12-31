@@ -1,6 +1,7 @@
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { esAssessment } from '../../../i18n/assessment.es.ts'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { Button } from '../../../components/ui/Button.tsx'
 import { loadClip } from '../infrastructure/clipSource.ts'
 
@@ -173,7 +174,12 @@ const Clip = ({ url, label, transcript = null, speeds = false }: ClipPlayerProps
           onClick={toggle}
           aria-pressed={status === 'playing'}
           aria-busy={source === 'loading'}
-          aria-label={`${status === 'playing' ? text.pause : failed ? text.audioRetry : text.listen}: ${label}`}
+          // It holds what the button shows, so asking for that by voice finds it.
+          aria-label={
+            status === 'playing'
+              ? `${text.pause}: ${label}. ${text.listening}`
+              : `${failed ? text.audioRetry : text.listen}: ${label}`
+          }
         >
           {status === 'playing' ? (
             <Pause size={18} strokeWidth={3} aria-hidden />
@@ -211,7 +217,9 @@ const Clip = ({ url, label, transcript = null, speeds = false }: ClipPlayerProps
         </p>
       )}
       {transcript && shown && (
-        <p className="rounded-md bg-surface-muted p-3 text-sm">{transcript}</p>
+        <p className="rounded-md bg-surface-muted p-3 text-sm">
+          <CourseText>{transcript}</CourseText>
+        </p>
       )}
     </div>
   )

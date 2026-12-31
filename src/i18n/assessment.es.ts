@@ -71,8 +71,7 @@ export const esAssessment = {
 
   // The runner.
   runner: {
-    sectionLine: (index: number, total: number, title: string) =>
-      `Sección ${index} de ${total} · ${title}`,
+    sectionLine: (index: number, total: number) => `Sección ${index} de ${total} · `,
     progress: 'Secciones de la evaluación',
     sectionDot: (
       n: number,
@@ -118,7 +117,7 @@ export const esAssessment = {
     allDone: 'Respondiste todas las preguntas.',
     unanswered: (n: number) =>
       `${n} ${plural(n, 'pregunta sin terminar', 'preguntas sin terminar')}`,
-    item: (n: number, section: string) => `Pregunta ${n} · ${section}`,
+    item: (n: number) => `Pregunta ${n} · `,
     partial: 'Incompleta',
     empty: 'Sin responder',
     go: (n: number) => `Ir a la pregunta ${n}`,
@@ -151,10 +150,10 @@ export const esAssessment = {
     match: {
       hint: 'Elige un audio y luego el lugar que le corresponde. Para quitar una unión, elígela de nuevo.',
       joined: 'Unión hecha.',
-      clipSelected: (n: number) => `Audio ${n}, elegido`,
-      clipPaired: (n: number, place: string) => `Audio ${n}, unido con ${place}`,
+      clipSelected: ', elegido',
+      clipJoined: (n: number) => `Audio ${n}, unido con`,
       place: (text: string) => text,
-      placePaired: (text: string, n: number) => `${text}, unido con el audio ${n}`,
+      placeJoined: (n: number) => `, unido con el audio ${n}`,
       remove: 'Quitar unión',
       places: 'Lugares',
       clips: 'Audios',

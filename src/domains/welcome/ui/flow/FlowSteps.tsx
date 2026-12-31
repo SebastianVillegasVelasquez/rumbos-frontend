@@ -55,6 +55,7 @@ import { quizStepView } from '../../domain/quizStepView.ts'
 import { PreviewActivity } from './PreviewActivity.tsx'
 import { createQuizWatcher, gateFromView, quizAvailability } from '../../application/quizWatcher.ts'
 import { LazyPdfPages } from './LazyPdfPages.tsx'
+import { useFrameRing } from './useFrameRing.ts'
 
 const text = es.flow
 
@@ -203,6 +204,8 @@ export const AckCheckbox = ({
 
 export const StepHtml = ({ step, state, dispatch }: StepContext & { step: WelcomeHtmlStep }) => {
   const theme = useHtmlTheme()
+  const frame = useRef<HTMLIFrameElement>(null)
+  const ring = useFrameRing(frame)
   const attributes = htmlStepFrameAttributes({
     theme,
     html: step.html,
@@ -212,6 +215,7 @@ export const StepHtml = ({ step, state, dispatch }: StepContext & { step: Welcom
   return (
     <div className="flex flex-col gap-4 pt-4">
       <iframe
+        ref={frame}
         title={text.html.frameTitle(step.title)}
         sandbox={attributes.sandbox}
         srcDoc={attributes.srcDoc}
@@ -222,6 +226,7 @@ export const StepHtml = ({ step, state, dispatch }: StepContext & { step: Welcom
         // Focusable, so the keyboard can scroll its content.
         tabIndex={0}
         className="flow-frame"
+        data-ring={ring || undefined}
       />
       {step.ack && (
         <div className="px-[var(--flow-pad)] pb-[var(--flow-pad)]">

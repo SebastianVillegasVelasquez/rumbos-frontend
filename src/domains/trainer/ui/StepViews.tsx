@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { CourseText } from '../../../components/ui/CourseText.tsx'
 import { announce } from '../../../components/ui/announce.ts'
 import { esTrainer } from '../../../i18n/trainer.es.ts'
 import { ClipPlayer } from '../../audio/ui/index.ts'
@@ -25,7 +26,7 @@ interface ViewProps<T extends Step = Step> {
 
 const Prompt = ({ id, children }: { id: string; children: string }) => (
   <p id={id} className="text-lg font-semibold">
-    {children}
+    <CourseText>{children}</CourseText>
   </p>
 )
 
@@ -56,7 +57,7 @@ const Choices = ({
           onChange={() => onPick(option.option_id)}
         />
         <span className="exam-choice-mark" aria-hidden />
-        <span>{option.text}</span>
+        <CourseText>{option.text}</CourseText>
       </label>
     ))}
   </div>
@@ -102,7 +103,7 @@ const GapFill = ({ step, draft, disabled, onDraft }: ViewProps) => {
       <Prompt id={id}>{step.prompt}</Prompt>
       <p className="text-lg leading-10">
         {pieces.map((piece, index) => {
-          if (piece.kind === 'text') return <span key={index}>{piece.value}</span>
+          if (piece.kind === 'text') return <CourseText key={index}>{piece.value}</CourseText>
           const n = pieces.slice(0, index + 1).filter((p) => p.kind === 'blank').length
           const gap = step.gaps.find((g) => g.gap_id === piece.value)
           const label = text.gap(n)
@@ -117,7 +118,7 @@ const GapFill = ({ step, draft, disabled, onDraft }: ViewProps) => {
             >
               <option value="">{text.chooseWord}</option>
               {gap.options.map((option) => (
-                <option key={option.option_id} value={option.option_id}>
+                <option key={option.option_id} lang="en" value={option.option_id}>
                   {option.text}
                 </option>
               ))}
@@ -167,13 +168,13 @@ const Reorder = ({ step, draft, disabled, onDraft }: ViewProps) => {
                 className="exam-pick"
                 data-paired="true"
                 disabled={disabled}
-                aria-label={text.takeBack(word(tokenId))}
                 onClick={() => {
                   onDraft(removeToken(draft, tokenId))
                   announce(text.takeBack(word(tokenId)))
                 }}
               >
-                {word(tokenId)}
+                <span className="sr-only">{text.takeBack('')}</span>
+                <CourseText>{word(tokenId)}</CourseText>
               </button>
             </li>
           ))}
@@ -190,10 +191,10 @@ const Reorder = ({ step, draft, disabled, onDraft }: ViewProps) => {
                 type="button"
                 className="exam-pick"
                 disabled={disabled}
-                aria-label={text.place(token.text)}
                 onClick={() => onDraft(placeToken(draft, token.token_id))}
               >
-                {token.text}
+                <span className="sr-only">{text.place('')}</span>
+                <CourseText>{token.text}</CourseText>
               </button>
             </li>
           ))}
@@ -250,7 +251,7 @@ const Match = ({ step, draft, disabled, onDraft }: ViewProps) => {
               }
               onClick={() => pick(side, entry.id)}
             >
-              <span>{entry.text}</span>
+              <CourseText>{entry.text}</CourseText>
               {mate && (
                 <span className="exam-pick-tag" aria-hidden>
                   {side === 'left' ? word('right', mate) : word('left', mate)}
@@ -335,7 +336,7 @@ const DialogueTurn = (props: ViewProps) => {
       <div className="flex flex-col gap-3">
         <div className="max-w-[85%] self-start rounded-lg border-soft bg-surface-muted p-3">
           <p id={id} className="text-base font-semibold">
-            {line.text}
+            <CourseText>{line.text}</CourseText>
           </p>
           {line.audio && (
             <ClipPlayer
@@ -359,7 +360,9 @@ const DialogueTurn = (props: ViewProps) => {
             </>
           )}
         </div>
-        <p className="text-sm font-semibold text-ink-soft">{step.prompt}</p>
+        <p className="text-sm font-semibold text-ink-soft">
+          <CourseText>{step.prompt}</CourseText>
+        </p>
         {step.mode === 'choose' && step.options ? (
           <Choices
             labelledBy={id}
@@ -403,7 +406,11 @@ const DialogueTurn = (props: ViewProps) => {
           className="flex max-h-[170px] flex-col gap-3 overflow-y-auto rounded-md border-hair bg-surface-muted p-3 md:max-h-none"
         >
           <h3 className="text-sm font-extrabold">{copy.help}</h3>
-          {aid.hints && step.hint && <p className="text-sm">{step.hint}</p>}
+          {aid.hints && step.hint && (
+            <p className="text-sm">
+              <CourseText>{step.hint}</CourseText>
+            </p>
+          )}
           {step.mode === 'type' && aid.starters && step.starters.length > 0 && (
             <div>
               <p className="text-xs font-extrabold tracking-wide text-ink-soft uppercase">
@@ -416,10 +423,10 @@ const DialogueTurn = (props: ViewProps) => {
                       type="button"
                       className="exam-pick"
                       disabled={disabled}
-                      aria-label={copy.useStarter(starter)}
                       onClick={() => onDraft({ text: starter })}
                     >
-                      {starter}
+                      <span className="sr-only">{copy.useStarter('')}</span>
+                      <CourseText>{starter}</CourseText>
                     </button>
                   </li>
                 ))}
@@ -440,7 +447,7 @@ const DialogueTurn = (props: ViewProps) => {
                       disabled={disabled}
                       onClick={() => append(word)}
                     >
-                      {word}
+                      <CourseText>{word}</CourseText>
                     </button>
                   </li>
                 ))}

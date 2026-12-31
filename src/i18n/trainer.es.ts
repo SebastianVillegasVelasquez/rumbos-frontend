@@ -58,7 +58,6 @@ export const esTrainer = {
   },
   lessons: {
     title: 'Elige una lección',
-    module: (title: string) => title,
     activities: (n: number) => (n === 1 ? '1 actividad' : `${n} actividades`),
     minutes: (n: number) => `${n} min`,
     state: { not_started: 'Sin hacer', in_progress: 'En curso', finished: 'Terminada' },
