@@ -37,16 +37,11 @@
 /* Brand header zone: navy with a yellow edge, holding the progress. */
 .flow-card-head {
   flex: none;
-  padding: 14px var(--flow-pad) 12px;
+  /* The host puts its exit in the top-right 64x64 corner of the window. */
+  padding: 14px max(var(--flow-pad), 64px) 12px var(--flow-pad);
   border-top: 6px solid var(--color-accent);
   background: var(--color-ink);
   color: var(--color-surface);
-}
-/* The host puts its exit in the top-right 64x64 corner of the window. */
-@media (max-width: 1100px) {
-  .flow-card-head {
-    padding-right: max(var(--flow-pad), 64px);
-  }
 }
 
 .flow-card-scroll {

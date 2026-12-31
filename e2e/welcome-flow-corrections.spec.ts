@@ -111,3 +111,22 @@ for (const [w, h] of WINDOWS) {
     expect(await size()).toEqual([w, h])
   })
 }
+
+// While the flow has the whole window, the host's exit takes its top-right 64x64 corner.
+for (const [w, h] of [...WINDOWS, [1101, 700], [1536, 679]] as const) {
+  test(`the header leaves the host's corner free at ${w}x${h}`, async ({ page, context }) => {
+    await open(page, context, [w, h])
+    const sound = dialog(page).getByRole('button', { name: /sonido/i })
+    await expect(sound).toBeVisible()
+    const inCorner = await dialog(page)
+      .locator('.flow-card-head button')
+      .evaluateAll(
+        (buttons) =>
+          buttons.filter((button) => {
+            const { right, top } = button.getBoundingClientRect()
+            return right > innerWidth - 64 && top < 64
+          }).length
+      )
+    expect(inCorner).toBe(0)
+  })
+}
