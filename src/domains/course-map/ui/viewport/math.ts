@@ -77,14 +77,43 @@ export function clampAxis(
   return clampNum(pos, min, max)
 }
 
-export function clampCamera(camera: Camera, bounds: Bounds, margin = 0): Camera {
+// Something of the map that has to stay over a strip at the foot of the viewport: `bottom` in
+// content units, `strip` in pixels.
+export interface KeepClear {
+  bottom: number
+  strip: number
+}
+
+export function clampCamera(
+  camera: Camera,
+  bounds: Bounds,
+  margin = 0,
+  keepClear: KeepClear | null = null
+): Camera {
   const contentW = bounds.contentWidth * camera.scale
   const contentH = bounds.contentHeight * camera.scale
   return {
     scale: camera.scale,
     x: clampAxis(camera.x, contentW, bounds.viewportWidth, margin),
-    y: clampAxis(camera.y, contentH, bounds.viewportHeight, margin),
+    y: clampY(camera, contentH, bounds.viewportHeight, margin, keepClear),
   }
+}
+
+// Like clampAxis, with room under the content when `keepClear` would end on the strip even at the
+// end of the way down.
+function clampY(
+  camera: Camera,
+  contentSize: number,
+  viewportSize: number,
+  margin: number,
+  keepClear: KeepClear | null
+): number {
+  const lowest = clampAxis(-Infinity, contentSize, viewportSize, margin)
+  const room = keepClear
+    ? Math.max(0, lowest + keepClear.bottom * camera.scale - (viewportSize - keepClear.strip))
+    : 0
+  if (contentSize <= viewportSize) return lowest - room
+  return clampNum(camera.y, lowest - room, margin)
 }
 
 // Zooms around a screen-space point (e.g. the cursor), keeping the content

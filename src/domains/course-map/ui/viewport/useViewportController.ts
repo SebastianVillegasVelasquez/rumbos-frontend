@@ -9,6 +9,7 @@ import {
   lerp,
   zoomAtPoint,
   type Camera,
+  type KeepClear,
 } from './math.ts'
 import { sharedTicker } from '../../../../fx/ticker.ts'
 
@@ -56,6 +57,8 @@ export function useViewportController(options: ViewportOptions = {}) {
   const contentSizeRef = useRef({ width: 0, height: 0 })
   const viewportSizeRef = useRef({ width: 0, height: 0 })
 
+  const keepClearRef = useRef<KeepClear | null>(null)
+
   const posRef = useRef<Camera>({ x: 0, y: 0, scale: 1 })
   const zoomFactorRef = useRef(1)
   const smoothTargetRef = useRef<Camera | null>(null)
@@ -69,6 +72,8 @@ export function useViewportController(options: ViewportOptions = {}) {
     viewportWidth: viewportSizeRef.current.width,
     viewportHeight: viewportSizeRef.current.height,
   })
+
+  const clamp = (camera: Camera) => clampCamera(camera, bounds(), margin, keepClearRef.current)
 
   const applyToStage = () => {
     const stage = stageRef.current
@@ -87,7 +92,7 @@ export function useViewportController(options: ViewportOptions = {}) {
   }
 
   const setPos = (camera: Camera, options2: { clampIt?: boolean } = {}) => {
-    const next = options2.clampIt === false ? camera : clampCamera(camera, bounds(), margin)
+    const next = options2.clampIt === false ? camera : clamp(camera)
     posRef.current = next
     zoomFactorRef.current = baseScaleRef.current > 0 ? next.scale / baseScaleRef.current : 1
     applyToStage()
@@ -157,6 +162,13 @@ export function useViewportController(options: ViewportOptions = {}) {
     setPos(posRef.current)
   }
 
+  // What of the map must not end under the buttons (see clampCamera). A move that is under way
+  // ends where it was going.
+  const setKeepClear = (keepClear: KeepClear | null) => {
+    keepClearRef.current = keepClear
+    if (!flyToRef.current) setPos(posRef.current)
+  }
+
   // Called on resize: updates the base ("100%") scale while preserving the
   // user's current zoom factor and, as closely as clamping allows, their
   // current framing.
@@ -172,7 +184,7 @@ export function useViewportController(options: ViewportOptions = {}) {
     if (instant || reducedMotionRef.current) {
       setPos(camera)
     } else {
-      smoothTargetRef.current = clampCamera(camera, bounds(), margin)
+      smoothTargetRef.current = clamp(camera)
     }
   }
 
@@ -216,11 +228,7 @@ export function useViewportController(options: ViewportOptions = {}) {
     const scale = baseScaleRef.current * clampNum(zoomFactor, minZoom, maxZoom)
     const vw = viewportSizeRef.current.width
     const vh = viewportSizeRef.current.height
-    const to = clampCamera(
-      { x: vw / 2 - x * scale, y: vh / 2 - y * scale, scale },
-      bounds(),
-      margin
-    )
+    const to = clamp({ x: vw / 2 - x * scale, y: vh / 2 - y * scale, scale })
     if (reducedMotionRef.current || durationMs <= 0) {
       setPos(to)
       return
@@ -232,6 +240,12 @@ export function useViewportController(options: ViewportOptions = {}) {
       duration: durationMs,
       easing,
     }
+  }
+
+  // Straight to a camera, as far as the limits allow.
+  const moveTo = (camera: Camera) => {
+    cancelMotion()
+    setPos(camera)
   }
 
   const resetView = (instant = false) => {
@@ -253,6 +267,15 @@ export function useViewportController(options: ViewportOptions = {}) {
 
   const getState = (): ViewportState => ({ ...posRef.current, zoomFactor: zoomFactorRef.current })
 
+  // Where the camera is going, or where it is when it stands still.
+  const getGoal = (): ViewportState => {
+    const camera = flyToRef.current?.to ?? smoothTargetRef.current ?? posRef.current
+    return {
+      ...camera,
+      zoomFactor: baseScaleRef.current > 0 ? camera.scale / baseScaleRef.current : 1,
+    }
+  }
+
   const clampEdge = (axis: 'x' | 'y', value: number) => {
     const b = bounds()
     return axis === 'x'
@@ -271,6 +294,9 @@ export function useViewportController(options: ViewportOptions = {}) {
       setContentSize,
       setViewportSize,
       setBaseScale,
+      setKeepClear,
+      moveTo,
+      getGoal,
       panBy,
       zoomAt,
       setZoomFactor,
