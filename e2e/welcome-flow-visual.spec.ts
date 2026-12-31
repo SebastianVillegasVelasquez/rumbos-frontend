@@ -77,6 +77,25 @@ const quizStep = (mandatory: boolean) => ({
 const flowOf = (...steps: object[]) => ({ ...head, steps })
 const walk = flowOf(welcomeStep, videoStep(false), htmlStep(false), pdfStep, quizStep(false))
 
+// A one-page document of two drawn lines: with no text, every system paints the same.
+const onePagePdf = () => {
+  const drawing = '0.07 0.16 0.29 rg 60 700 300 24 re f 0.8 g 60 660 480 12 re f'
+  const objects = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<<>>>>',
+    `<</Length ${drawing.length}>>stream\n${drawing}\nendstream`,
+  ]
+  let file = '%PDF-1.4\n'
+  const rows = objects.map((body, i) => {
+    const at = String(file.length).padStart(10, '0')
+    file += `${i + 1} 0 obj${body}endobj\n`
+    return `${at} 00000 n \n`
+  })
+  const start = file.length
+  return `${file}xref\n0 5\n0000000000 65535 f \n${rows.join('')}trailer<</Size 5/Root 1 0 R>>\nstartxref\n${start}\n%%EOF`
+}
+
 const open = async (
   page: Page,
   context: BrowserContext,
@@ -85,11 +104,11 @@ const open = async (
 ) => {
   await stubMedia(context)
   await routeProvider(context, 'small')
-  // A stand-in for the document so the viewer does not depend on a PDF plugin.
   await context.route(/\/assets\/[0-9a-f-]{36}$/, (route) =>
     route.fulfill({
-      contentType: 'text/html',
-      body: '<!doctype html><body style="margin:0;background:#eee;font:16px system-ui;padding:24px">Documento</body>',
+      contentType: 'application/pdf',
+      headers: { 'access-control-allow-origin': '*' },
+      body: onePagePdf(),
     })
   )
   await page.goto('/mock-host/index.html')
@@ -107,11 +126,8 @@ const open = async (
   await app(page).getByRole('dialog', { name: 'Bienvenida', exact: true }).waitFor()
   // A mandatory flow takes the host's full stage; the baselines are the inline look
   // (the frame at the size a course gives it), so the viewer leaves the stage.
-  const exit = page.getByRole('button', { name: 'Exit full screen' })
-  if ((await exit.count()) > 0) {
-    await exit.click()
-    await expect(page.locator('#frame-wrap')).not.toHaveClass(/fullscreen/)
-  }
+  await page.getByRole('button', { name: 'Exit full screen' }).click()
+  await expect(page.locator('#frame-wrap')).not.toHaveClass(/fullscreen/)
 }
 
 const dialog = (page: Page) => app(page).getByRole('dialog', { name: 'Bienvenida', exact: true })
@@ -145,6 +161,7 @@ for (const [width, height] of SIZES) {
 
       await next(page).click()
       await dialog(page).getByRole('heading', { name: 'Reglamento' }).waitFor()
+      await dialog(page).getByText('Página 1 de 1').waitFor({ state: 'attached' })
       await shot(page, `4-pdf-${width}`)
 
       await next(page).click()

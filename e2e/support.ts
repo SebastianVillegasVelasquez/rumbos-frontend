@@ -106,6 +106,20 @@ export const setFrameSize = async (page: Page, w: number, h: number) => {
   await page.waitForTimeout(150)
 }
 
+// The same for a flow that asks for the whole window as it opens: fullscreen drops the size the
+// frame had, so the size is set once the flow is there, and checked.
+export const setStageSize = async (page: Page, w: number, h: number) => {
+  await expect(page.getByRole('button', { name: 'Exit full screen' })).toBeVisible()
+  await setFrameSize(page, w, h)
+  await expect
+    .poll(() =>
+      app(page)
+        .locator('body')
+        .evaluate(() => [innerWidth, innerHeight])
+    )
+    .toEqual([w, h])
+}
+
 // Measures the video panel (the iframe's parent) and the iframe in the app.
 export const probe = async (page: Page): Promise<Probe> => {
   const frame = page.frames().find((f) => f !== page.mainFrame() && f.url().includes('/embed'))!

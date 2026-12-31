@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, board, routeProvider, setFrameSize } from './support.ts'
+import { app, board, routeProvider, setStageSize } from './support.ts'
 import { stubMedia } from './audioStub.ts'
 import { TrainerMock } from './trainerMock.ts'
 
@@ -47,9 +47,9 @@ const open = async (page: Page, steps: object[], [width, height]: readonly [numb
     `${current.split('?')[0]}?mockStableIds=1&mockWelcomeJson=${encodeURIComponent(JSON.stringify(flow))}`
   )
   await page.getByRole('button', { name: '(Re)load app' }).click()
-  await setFrameSize(page, width, height)
   await app(page).getByRole('button', { name: /^1/ }).first().click()
   await dialog(page).waitFor()
+  await setStageSize(page, width, height)
 }
 
 const box = (page: Page, selector: string) =>

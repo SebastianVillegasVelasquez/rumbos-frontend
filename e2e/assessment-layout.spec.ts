@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { app, setFrameSize, board } from './support.ts'
+import { app, board, setStageSize } from './support.ts'
 import { TrainerMock } from './trainerMock.ts'
 
 // The exam's layout at the windows a course gives it: the pinned footer, no sideways
@@ -51,11 +51,11 @@ const open = async (
     `${current.split('?')[0]}?mockStableIds=1&mockWelcomeJson=${encodeURIComponent(JSON.stringify(flow))}`
   )
   await page.getByRole('button', { name: '(Re)load app' }).click()
-  await setFrameSize(page, size[0], size[1])
   const level = app(page).getByRole('button', { name: /^1/ }).first()
   await level.waitFor({ timeout: 8000 })
   await level.click()
   await dialog(page).waitFor()
+  await setStageSize(page, size[0], size[1])
   if (zoom !== 1)
     await app(page)
       .locator('body')
