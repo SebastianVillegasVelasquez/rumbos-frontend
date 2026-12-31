@@ -14,8 +14,8 @@ const openStop = async (page: Page) => {
   })
   const box = (await canvas.boundingBox())!
   await page.mouse.click(box.x + first.x, box.y + first.y)
-  await page.getByRole('button', { name: 'Textos e insignia' }).click()
-  return page.getByRole('dialog', { name: 'Textos e insignia de la parada' })
+  await page.getByRole('button', { name: 'Textos y logro' }).click()
+  return page.getByRole('dialog', { name: 'Textos y logro de la parada' })
 }
 
 test('the badge and the texts of a stop are written and kept', async ({ page }, info) => {
@@ -27,7 +27,7 @@ test('the badge and the texts of a stop are written and kept', async ({ page }, 
   await page.waitForTimeout(1500)
 
   const dialog = await openStop(page)
-  const badge = dialog.getByLabel('Nombre de la insignia')
+  const badge = dialog.getByLabel('Nombre del logro')
   await expect(badge).toHaveValue('')
   await expect(badge).toHaveAttribute('placeholder', 'Quiz de introducción')
   await badge.fill('Primer paso')
@@ -39,7 +39,7 @@ test('the badge and the texts of a stop are written and kept', async ({ page }, 
   await expect(dialog).toHaveCount(0)
 
   const again = await openStop(page)
-  await expect(again.getByLabel('Nombre de la insignia')).toHaveValue('Primer paso')
+  await expect(again.getByLabel('Nombre del logro')).toHaveValue('Primer paso')
   await expect(again.getByLabel('Ya sabes…')).toHaveValue('Saludar en el muelle.')
   await expect(again.getByLabel('Minutos aproximados')).toHaveValue('5')
   await expect(again.getByLabel('Consejo')).toHaveValue('')

@@ -251,12 +251,12 @@ export const es = {
   },
   suitcase: {
     title: 'Tu maleta de viaje',
-    subtitle: 'Una insignia por cada parada que completas.',
+    subtitle: 'Un logro por cada parada que completas.',
     close: 'Cerrar',
     toggle: 'Maleta: abrir o cerrar',
     ready: '¡Maleta lista!',
-    open: (count: number, total: number) => `Abrir la maleta: ${count} de ${total} insignias`,
-    empty: 'Completa una parada para ganar su insignia.',
+    open: (count: number, total: number) => `Abrir la maleta: ${count} de ${total} logros`,
+    empty: 'Completa una parada para ganar su logro.',
     missing: 'Por descubrir',
     untitled: 'Parada',
     know: 'Ya sabes',
@@ -271,10 +271,10 @@ export const es = {
     start: 'Empezar',
     resume: 'Continuar',
     review: 'Repasar',
-    noMission: 'Entra, recorre la actividad y gana tu insignia.',
+    noMission: 'Entra, recorre la actividad y gana tu logro.',
     noMissionUntracked: 'Entra y recorre la actividad a tu ritmo.',
     started: 'Ya la empezaste. Sigue donde ibas.',
-    done: 'Ya tienes esta insignia. Puedes repasar cuando quieras.',
+    done: 'Ya tienes este logro. Puedes repasar cuando quieras.',
     minutes: (count: number) => (count === 1 ? 'Un minuto' : `Unos ${count} minutos`),
     minutesShort: 'MIN',
     toTheEnd: 'Llega hasta el final para completarla',
@@ -290,33 +290,33 @@ export const es = {
     opening: (name: string) => `Abriendo ${name}…`,
     saving: 'Guardando tu avance…',
     win: {
-      kicker: '¡Felicitaciones! Ganaste una insignia',
+      kicker: '¡Felicitaciones! Ganaste un logro',
       remaining: (count: number) =>
         count === 0
-          ? '¡Ya tienes todas las insignias!'
+          ? '¡Ya tienes todos los logros!'
           : count === 1
-            ? 'Te falta una insignia'
-            : `Te faltan ${count} insignias`,
+            ? 'Te falta un logro'
+            : `Te faltan ${count} logros`,
       next: (name: string) => `Sigue: ${name}`,
       keep: 'Guardar en mi maleta',
     },
     half: {
-      title: 'Tu insignia te espera',
+      title: 'Tu logro te espera',
       text: 'La parada aún no está completa. Entra de nuevo cuando quieras para terminarla.',
       resume: 'Seguir ahora',
     },
     again: {
       title: '¡Buen repaso!',
-      text: 'Esta insignia ya está en tu maleta.',
+      text: 'Este logro ya está en tu maleta.',
     },
     texts: {
-      open: 'Textos e insignia',
-      title: 'Textos e insignia de la parada',
-      hint: 'Todo es opcional. El ícono de la insignia es el de la parada.',
-      badge: 'Nombre de la insignia',
+      open: 'Textos y logro',
+      title: 'Textos y logro de la parada',
+      hint: 'Todo es opcional. El ícono del logro es el de la parada.',
+      badge: 'Nombre del logro',
       badgeHint: 'Vacío: usa el nombre de la actividad.',
       know: 'Ya sabes…',
-      knowHint: 'Lo que el estudiante aprendió. Sale al ganar la insignia y en la maleta.',
+      knowHint: 'Lo que el estudiante aprendió. Sale al ganar el logro y en la maleta.',
       mission: 'Misión',
       missionHint: 'Se lee antes de empezar.',
       minutes: 'Minutos aproximados',
