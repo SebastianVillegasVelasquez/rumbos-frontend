@@ -46,6 +46,7 @@ import {
   nameHalfWidth,
   nameShift,
   onScreen,
+  widenedDesign,
 } from './viewport/fit.ts'
 import {
   BACKGROUND_NODE_NAME,
@@ -135,7 +136,7 @@ export const MapCanvas = ({
   // The design-space canvas follows the background image's own aspect
   // ratio (width is always fixed; height adapts), falling back to the
   // default 16:9-ish aspect before the image has loaded.
-  const designSize: DesignSize = useMemo(
+  const naturalSize: DesignSize = useMemo(
     () => ({
       width: DESIGN_WIDTH,
       height:
@@ -144,6 +145,12 @@ export const MapCanvas = ({
           : DEFAULT_DESIGN_HEIGHT,
     }),
     [background]
+  )
+  const designWidth =
+    editable || fit === 'original' ? naturalSize.width : widenedDesign(naturalSize, size).width
+  const designSize: DesignSize = useMemo(
+    () => ({ width: designWidth, height: naturalSize.height }),
+    [designWidth, naturalSize]
   )
   // Vertical is the primary scroll axis unless the fit mode can only move
   // horizontally (fit-height leaves no vertical room to pan).

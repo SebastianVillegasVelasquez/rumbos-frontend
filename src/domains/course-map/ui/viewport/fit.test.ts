@@ -11,6 +11,7 @@ import {
   nameShift,
   onScreen,
   stopBox,
+  widenedDesign,
 } from './fit.ts'
 import { clampCamera } from './math.ts'
 
@@ -23,6 +24,17 @@ it('scales the map to the way it should fit', () => {
   assert.equal(computeBaseScale('contain', viewport, design), 0.5)
   assert.equal(computeBaseScale('original', viewport, design), 1)
   assert.equal(computeBaseScale('fit-width', { width: 0, height: 0 }, design), 1)
+})
+
+it('takes the room at its sides, a little, and keeps its height', () => {
+  const widthIn = (width: number, height: number) => widenedDesign(design, { width, height }).width
+  assert.equal(widthIn(1000, 500), 1000)
+  assert.equal(widthIn(1040, 500), 1040)
+  assert.equal(widthIn(2000, 500), 1080)
+  // Narrower than the picture: as it was.
+  assert.equal(widthIn(600, 500), 1000)
+  assert.equal(widthIn(0, 0), 1000)
+  assert.equal(widenedDesign(design, { width: 2000, height: 500 }).height, 500)
 })
 
 it('tells a phone held upright from other screens', () => {

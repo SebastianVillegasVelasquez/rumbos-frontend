@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { app, skipTour } from './support.ts'
+import { app, setFrameSize, skipTour } from './support.ts'
 
 // Fullscreen: the map takes the whole window, frames itself again on the way in, on the way out
 // and when the window changes, and the next stop ends whole and over "Continuar". The map is a
@@ -104,3 +104,28 @@ for (const [width, height] of [
     await expect(app(page).getByRole('button', { name: 'Vista del mapa' })).toBeVisible()
     await expectFramed(page, 'out')
   })
+
+test('a frame wider than the picture: the map takes a little of the room, whole from top to bottom', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1800, height: 1500 })
+  await openMap(page)
+  // The picture of the mock level is 16 / 9.
+  for (const [width, height, wide] of [
+    [1065, 599, 1065],
+    [1120, 599, 1120],
+    [1150, 599, 1150],
+  ]) {
+    await setFrameSize(page, width, height)
+    await page.waitForTimeout(500)
+    const picture = await app(page)
+      .locator('body')
+      .evaluate(() => {
+        const [stage] = (window as unknown as { Konva: { stages: Stage[] } }).Konva.stages
+        return stage.find('Image')[0].getClientRect()
+      })
+    expect(Math.abs(picture.height - height)).toBeLessThan(6)
+    expect(Math.abs(picture.width - wide)).toBeLessThan(6)
+    await page.locator('#frame-wrap').screenshot({ path: info.outputPath(`${width}.png`) })
+  }
+})
