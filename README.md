@@ -428,4 +428,5 @@ app is not promised there.
   WebGL shell), `scenes/*.json`. Static images and fonts: `public/3d/`.
 - `src/assets/backgrounds/`: the bundled background registry for the
   map-create dialog (alongside uploading your own background in the
-  appearance studio).
+  appearance studio). Its image is in `public/assets/`: saved maps store that
+  URL, so the file keeps its name.
