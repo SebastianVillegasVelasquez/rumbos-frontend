@@ -16,6 +16,8 @@ export const closingStatus = (
     checkin = undefined as 'not_taken' | 'passed' | 'not_passed' | undefined,
     // The final exam's list item, which the real backend sends here while the gate is on.
     item = null as object | null,
+    // How the final is graded: 'gt' has to exceed the mark, 'gte' may equal it.
+    finalOperator = 'gte' as 'gt' | 'gte',
     // The derived eligibility (contract C6, proposed): omitted, the body is an older backend's.
     eligibility = undefined as
       { state: string; remaining?: number; evaluatedAt?: string } | undefined,
@@ -54,7 +56,7 @@ export const closingStatus = (
         attempts: passedCheckin ? null : { used: final === 'exhausted' ? 3 : 0, max: 3 },
         percent: final === 'passed' ? '92.00' : null,
         pass_percent: 75,
-        pass_operator: 'gte',
+        pass_operator: finalOperator,
       },
       scorm_gate: observe
         ? { satisfied: null, reason: 'not_checked' }
