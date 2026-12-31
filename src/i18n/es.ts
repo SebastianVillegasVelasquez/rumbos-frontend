@@ -279,6 +279,7 @@ export const es = {
     minutesShort: 'MIN',
     toTheEnd: 'Llega hasta el final para completarla',
     how: '¿Cómo se juega?',
+    howTitle: 'Así se juega',
     howSteps: [
       ['Entra con calma', 'lee, escucha y responde lo que te pida.'],
       ['Avanza', 'baja por la página o usa sus botones.'],
@@ -286,20 +287,17 @@ export const es = {
     ],
     howStepEndNoClose: 'así queda completa.',
     finished: '¡Terminaste!',
-    guide: {
-      arrived: (name: string) => `¡Llegaste a ${name}!`,
-      before: 'Antes de entrar',
-      how: 'Así la completas',
-      howText: 'Recórrela hasta el final. Luego cierra con la ✕ y vuelves al mapa.',
-      howTextNoClose: 'Recórrela hasta el final.',
-      next: 'Siguiente',
-      skip: 'Entrar ya',
-      step: (index: number, total: number) => `${index} de ${total}`,
-    },
     opening: (name: string) => `Abriendo ${name}…`,
     saving: 'Guardando tu avance…',
     win: {
       kicker: '¡Felicitaciones! Ganaste una insignia',
+      remaining: (count: number) =>
+        count === 0
+          ? '¡Ya tienes todas las insignias!'
+          : count === 1
+            ? 'Te falta una insignia'
+            : `Te faltan ${count} insignias`,
+      next: (name: string) => `Sigue: ${name}`,
       keep: 'Guardar en mi maleta',
     },
     half: {

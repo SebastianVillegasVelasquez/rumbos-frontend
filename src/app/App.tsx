@@ -339,6 +339,7 @@ export function AppShell() {
     previewing: embed !== null && exitPreview !== null,
     controlsRef: mapControlsRef,
     getAvailability: getAvailabilityForBubble,
+    nextName: nextTargetName ?? null,
     onOpen: openStop,
     onNext: () => {
       if (!nextTarget) return

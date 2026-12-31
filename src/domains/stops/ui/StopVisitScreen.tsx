@@ -6,7 +6,7 @@ import type { Visit } from '../domain/visit.ts'
 import { isCalm } from './motion.ts'
 import { StopAgain, StopHalf, StopWin } from './StopResult.tsx'
 import { StopEntry } from './StopEntry.tsx'
-import type { Point, StopCamera, StopView } from './types.ts'
+import type { EntryLook, Point, StopCamera, StopView } from './types.ts'
 
 // The circle covers the map before the activity opens over it.
 const IRIS_MS = 520
@@ -15,10 +15,10 @@ const NARROW_PX = 760
 const CARD_PX = 436
 
 // Where the stop is left on the screen while something is said about it.
-const placeFor = (near: 'entry' | 'back', guided: boolean, cardLeft: boolean): Point => {
+const placeFor = (near: 'entry' | 'back', look: EntryLook, cardLeft: boolean): Point => {
   const narrow = window.innerWidth <= NARROW_PX
   if (near === 'back') return { x: 0.5, y: 0.42 }
-  if (guided) return { x: 0.5, y: narrow ? 0.2 : 0.3 }
+  if (look === 'book') return { x: 0.5, y: 0.5 }
   if (narrow) return { x: 0.5, y: 0.12 }
   const x = Math.max(0.2, (window.innerWidth - CARD_PX) / 2 / window.innerWidth)
   return { x: cardLeft ? 1 - x : x, y: 0.55 }
@@ -28,7 +28,7 @@ const placeFor = (near: 'entry' | 'back', guided: boolean, cardLeft: boolean): P
 const StopVisitScreen = ({
   visit,
   stop,
-  guided,
+  look,
   cornerTaken,
   camera,
   spotOf,
@@ -40,7 +40,7 @@ const StopVisitScreen = ({
 }: {
   visit: Visit
   stop: StopView
-  guided: boolean
+  look: EntryLook
   cornerTaken: boolean
   // Null in 3D, where the world keeps its own camera.
   camera: () => StopCamera | null
@@ -70,8 +70,8 @@ const StopVisitScreen = ({
   useEffect(() => {
     if (near === null) return
     const zoom = window.innerWidth <= NARROW_PX ? 1.35 : 1.75
-    cameraRef.current()?.approach(bubbleId, placeFor(near, guided, cardLeft), zoom)
-  }, [near, bubbleId, guided, cardLeft])
+    cameraRef.current()?.approach(bubbleId, placeFor(near, look, cardLeft), zoom)
+  }, [near, bubbleId, look, cardLeft])
   useEffect(() => () => cameraRef.current()?.release(), [])
 
   const irisRef = useRef<HTMLDivElement>(null)
@@ -96,7 +96,7 @@ const StopVisitScreen = ({
       return (
         <StopEntry
           stop={stop}
-          guided={guided}
+          look={look}
           left={cardLeft}
           cornerTaken={cornerTaken}
           onStart={onStart}
@@ -137,7 +137,7 @@ const StopVisitScreen = ({
         />
       )
     case 'half':
-      return <StopHalf onResume={onStart} onClose={onClose} />
+      return <StopHalf stop={stop} onResume={onStart} onClose={onClose} />
     case 'again':
       return <StopAgain stop={stop} onClose={onClose} />
   }

@@ -127,6 +127,7 @@ for (const [label, width, height] of SIZES) {
     await expect(win.getByRole('heading', { name: BADGE })).toBeVisible({ timeout: 15_000 })
     await expect(win.getByText('Presentar un pasaporte en inglés.')).toBeVisible()
     await expect.poll(() => kept).toEqual(['stop:103'])
+    await expect(win.getByText(/^(Te faltan? |¡Ya tienes todas)/)).toBeVisible()
     const keep = win.getByRole('button', { name: 'Guardar en mi maleta' })
     await expect(keep).toBeInViewport({ ratio: 1 })
     // The badge flew out of the stop and is on the card.
@@ -220,7 +221,7 @@ test('without an answer there is no prize, and it comes on the next visit, once'
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 })
 
-test('the first stop has a guide, and a completed one is only reviewed', async ({
+test('the first stop opens the notebook, and a completed one is only reviewed', async ({
   page,
   context,
 }, info) => {
@@ -234,18 +235,26 @@ test('the first stop has a guide, and a completed one is only reviewed', async (
   await setFrameSize(page, 1366, 768)
   await load(page)
   await next(page).click()
-  const guide = app(page).getByRole('dialog', { name: 'Quiz de introducción' })
-  await expect(guide.getByText('¡Llegaste a Quiz de introducción!')).toBeVisible()
-  await shot(page, info, 'guide')
+  const card = app(page).getByRole('dialog', { name: 'Quiz de introducción' })
+  await expect(card.getByText('Ten a mano tu pasaporte.')).toBeVisible()
+  // How to go through an activity is there without asking for it.
+  await expect(card.getByRole('heading', { name: 'Así se juega' })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Volver al mapa' })).toBeInViewport({ ratio: 1 })
+  await expect(card.getByRole('button', { name: 'Empezar' })).toBeInViewport({ ratio: 1 })
+  await shot(page, info, 'first')
   await setFrameSize(page, 360, 640)
-  await shot(page, info, 'guide-phone')
-  await expect(guide.getByRole('button', { name: 'Volver al mapa' })).toBeInViewport({ ratio: 1 })
-  await guide.getByRole('button', { name: 'Siguiente' }).click()
-  await expect(guide.getByText('Ten a mano tu pasaporte.')).toBeVisible()
-  await guide.getByRole('button', { name: 'Siguiente' }).click()
-  await expect(guide.getByText('Así la completas')).toBeVisible()
-  await shot(page, info, 'guide-last')
-  await page.keyboard.press('Escape')
+  await expect(card.getByRole('button', { name: 'Empezar' })).toBeInViewport({ ratio: 1 })
+  await shot(page, info, 'first-phone')
+
+  // Back with its badge, the notebook says what is left and where the road goes.
+  await activityWill(page, 'completes')
+  await card.getByRole('button', { name: 'Empezar' }).click()
+  const win = app(page).getByRole('dialog', { name: '¡Felicitaciones! Ganaste una insignia' })
+  await expect(win.getByText('Te falta una insignia')).toBeVisible({ timeout: 15_000 })
+  await expect(win.getByText(`Sigue: ${NAME}`)).toBeVisible()
+  await setFrameSize(page, 1366, 768)
+  await shot(page, info, 'win-next')
+  await win.getByRole('button', { name: 'Guardar en mi maleta' }).click()
   await expect(app(page).getByRole('dialog')).toHaveCount(0)
 
   // Already won: it opens to be reviewed, and nothing is given again.
@@ -257,8 +266,8 @@ test('the first stop has a guide, and a completed one is only reviewed', async (
   await app(page)
     .locator('body')
     .click({ position: { x: spot.x, y: spot.y } })
-  await expect(guide.getByText(/^Ya tienes esta insignia/)).toBeVisible()
-  await guide.getByRole('button', { name: 'Repasar' }).click()
+  await expect(card.getByText(/^Ya tienes esta insignia/)).toBeVisible()
+  await card.getByRole('button', { name: 'Repasar' }).click()
   const again = app(page).getByRole('dialog', { name: '¡Buen repaso!' })
   await expect(again).toBeVisible({ timeout: 10_000 })
   await shot(page, info, 'again')
