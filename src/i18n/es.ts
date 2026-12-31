@@ -279,6 +279,7 @@ export const es = {
     minutesShort: 'MIN',
     toTheEnd: 'Llega hasta el final para completarla',
     how: '¿Cómo se juega?',
+    howTitle: 'Así se juega',
     howSteps: [
       ['Entra con calma', 'lee, escucha y responde lo que te pida.'],
       ['Avanza', 'baja por la página o usa sus botones.'],
@@ -290,6 +291,13 @@ export const es = {
     saving: 'Guardando tu avance…',
     win: {
       kicker: '¡Felicitaciones! Ganaste una insignia',
+      remaining: (count: number) =>
+        count === 0
+          ? '¡Ya tienes todas las insignias!'
+          : count === 1
+            ? 'Te falta una insignia'
+            : `Te faltan ${count} insignias`,
+      next: (name: string) => `Sigue: ${name}`,
       keep: 'Guardar en mi maleta',
     },
     half: {

@@ -1,4 +1,4 @@
-/* The way into a stop and back: its postcard, and the badge it leaves. Loaded with
+/* The way into a stop and back: its postcard or its notebook, and the badge it leaves. Loaded with
    the first stop that is touched. */
 .stop-shade {
   position: fixed;
@@ -10,7 +10,7 @@
 .stop-shade[data-look='card'][data-side='left'] {
   background: linear-gradient(270deg, #0f1f3800 30%, #0f1f38a0);
 }
-.stop-shade[data-look='result'] {
+.stop-shade:is([data-look='result'], [data-look='book']) {
   background: #0f1f38b8;
 }
 .stop-entry {
@@ -33,6 +33,14 @@
 .stop-entry[data-look='card'][data-side='left'] {
   right: auto;
   left: 26px;
+}
+.stop-entry[data-look='book'] {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  perspective: 1800px;
+  pointer-events: none !important;
 }
 .stop-card {
   position: relative;
@@ -315,6 +323,106 @@
   width: 100%;
 }
 
+/* The traveller's notebook: the first way in, and the badge just won. */
+.stop-book {
+  position: relative;
+  display: grid;
+  width: min(940px, 100%);
+  max-height: calc(100dvh - 38px);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 1fr 1fr;
+  border-radius: 22px;
+  box-shadow: 0 9px 0 #0b1a33;
+  color: #12284a;
+  pointer-events: auto;
+}
+.stop-page {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 13px;
+  overflow: hidden auto;
+  border: 2px solid #12284a;
+  background: repeating-linear-gradient(#0000 0 31px, #3b459217 31px 32px), #fffdf8;
+  padding: 24px 28px;
+}
+.stop-page > * {
+  flex: none;
+}
+.stop-page.is-left {
+  border-right: 0;
+  border-radius: 22px 0 0 22px;
+  padding-right: 36px;
+}
+.stop-page.is-right {
+  border-left: 1px solid #12284a40;
+  border-radius: 0 22px 22px 0;
+  padding-left: 38px;
+}
+.stop-book[data-look='entry'] .is-right {
+  transform-origin: 0 50%;
+  animation: stop-open-right 0.85s 0.1s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+/* The badge lands on the right page, so it is the left one that opens. */
+.stop-book[data-look='win'] .is-left {
+  transform-origin: 100% 50%;
+  animation: stop-open-left 0.85s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+.stop-page-title {
+  font-size: 1.1875rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.stop-page.is-right > .stop-page-title {
+  min-height: 34px;
+  padding-right: 56px;
+}
+.stop-page > .stop-button {
+  position: sticky;
+  bottom: 4px;
+  z-index: 2;
+  margin-top: auto;
+}
+/* A photo of the place, taped to the page. */
+.stop-page .stop-picture {
+  height: 172px;
+  margin: 6px 6px 8px;
+  overflow: visible;
+  border: 7px solid #fff;
+  border-radius: 0;
+  outline: 2px solid #12284a;
+  rotate: -2deg;
+}
+.stop-page .stop-picture::before {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 92px;
+  height: 24px;
+  background: #ffc425b8;
+  content: '';
+  rotate: 2deg;
+  translate: -50% 0;
+}
+.stop-rings {
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  left: 50%;
+  display: flex;
+  width: 34px;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  translate: -50% 0;
+}
+.stop-rings i {
+  height: 11px;
+  border: 2px solid #12284a;
+  border-radius: 9px;
+  background: #cfd6e4;
+}
+
 /* The map is covered from the stop outwards while the activity opens. */
 .stop-iris {
   position: fixed;
@@ -381,17 +489,44 @@
   animation: stop-result-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
 }
 .stop-result.is-win {
-  top: 80px;
-  max-height: calc(100dvh - 110px);
-  padding: 104px 28px 24px;
+  width: min(940px, 100% - 28px);
+  max-height: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  perspective: 1800px;
+  text-align: left;
+  animation: stop-fade 0.3s backwards;
 }
-.stop-result.is-win > :not(.stop-medal) {
+.stop-result.is-win .is-right {
+  align-items: center;
+  text-align: center;
+}
+.stop-result.is-win .is-right > :not(.stop-medal) {
   position: relative;
   z-index: 1;
 }
-.stop-result > .stop-button {
+.stop-result.is-win .is-right > .stop-button {
+  position: sticky;
+  z-index: 2;
   width: 100%;
-  margin-top: 6px;
+}
+.stop-result.is-card {
+  gap: 0;
+  overflow: hidden auto;
+  justify-items: stretch;
+  padding: 0;
+  text-align: left;
+}
+.stop-result-body {
+  display: grid;
+  gap: 10px;
+  padding: 16px 22px 20px;
+}
+.stop-picture .is-waiting {
+  border-radius: 50%;
+  background: #12284ac0;
 }
 .stop-result-row {
   display: flex;
@@ -413,12 +548,10 @@
   white-space: pre-line;
 }
 .stop-medal {
-  position: absolute;
-  top: -88px;
-  left: 50%;
-  width: 176px;
-  height: 176px;
-  margin-left: -88px;
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: 8px 0 4px;
 }
 .stop-medal svg,
 .stop-flying svg {
@@ -430,7 +563,7 @@
 }
 .stop-rays {
   position: absolute;
-  inset: -74px;
+  inset: -64px;
   border-radius: 50%;
   background: repeating-conic-gradient(#ffc425a8 0 11deg, #0000 11deg 30deg);
   mask: radial-gradient(#000 28%, #0000 68%);
@@ -476,6 +609,16 @@
   from {
     opacity: 0;
     transform: translate(-260px, 140px) scale(0.3) rotate(-16deg);
+  }
+}
+@keyframes stop-open-right {
+  from {
+    transform: rotateY(-105deg);
+  }
+}
+@keyframes stop-open-left {
+  from {
+    transform: rotateY(105deg);
   }
 }
 @keyframes stop-stamp {
@@ -545,11 +688,63 @@
   .stop-title {
     font-size: 1.5rem;
   }
-  .stop-result.is-win {
-    padding: 92px 20px 20px;
+  /* One page: the notebook scrolls and its button stays. */
+  .stop-book {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden auto;
+    border: 2px solid #12284a;
+    background: repeating-linear-gradient(#0000 0 31px, #3b459217 31px 32px), #fffdf8;
+    box-shadow: none;
+    padding: 18px;
+  }
+  .stop-page {
+    display: contents;
+  }
+  .stop-book :is(.stop-picture, .stop-button, .stop-medal) {
+    flex: none;
+  }
+  .stop-page .stop-picture {
+    height: 96px;
+  }
+  .stop-book .stop-page > .stop-button {
+    bottom: 0;
+    order: 9;
+    /* The page shows nothing below it while it scrolls. */
+    box-shadow:
+      0 5px 0 #12284a,
+      0 14px 0 9px #fffdf8;
+  }
+  .stop-rings,
+  .stop-book[data-look='win'] .stop-picture {
+    display: none;
+  }
+  .stop-book[data-look='win'] {
+    align-items: center;
+    text-align: center;
+  }
+  /* The prize first. */
+  .stop-book[data-look='win'] .is-left > * {
+    order: 5;
+  }
+  .stop-medal {
+    width: 136px;
+    height: 136px;
   }
 }
 @media (max-height: 640px) and (min-width: 761px) {
+  .stop-page {
+    gap: 9px;
+    padding-block: 16px;
+  }
+  .stop-page .stop-picture {
+    height: 112px;
+  }
+  .stop-medal {
+    width: 132px;
+    height: 132px;
+  }
   .stop-picture {
     height: 112px;
   }
@@ -563,18 +758,11 @@
     font-size: 23px;
   }
 }
-@media (max-height: 600px) {
-  .stop-result.is-win {
-    top: 60px;
-    max-height: calc(100dvh - 84px);
-    gap: 7px;
-    padding-top: 76px;
-  }
-  .stop-medal {
-    top: -68px;
-    width: 136px;
-    height: 136px;
-    margin-left: -68px;
+/* Wide enough for the notebook not to reach the host's corner. */
+@media (min-width: 1100px) {
+  .stop-book .stop-close[data-left] {
+    right: 12px;
+    left: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

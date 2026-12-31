@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { es } from '../../../i18n/es.ts'
+import { Backpack, MapPin } from 'lucide-react'
 import { BadgeArt } from '../../suitcase/ui/index.ts'
 import { flyBadge, isCalm, middleOf, starBurst } from './motion.ts'
+import { Facts, Notebook, Picture } from './StopParts.tsx'
 import type { Point, StopView } from './types.ts'
 
 // The map comes near and the stop turns green before anything covers it.
@@ -135,20 +137,50 @@ export const StopWin = ({
     <>
       {(stage === 'arriving' || stage === 'shown') && (
         <Shell label={es.stops.win.kicker} onClose={pack} className="is-win">
-          <div ref={setSlot} className="stop-medal">
-            <div className="stop-rays" aria-hidden />
-            {stage === 'shown' && <BadgeArt badge={stop.badge} />}
-          </div>
-          <p className="stop-kicker is-won">{es.stops.win.kicker}</p>
-          <h2 className="stop-title">{stop.badgeName}</h2>
-          {stop.lesson && (
-            <p className="stop-lesson">
-              <b>{es.suitcase.know}:</b> {stop.lesson}
-            </p>
-          )}
-          <button type="button" className="stop-button" data-start onClick={pack}>
-            {es.stops.win.keep}
-          </button>
+          <Notebook
+            look="win"
+            left={
+              <>
+                <Picture stop={stop} />
+                <div>
+                  <p className="stop-kicker">{es.stops.stop(stop.badge.order)}</p>
+                  <p className="stop-page-title">{stop.name}</p>
+                </div>
+                <ul className="stop-facts">
+                  <li>
+                    <Backpack size={22} aria-hidden />
+                    {es.stops.win.remaining(stop.remaining)}
+                  </li>
+                  {stop.next && (
+                    <li>
+                      <MapPin size={22} aria-hidden />
+                      {es.stops.win.next(stop.next)}
+                    </li>
+                  )}
+                </ul>
+              </>
+            }
+            right={
+              <>
+                <div ref={setSlot} className="stop-medal">
+                  <div className="stop-rays" aria-hidden />
+                  {stage === 'shown' && <BadgeArt badge={stop.badge} />}
+                </div>
+                <div>
+                  <p className="stop-kicker is-won">{es.stops.win.kicker}</p>
+                  <h2 className="stop-title">{stop.badgeName}</h2>
+                </div>
+                {stop.lesson && (
+                  <p className="stop-lesson">
+                    <b>{es.suitcase.know}:</b> {stop.lesson}
+                  </p>
+                )}
+                <button type="button" className="stop-button" data-start onClick={pack}>
+                  {es.stops.win.keep}
+                </button>
+              </>
+            }
+          />
         </Shell>
       )}
       {(stage === 'arriving' || stage === 'packing') &&
@@ -162,28 +194,47 @@ export const StopWin = ({
   )
 }
 
-export const StopHalf = ({ onResume, onClose }: { onResume: () => void; onClose: () => void }) => (
-  <Shell label={es.stops.half.title} onClose={onClose} className="is-small">
-    <h2 className="stop-title">{es.stops.half.title}</h2>
-    <p>{es.stops.half.text}</p>
-    <div className="stop-result-row">
-      <button type="button" className="stop-button is-quiet" onClick={onClose}>
-        {es.stops.back}
-      </button>
-      <button type="button" className="stop-button" data-start onClick={onResume}>
-        {es.stops.half.resume}
-      </button>
+// The visit ended without a badge to give: the postcard of the stop says why.
+export const StopHalf = ({
+  stop,
+  onResume,
+  onClose,
+}: {
+  stop: StopView
+  onResume: () => void
+  onClose: () => void
+}) => (
+  <Shell label={es.stops.half.title} onClose={onClose} className="is-card">
+    <Picture stop={stop} badge="waiting" />
+    <div className="stop-result-body">
+      <p className="stop-kicker">{stop.name}</p>
+      <h2 className="stop-title">{es.stops.half.title}</h2>
+      <p>{es.stops.half.text}</p>
+      <Facts stop={{ ...stop, minutes: null }} />
+      <div className="stop-result-row">
+        <button type="button" className="stop-button is-quiet" onClick={onClose}>
+          {es.stops.back}
+        </button>
+        <button type="button" className="stop-button" data-start onClick={onResume}>
+          {es.stops.half.resume}
+        </button>
+      </div>
     </div>
   </Shell>
 )
 
 export const StopAgain = ({ stop, onClose }: { stop: StopView; onClose: () => void }) => (
-  <Shell label={es.stops.again.title} onClose={onClose} className="is-small">
-    <BadgeArt badge={stop.badge} className="w-26" />
-    <h2 className="stop-title">{es.stops.again.title}</h2>
-    <p>{es.stops.again.text}</p>
-    <button type="button" className="stop-button" data-start onClick={onClose}>
-      {es.stops.back}
-    </button>
+  <Shell label={es.stops.again.title} onClose={onClose} className="is-card">
+    <Picture stop={stop} badge="won" />
+    <div className="stop-result-body">
+      <p className="stop-kicker">{stop.name}</p>
+      <h2 className="stop-title">{es.stops.again.title}</h2>
+      <p>{es.stops.again.text}</p>
+      <div className="stop-result-row">
+        <button type="button" className="stop-button" data-start onClick={onClose}>
+          {es.stops.back}
+        </button>
+      </div>
+    </div>
   </Shell>
 )

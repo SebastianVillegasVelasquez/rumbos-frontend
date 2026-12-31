@@ -9,7 +9,7 @@ import {
 import type { MapCanvasControls } from '../../domains/course-map/ui/index.ts'
 import type { useEmbed } from '../../domains/embed/index.ts'
 import { useStopVisit } from '../../domains/stops/index.ts'
-import type { StopView } from '../../domains/stops/ui/index.ts'
+import type { EntryLook, StopView } from '../../domains/stops/ui/index.ts'
 import type { RefObject } from 'react'
 import type { RenderableBubble as Bubble } from '../../shared/model/bubbles.ts'
 import type { Activity, Availability } from '../../shared/model/moodle.ts'
@@ -32,6 +32,7 @@ export const useStops = ({
   previewing,
   controlsRef,
   getAvailability,
+  nextName,
   onOpen,
   onNext,
 }: {
@@ -45,6 +46,8 @@ export const useStops = ({
   previewing: boolean
   controlsRef: RefObject<MapCanvasControls | null>
   getAvailability: (bubble: Bubble) => Availability | undefined
+  // The stop "Continuar" goes to.
+  nextName: string | null
   onOpen: (activity: Activity) => void
   // A badge went into the suitcase: the road goes on.
   onNext: () => void
@@ -63,6 +66,7 @@ export const useStops = ({
   const bubble = visit ? bubbles.find((item) => item.id === visit.bubbleId) : undefined
   const activity = bubble && activityOf(bubble)
   const order = bubble ? (stopOrders(bubbles).get(bubble.id) ?? 1) : 1
+  const counts = (item: Bubble) => countsTowardProgress(item, getAvailability(item), 'student')
   const stop: StopView | null =
     renderable && bubble && activity
       ? {
@@ -75,22 +79,26 @@ export const useStops = ({
               : bubble.started || bubble.status === 'in_progress'
                 ? 'started'
                 : 'new',
-          tracked: countsTowardProgress(bubble, getAvailability(bubble), 'student'),
+          tracked: counts(bubble),
           mission: bubble.stop?.mission ?? null,
           minutes: bubble.stop?.minutes ?? null,
           tip: bubble.stop?.tip ?? null,
           lesson: bubble.lessonText ?? null,
           picture: { url: resolveImageUrl(renderable.imageUrl), x: bubble.x, y: bubble.y },
+          remaining: bubbles.filter((item) => counts(item) && item.status !== 'complete').length,
+          next: nextName,
           hasClose: embed !== null,
         }
       : null
+
+  const look: EntryLook = order === 1 && stop?.state === 'new' ? 'book' : 'card'
 
   return {
     enter: (target: Bubble) => {
       if (activityOf(target)) enter(target)
     },
     // The stop on the screen, or null while there is only the map.
-    current: visit && stop && { visit, stop },
+    current: visit && stop && { visit, stop, look },
     onStart: () => {
       start(!previewing)
       if (previewing && activity) onOpen(activity)

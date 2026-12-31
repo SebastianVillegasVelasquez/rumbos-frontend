@@ -1,55 +1,21 @@
 import { useRef } from 'react'
 import * as RadixDialog from '@radix-ui/react-dialog'
-import { Clock, Flag, Lightbulb, X } from 'lucide-react'
 import { es } from '../../../i18n/es.ts'
-import { BadgeArt } from '../../suitcase/ui/index.ts'
 import { HowToPlay } from './HowToPlay.tsx'
-import type { StopView } from './types.ts'
+import { Close, Facts, Notebook, Picture } from './StopParts.tsx'
+import type { EntryLook, StopView } from './types.ts'
+import { missionOf, startLabel } from './words.ts'
 
-const startLabel = (stop: StopView) =>
-  ({ new: es.stops.start, started: es.stops.resume, done: es.stops.review })[stop.state]
-
-const missionOf = (stop: StopView) => {
-  if (stop.state === 'done') return es.stops.done
-  if (stop.state === 'started') return es.stops.started
-  return stop.mission ?? (stop.tracked ? es.stops.noMission : es.stops.noMissionUntracked)
+interface EntryProps {
+  stop: StopView
+  closeLeft: boolean
+  onStart: () => void
 }
 
-// The piece of the level's own picture where the stop is, with the badge it leaves.
-const Picture = ({ stop }: { stop: StopView }) => (
-  <div
-    className="stop-picture"
-    style={{
-      backgroundImage: `url("${stop.picture.url}")`,
-      backgroundPosition: `${stop.picture.x * 100}% ${stop.picture.y * 100}%`,
-    }}
-  >
-    {stop.tracked && <BadgeArt badge={stop.badge} />}
-  </div>
-)
-
-const Close = ({ left }: { left: boolean }) => (
-  <RadixDialog.Close
-    className="stop-close"
-    data-left={left || undefined}
-    aria-label={es.stops.back}
-  >
-    <X size={22} strokeWidth={2.6} aria-hidden />
-  </RadixDialog.Close>
-)
-
-const Postcard = ({
-  stop,
-  cornerTaken,
-  onStart,
-}: {
-  stop: StopView
-  cornerTaken: boolean
-  onStart: () => void
-}) => (
+const Postcard = ({ stop, closeLeft, onStart }: EntryProps) => (
   <div className="stop-card">
-    <Close left={cornerTaken} />
-    <Picture stop={stop} />
+    <Close left={closeLeft} />
+    <Picture stop={stop} badge="won" />
     {stop.minutes !== null && (
       <div className="stop-mark" aria-hidden>
         {stop.minutes}
@@ -62,26 +28,7 @@ const Postcard = ({
         <RadixDialog.Title className="stop-title">{stop.name}</RadixDialog.Title>
       </div>
       <p>{missionOf(stop)}</p>
-      <ul className="stop-facts">
-        {stop.minutes !== null && (
-          <li>
-            <Clock size={22} aria-hidden />
-            {es.stops.minutes(stop.minutes)}
-          </li>
-        )}
-        {stop.tip && (
-          <li>
-            <Lightbulb size={22} aria-hidden />
-            {stop.tip}
-          </li>
-        )}
-        {stop.tracked && stop.state !== 'done' && (
-          <li>
-            <Flag size={22} aria-hidden />
-            {es.stops.toTheEnd}
-          </li>
-        )}
-      </ul>
+      <Facts stop={stop} />
       <details
         className="stop-how"
         onToggle={(event) => {
@@ -100,15 +47,45 @@ const Postcard = ({
   </div>
 )
 
-// What is read before an activity opens: the stop's postcard.
+// The first stop of the road also says how an activity is gone through.
+const OpenNotebook = ({ stop, closeLeft, onStart }: EntryProps) => (
+  <Notebook
+    look="entry"
+    close={<Close left={closeLeft} />}
+    left={
+      <>
+        <Picture stop={stop} badge="won" />
+        <div>
+          <p className="stop-kicker">{es.stops.stop(stop.badge.order)}</p>
+          <RadixDialog.Title className="stop-title">{stop.name}</RadixDialog.Title>
+        </div>
+        <p>{missionOf(stop)}</p>
+        <Facts stop={stop} />
+      </>
+    }
+    right={
+      <>
+        <h3 className="stop-page-title">{es.stops.howTitle}</h3>
+        <HowToPlay hasClose={stop.hasClose} />
+        <button type="button" className="stop-button" data-start onClick={onStart}>
+          {startLabel(stop)}
+        </button>
+      </>
+    }
+  />
+)
+
+// What is read before an activity opens.
 export const StopEntry = ({
   stop,
+  look,
   left,
   cornerTaken,
   onStart,
   onClose,
 }: {
   stop: StopView
+  look: EntryLook
   // The side of the postcard.
   left: boolean
   // The host keeps the top right corner for its own button.
@@ -117,21 +94,20 @@ export const StopEntry = ({
   onClose: () => void
 }) => {
   const contentRef = useRef<HTMLDivElement>(null)
-  // Only a card on the right side is under the host's button.
-  const closeLeft = cornerTaken && !left
+  const Screen = look === 'book' ? OpenNotebook : Postcard
   return (
     <RadixDialog.Root open onOpenChange={(open) => !open && onClose()}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay
           className="stop-shade"
-          data-look="card"
+          data-look={look}
           data-side={left ? 'left' : 'right'}
         />
         <RadixDialog.Content
           ref={contentRef}
           aria-describedby={undefined}
           className="stop-entry"
-          data-look="card"
+          data-look={look}
           data-side={left ? 'left' : 'right'}
           onOpenAutoFocus={(event) => {
             event.preventDefault()
@@ -140,7 +116,12 @@ export const StopEntry = ({
               ?.focus({ preventScroll: true })
           }}
         >
-          <Postcard stop={stop} cornerTaken={closeLeft} onStart={onStart} />
+          {/* A postcard on the left is never under the host's button. */}
+          <Screen
+            stop={stop}
+            closeLeft={cornerTaken && (look === 'book' || !left)}
+            onStart={onStart}
+          />
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>
